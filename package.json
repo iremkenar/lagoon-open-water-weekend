@@ -15,12 +15,14 @@
     "format": "prettier --write --no-error-on-unmatched-pattern \"apps/**/*.{ts,tsx,json,css}\" \"packages/**/*.{ts,json}\" \"*.{json,mjs,ts}\"",
     "format:check": "prettier --check --no-error-on-unmatched-pattern \"apps/**/*.{ts,tsx,json,css}\" \"packages/**/*.{ts,json}\" \"*.{json,mjs,ts}\"",
     "test": "vitest run",
-    "test:coverage": "vitest run --coverage"
+    "test:coverage": "vitest run --coverage",
+    "dev": "concurrently --kill-others-on-fail -n api,web,cms \"npm run dev -w @lagoon/api\" \"npm run dev -w @lagoon/web\" \"npm run dev -w @lagoon/cms\""
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
     "@types/node": "24.19.1",
     "@vitest/coverage-v8": "5.0.3",
+    "concurrently": "10.0.6",
     "eslint": "10.12.0",
     "eslint-config-prettier": "10.1.8",
     "prettier": "3.9.9",
