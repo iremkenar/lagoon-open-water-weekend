@@ -1,0 +1,97 @@
+# tRPC
+
+## Overview
+
+The project has two Next.js apps (a public site and a CMS) that read the same data. They share one typed API built with [tRPC](https://trpc.io/docs): the procedures are defined once in the `@lagoon/router` package, a small Node server (`apps/api`) hosts them over HTTP, and both apps call that server with a client typed by the router. Input and output types are inferred from the router, so no API types are written by hand, and the result status is a typed union (`finished`, `DNF`, `DNS`, `DSQ`) that the compiler forces every consumer to handle completely.
+
+The data is synthetic and kept in memory. This is a demonstration of the API structure, not a timing or safety system.
+
+## How it works
+
+Three layers, from the data upward ([diagram](diagrams/three-tier-request-flow.md)):
+
+1. **The router package** ([`packages/router`](../packages/router/src)) defines procedures and validation but owns no data.
+   - [`trpc.ts`](../packages/router/src/trpc.ts) initialises tRPC with a `Context` type and exports `router`, `publicProcedure` and `createCallerFactory`.
+   - [`context.ts`](../packages/router/src/context.ts) declares the `Store` interface the router reads through. Whoever hosts the router supplies the store per request.
+   - [`routers/schedule.ts`](../packages/router/src/routers/schedule.ts) and [`routers/results.ts`](../packages/router/src/routers/results.ts) define `schedule.list` and `results.list`. Each has a Zod `.input()` and `.output()`, so bad requests and bad responses are rejected.
+   - [`router.ts`](../packages/router/src/router.ts) combines them into `appRouter` and exports `AppRouter`, plus `RouterInputs` and `RouterOutputs` inferred from it.
+   - [`status.ts`](../packages/router/src/status.ts) defines `ResultStatus` from one Zod enum, with `assertNever`, `matchResultStatus` and `isRanked`. `matchResultStatus` takes an object with one handler per status, so adding a status is a compile error until it is handled.
+
+2. **The API server** ([`apps/api`](../apps/api/src)) hosts the router and owns the data.
+   - [`server.ts`](../apps/api/src/server.ts) wraps `appRouter` in tRPC's standalone HTTP adapter and passes the store in through `createContext`.
+   - [`store.ts`](../apps/api/src/store.ts) holds the synthetic schedule and results.
+   - [`main.ts`](../apps/api/src/main.ts) starts the server on `PORT` (default 4000).
+
+3. **The apps** ([`apps/web`](../apps/web/src), [`apps/cms`](../apps/cms/src)) call the server with `createTRPCClient<AppRouter>` and `httpBatchLink` in `src/lib/trpc.ts`, and take row types from `RouterOutputs`, for example `RouterOutputs['schedule']['list'][number]`. They import `AppRouter` as a type only, so no router code reaches a browser bundle.
+
+### Where calls to `apps/api` happen
+
+| App | Port | Calls `apps/api` from | Browser calls the API directly |
+| --- | --- | --- | --- |
+| `apps/web` (public site) | 3000 | Server Components, on the Next.js server | No |
+| `apps/cms` (CMS) | 3001 | Server Components, on the Next.js server | No |
+| `apps/api` | 4000 | Hosts the router; makes no outgoing API calls | Not applicable |
+
+Both client files import `server-only`, so importing them from client code fails the build. Because the browser never contacts `apps/api`, the API sets no CORS headers. If a Client Component ever has to call the API, CORS and the exposure of the API URL must be designed first. The server reads the API address from `API_URL` and defaults to `http://localhost:4000`.
+
+## How to run and try it
+
+Requires Node 22.12 or newer. From the repository root:
+
+```bash
+npm install
+npm run dev
+```
+
+This starts the API (4000), the public site (3000) and the CMS (3001) together. The first load of each Next.js page is slower because it compiles on demand. Port 3000, 3001 or 4000 being in use by another process makes `npm run dev` stop, so free it first.
+
+Try the API directly:
+
+```bash
+curl 'http://localhost:4000/schedule.list?input=%7B%22day%22%3A%22sunday%22%7D'
+curl 'http://localhost:4000/results.list?input=%7B%22courseId%22%3A%223km%22%2C%22status%22%3A%22DNS%22%7D'
+```
+
+The first returns the Sunday sessions and the second returns one 3 km result with status `DNS`. An invalid status, for example `"LOST"`, returns HTTP 400.
+
+## How it is tested and what was measured
+
+Commands, run from the repository root:
+
+| Command | What it runs |
+| --- | --- |
+| `npm test` | All runtime tests and type tests (`vitest run`) |
+| `npm run test:coverage` | The same, with coverage (`vitest run --coverage`) |
+| `npm run typecheck` | `tsc --noEmit` over apps and packages |
+| `npm run lint` | ESLint |
+
+What the tests cover:
+
+- **Router integration tests** ([`router.test.ts`](../packages/router/src/router.test.ts)) call the router in process with `createCaller` and a test store: valid input, filters, Zod rejecting an unknown day or status and a missing `courseId` (`BAD_REQUEST`), and a store that returns invalid data (`INTERNAL_SERVER_ERROR`).
+- **Type tests** (`*.test-d.ts`) check the inferred inputs and outputs with `expectTypeOf`, that each app's client signatures equal `RouterInputs` and `RouterOutputs`, and that a handler for the status union fails to compile when a status is missing or a fifth is added. The fifth-status case is simulated with a local union, since a test cannot change the real enum; changing the real enum was checked by hand and failed in `tsc` as expected.
+- **Server smoke test** ([`server.test.ts`](../apps/api/src/server.test.ts)) starts the real server and store on port 0 (a free port chosen by the operating system) and calls it with the typed client. It also checks HTTP 400 for bad input, 404 for an unknown procedure, and that three concurrent calls make one HTTP request.
+- **Architecture checks** ([`tests/architecture.test.ts`](../tests/architecture.test.ts)) scan the app sources: they must not import `apps/api` or a store, must import `AppRouter` as a type only, and must not declare API-shaped types by hand. The last check is a secondary text scan; the type tests are the main proof. The scanners are tested on known-bad samples.
+
+Measured results (2026-10-09, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
+
+- 9 test files, 51 tests, all passing, no type errors.
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 18 files): statements 45.45% (30/66), branches 38.09% (8/21), functions 40.62% (13/32), lines 44.61% (29/65).
+- Files at 0%: `apps/api/src/main.ts`, and `app/layout.tsx`, `app/page.tsx` and `lib/trpc.ts` in both `apps/web` and `apps/cms`. No test renders those pages or starts `main.ts`.
+- The router package, `server.ts` and `store.ts` are at 100% except `status.ts` at 85.71%: its one uncovered line is an `assertNever` call that cannot run while the union is complete.
+
+## Limitations and known gaps
+
+- Only two read procedures exist (`schedule.list`, `results.list`). There are no mutations.
+- There is no authentication, role check or rate limiting. Every procedure is public.
+- The store is in memory and resets when the API restarts. The data model is a small subset of the planned one.
+- The pages are checked by types, architecture scans and manual requests, not by a test that renders them. They show 0% coverage, and no browser-level tests exist yet.
+- That `httpBatchLink` batches concurrent calls is verified in the smoke test by counting `fetch` calls, not by inspecting browser traffic.
+- The router package ships TypeScript source. Production builds of both apps succeeded with Next.js 16.4.0 and its default bundler; other bundler configurations were not tested.
+- TypeScript is pinned to 6.0.3 because `typescript-eslint` 8.71.1 does not yet support 7.x (see [decision 0002](decisions/0002-formatter-and-linter.md)).
+- Real-time updates are not built.
+
+## Related diagrams and decisions
+
+- Diagram: [three-tier request flow](diagrams/three-tier-request-flow.md)
+- Comparison with other API styles: [api-styles.md](api-styles.md)
+- Decisions: [0001 test runner](decisions/0001-test-runner.md), [0002 formatter and linter](decisions/0002-formatter-and-linter.md), [0003 router consumption](decisions/0003-router-consumption.md), [0004 API app topology](decisions/0004-api-app-topology.md), [0005 API style](decisions/0005-api-style.md)
