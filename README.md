@@ -74,6 +74,8 @@ docs/         Architecture, tRPC notes, API style comparison, diagrams, decision
 
 - Only two read procedures exist. There are no mutations, authentication or roles.
 - The data is in memory and resets when the API restarts.
+- The pages need the API to be running. Without it, a page request fails with the default Next.js error page.
+- The API listens on all network interfaces and has no authentication, so other machines on the same network can reach it.
 - The pages are not covered by rendering tests, so overall coverage is low (see above).
 - Real-time updates, offline support, a database and a race simulator are not built yet.
 

@@ -88,6 +88,8 @@ Measured results (2026-10-09, `npm run test:coverage`, Vitest 5.0.3, `v8` provid
 - That `httpBatchLink` batches concurrent calls is verified in the smoke test by counting `fetch` calls, not by inspecting browser traffic.
 - The router package ships TypeScript source. Production builds of both apps succeeded with Next.js 16.4.0 and its default bundler; other bundler configurations were not tested.
 - TypeScript is pinned to 6.0.3 because `typescript-eslint` 8.71.1 does not yet support 7.x (see [decision 0002](decisions/0002-formatter-and-linter.md)).
+- The pages depend on `apps/api`. If it is not running, each page request fails with the default Next.js error page. There is no custom error handling yet.
+- `apps/api` listens on all network interfaces and has no authentication, so on a shared network other machines can reach it. Use it only with the synthetic demo data.
 - Real-time updates are not built.
 
 ## Related diagrams and decisions
