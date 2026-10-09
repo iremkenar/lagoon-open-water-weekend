@@ -59,6 +59,19 @@ describe('results.list', () => {
     await expect(caller.results.list({})).rejects.toMatchObject({ code: 'BAD_REQUEST' });
   });
 
+  it('rejects a finished result that has no finish time', async () => {
+    const broken = createCaller({
+      store: createTestStore({
+        listResults: () => [
+          { bib: 9, name: 'Bad', courseId: 'c1', status: 'finished', finishSeconds: null },
+        ],
+      }),
+    });
+    await expect(broken.results.list({ courseId: 'c1' })).rejects.toMatchObject({
+      code: 'INTERNAL_SERVER_ERROR',
+    });
+  });
+
   it('rejects a response that breaks the output schema', async () => {
     const broken = createCaller({
       store: createTestStore({
