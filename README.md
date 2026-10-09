@@ -78,7 +78,3 @@ docs/         Architecture, tRPC notes, API style comparison, diagrams, decision
 - The API listens on all network interfaces and has no authentication, so other machines on the same network can reach it.
 - The pages are not covered by rendering tests, so overall coverage is low (see above).
 - Real-time updates, offline support, a database and a race simulator are not built yet.
-
-## License
-
-Add a license file before publishing.
