@@ -17,6 +17,7 @@ Run `apps/api` as its own process on port 4000. The public site (port 3000) and 
 ## Consequences
 - Good: one owner of the data, and the router package stays free of data and I/O (the store arrives through the request context).
 - Good: tests can start the real server on an ephemeral port.
+- Good: the API listens on `127.0.0.1` by default (override with `HOST`), because it has no authentication.
 - Bad: one more process and one more network hop for each page render.
 - Bad: the store is in memory, so data resets when the API restarts. There is no persistence yet.
 - Bad: if a Client Component ever needs to call the API from the browser, CORS and the exposed URL must be designed first.
