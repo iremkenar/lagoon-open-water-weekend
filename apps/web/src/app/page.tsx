@@ -11,7 +11,10 @@ const courses = ['1500m', '3km', '6km'];
 
 function statusLabel(result: Result): string {
   return matchResultStatus(result.status, {
-    finished: () => `finished in ${result.finishSeconds ?? 0} s`,
+    finished: () =>
+      result.finishSeconds === null
+        ? 'finished, time missing'
+        : `finished in ${result.finishSeconds} s`,
     DNF: () => 'did not finish',
     DNS: () => 'did not start',
     DSQ: () => 'disqualified',
