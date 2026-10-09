@@ -1,32 +1,82 @@
 # lagoon-open-water-weekend
 
-One paragraph: what this project is and who it is for.
+A demonstration of a fictional open-water swim race weekend at Ölüdeniz, built as an npm workspaces monorepo. It shows how a public site and a CMS can share one end-to-end typed API. Everything in it is synthetic, and it is a demo, not a timing or safety system.
 
 ## Features
-- 
+
+- A shared tRPC router whose input and output types are inferred, with no hand-written API types
+- Result status as a typed union (`finished`, `DNF`, `DNS`, `DSQ`) that must be handled completely
+- A Node API server that owns the in-memory data, called by both Next.js apps from the server side
+- A public site page with the schedule and results, and a CMS page with the schedule and result counts
+- Tests for the router, the server, the types and the app structure
 
 ## Tech stack
-- 
+
+- TypeScript 6.0 with npm workspaces (Node 22.12 or newer)
+- tRPC 11 and Zod 4
+- Next.js 16 and React 19
+- Vitest 5 for tests and coverage; Prettier and ESLint for style
 
 ## Architecture
-See [docs/architecture.md](docs/architecture.md).
+
+See [docs/architecture.md](docs/architecture.md). More documentation:
+
+- [tRPC in this project](docs/trpc.md)
+- [Comparison of tRPC, GraphQL and gRPC](docs/api-styles.md)
+- [Diagrams](docs/diagrams/README.md) and [decision records](docs/decisions)
 
 ## Getting started
+
 ```bash
 # install dependencies
-# start the app
-# run the tests
+npm install
+
+# start the API (4000), the public site (3000) and the CMS (3001)
+npm run dev
+
+# run the tests, and the tests with coverage
+npm test
+npm run test:coverage
 ```
+
+Open http://localhost:3000 for the public site and http://localhost:3001 for the CMS. If another process already uses one of the three ports, `npm run dev` stops; free the port first.
 
 ## Testing
-How to run the tests, and the latest measured results (state the command and how each number was measured).
+
+| Command | What it does |
+| --- | --- |
+| `npm test` | Runtime tests and type tests |
+| `npm run test:coverage` | The same, with coverage |
+| `npm run typecheck` | Type-checks all apps and packages |
+| `npm run lint` | Runs ESLint |
+| `npm run format:check` | Checks formatting of code and config files |
+
+Latest measured result, from `npm run test:coverage` on 2026-10-09 (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 18 files):
+
+- 9 test files and 51 tests pass, with no type errors.
+- Statements 45.45% (30/66), branches 38.09% (8/21), functions 40.62% (13/32), lines 44.61% (29/65).
+- Seven files are at 0%: `apps/api/src/main.ts`, and the `layout.tsx`, `page.tsx` and `lib/trpc.ts` files of both Next.js apps. No test renders the pages or starts `main.ts` yet.
 
 ## Project structure
+
 ```
+apps/
+  api/        Node server hosting the router, owns the in-memory store
+  web/        Next.js public site
+  cms/        Next.js CMS
+packages/
+  router/     tRPC router, validation, shared types
+tests/        Checks on the structure of the apps
+docs/         Architecture, tRPC notes, API style comparison, diagrams, decisions
 ```
 
 ## Limitations
-- 
+
+- Only two read procedures exist. There are no mutations, authentication or roles.
+- The data is in memory and resets when the API restarts.
+- The pages are not covered by rendering tests, so overall coverage is low (see above).
+- Real-time updates, offline support, a database and a race simulator are not built yet.
 
 ## License
+
 Add a license file before publishing.
