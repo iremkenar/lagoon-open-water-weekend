@@ -13,7 +13,9 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-const importSpecifier = /(?:from|import)\s+['"]([^'"]+)['"]/g;
+// Module specifiers in static imports (also multi-line), side-effect imports, re-exports,
+// dynamic import() and require(). This is a text scan, not a parser, so it is best-effort.
+const importSpecifier = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"]([^'"]+)['"]/g;
 
 // Imports an app must never contain: the API app, its package name or its store.
 export function forbiddenImports(source: string): string[] {
@@ -28,10 +30,13 @@ export function forbiddenImports(source: string): string[] {
 }
 
 // AppRouter may only be imported as a type, so no router code reaches an app's runtime.
+// Whole import statements are scanned, so multi-line imports are covered, and a per-member
+// `type` modifier (`import { type AppRouter }`) counts as type-only.
 export function valueImportsOfAppRouter(source: string): string[] {
-  return source
-    .split('\n')
-    .filter((line) => /^\s*import\s+(?!type\b)[^;]*\bAppRouter\b/.test(line));
+  const statement = /\bimport\s+(?!type\b)([^'";]*?)\s*from\s*['"][^'"]+['"]/g;
+  return [...source.matchAll(statement)]
+    .filter((m) => /\bAppRouter\b/.test((m[1] ?? '').replace(/\btype\s+\w+(\s+as\s+\w+)?/g, '')))
+    .map((m) => m[0]);
 }
 
 // Secondary check: a type or interface in an app that mirrors an API shape by hand.
@@ -56,6 +61,13 @@ describe('the scanners detect what they are meant to detect', () => {
     expect(forbiddenImports("import { createStore } from '../../api/src/store';")).toHaveLength(1);
     expect(forbiddenImports("import x from '@lagoon/api';")).toHaveLength(1);
     expect(forbiddenImports("import x from '../../../apps/api/src/server';")).toHaveLength(1);
+    expect(
+      forbiddenImports("import {\n  createStore,\n} from '../../api/src/store';"),
+    ).toHaveLength(1);
+    expect(forbiddenImports("const s = await import('../../api/src/store');")).toHaveLength(1);
+    expect(forbiddenImports("const s = require('@lagoon/api');")).toHaveLength(1);
+    expect(forbiddenImports("import '../../api/src/store';")).toHaveLength(1);
+    expect(forbiddenImports("export { createStore } from '../../api/src/store';")).toHaveLength(1);
     expect(forbiddenImports("import { trpc } from '../lib/trpc';")).toEqual([]);
     expect(forbiddenImports("import type { AppRouter } from '@lagoon/router';")).toEqual([]);
   });
@@ -63,6 +75,17 @@ describe('the scanners detect what they are meant to detect', () => {
   it('flags a value import of AppRouter', () => {
     expect(valueImportsOfAppRouter("import { AppRouter } from '@lagoon/router';")).toHaveLength(1);
     expect(valueImportsOfAppRouter("import type { AppRouter } from '@lagoon/router';")).toEqual([]);
+    expect(
+      valueImportsOfAppRouter("import {\n  AppRouter,\n  appRouter,\n} from '@lagoon/router';"),
+    ).toHaveLength(1);
+    expect(valueImportsOfAppRouter("import AppRouter from '@lagoon/router';")).toHaveLength(1);
+    expect(valueImportsOfAppRouter("import { type AppRouter } from '@lagoon/router';")).toEqual([]);
+    expect(
+      valueImportsOfAppRouter(
+        "import {\n  type AppRouter,\n  type RouterOutputs,\n} from '@lagoon/router';",
+      ),
+    ).toEqual([]);
+    expect(valueImportsOfAppRouter("import { createCaller } from '@lagoon/router';")).toEqual([]);
   });
 
   it('flags hand-written API types but allows derived ones', () => {
