@@ -5,7 +5,7 @@ A demonstration of a fictional open-water swim race weekend at Ölüdeniz, built
 ## Features
 
 - A shared tRPC router whose input and output types are inferred, with no hand-written API types
-- Result status as a typed union (`finished`, `DNF`, `DNS`, `DSQ`) that must be handled completely
+- Result status as a typed union (`finished`, `DNF`, `DNS`, `DSQ`) with helpers that turn an unhandled status into a compile error. The public site page uses one of them; the CMS page does not show statuses yet.
 - A Node API server that owns the in-memory data, called by both Next.js apps from the server side
 - A public site page with the schedule and results, and a CMS page with the schedule and result counts
 - Tests for the router, the server, the types and the app structure

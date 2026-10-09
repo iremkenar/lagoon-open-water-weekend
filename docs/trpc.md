@@ -2,7 +2,7 @@
 
 ## Overview
 
-The project has two Next.js apps (a public site and a CMS) that read the same data. They share one typed API built with [tRPC](https://trpc.io/docs): the procedures are defined once in the `@lagoon/router` package, a small Node server (`apps/api`) hosts them over HTTP, and both apps call that server with a client typed by the router. Input and output types are inferred from the router, so no API types are written by hand, and the result status is a typed union (`finished`, `DNF`, `DNS`, `DSQ`) that the compiler forces every consumer to handle completely.
+The project has two Next.js apps (a public site and a CMS) that read the same data. They share one typed API built with [tRPC](https://trpc.io/docs): the procedures are defined once in the `@lagoon/router` package, a small Node server (`apps/api`) hosts them over HTTP, and both apps call that server with a client typed by the router. Input and output types are inferred from the router, so no API types are written by hand, and the result status is a typed union (`finished`, `DNF`, `DNS`, `DSQ`) that the compiler checks wherever the exhaustive helpers are used. The public site page uses `matchResultStatus`; the CMS page does not show statuses yet.
 
 The data is synthetic and kept in memory. This is a demonstration of the API structure, not a timing or safety system.
 
