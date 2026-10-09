@@ -39,7 +39,7 @@ npm test
 npm run test:coverage
 ```
 
-Open http://localhost:3000 for the public site and http://localhost:3001 for the CMS. If another process already uses one of the three ports, `npm run dev` stops; free the port first.
+Open http://localhost:3000 for the public site and http://localhost:3001 for the CMS. The API listens on `127.0.0.1` by default because it has no authentication. Set `HOST` to change that and `PORT` to change its port (see [docs/trpc.md](docs/trpc.md#configuring-the-api)). If another process already uses one of the three ports, `npm run dev` stops; free the port first.
 
 ## Testing
 
@@ -75,6 +75,6 @@ docs/         Architecture, tRPC notes, API style comparison, diagrams, decision
 - Only two read procedures exist. There are no mutations, authentication or roles.
 - The data is in memory and resets when the API restarts.
 - The pages need the API to be running. Without it, a page request fails with the default Next.js error page.
-- The API listens on all network interfaces and has no authentication, so other machines on the same network can reach it.
+- The API has no authentication. It listens on `127.0.0.1` only by default; set `HOST` (for example `HOST=0.0.0.0`) to listen on other interfaces, which makes it reachable from other machines.
 - The pages are not covered by rendering tests, so overall coverage is low (see above).
 - Real-time updates, offline support, a database and a race simulator are not built yet.

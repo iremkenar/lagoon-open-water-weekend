@@ -54,6 +54,16 @@ curl 'http://localhost:4000/results.list?input=%7B%22courseId%22%3A%223km%22%2C%
 
 The first returns the Sunday sessions and the second returns one 3 km result with status `DNS`. An invalid status, for example `"LOST"`, returns HTTP 400.
 
+### Configuring the API
+
+| Variable | Read by | Default | Meaning |
+| --- | --- | --- | --- |
+| `HOST` | `apps/api` | `127.0.0.1` | Address to listen on. The API has no authentication, so it accepts connections from the local machine only. `HOST=0.0.0.0` listens on all IPv4 interfaces and makes it reachable from other machines. |
+| `PORT` | `apps/api` | `4000` | Port to listen on. Must be a whole number from 0 to 65535. |
+| `API_URL` | `apps/web`, `apps/cms` | `http://localhost:4000` | Where the Next.js servers send their API calls. |
+
+An invalid `PORT` or `HOST` makes `apps/api` print one line, for example `api: Invalid PORT "abc": expected a whole number`, and exit with code 1. The default `API_URL` uses `localhost`, which resolves to both `::1` and `127.0.0.1`. With the default `HOST`, the Next.js servers reached the API in a manual run (Node 24 on macOS), because the connection falls back to the IPv4 address. If `HOST` is set to a different address, set `API_URL` to match.
+
 ## How it is tested and what was measured
 
 Commands, run from the repository root:
@@ -89,7 +99,7 @@ Measured results (2026-10-09, `npm run test:coverage`, Vitest 5.0.3, `v8` provid
 - The router package ships TypeScript source. Production builds of both apps succeeded with Next.js 16.4.0 and its default bundler; other bundler configurations were not tested.
 - TypeScript is pinned to 6.0.3 because `typescript-eslint` 8.71.1 does not yet support 7.x (see [decision 0002](decisions/0002-formatter-and-linter.md)).
 - The pages depend on `apps/api`. If it is not running, each page request fails with the default Next.js error page. There is no custom error handling yet.
-- `apps/api` listens on all network interfaces and has no authentication, so on a shared network other machines can reach it. Use it only with the synthetic demo data.
+- `apps/api` has no authentication, so it listens on `127.0.0.1` only by default (see [Configuring the API](#configuring-the-api)). Setting `HOST` to another address exposes it to that network. Use it only with the synthetic demo data.
 - Real-time updates are not built.
 
 ## Related diagrams and decisions
