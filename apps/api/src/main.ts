@@ -1,9 +1,9 @@
-import { parsePort } from './config';
+import { readConfig } from './config';
 import { createApiServer } from './server';
 import { createStore } from './store';
 
-const port = parsePort(process.env.PORT);
+const { host, port } = readConfig(process.env);
 
-createApiServer(createStore()).listen(port, () => {
-  console.log(`api listening on http://localhost:${port}`);
+createApiServer(createStore()).listen(port, host, () => {
+  console.log(`api listening on http://${host}:${port}`);
 });

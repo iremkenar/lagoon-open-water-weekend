@@ -2,6 +2,7 @@ import type { AddressInfo } from 'node:net';
 import type { AppRouter } from '@lagoon/router';
 import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
+import { defaultHost } from './config';
 import { createApiServer } from './server';
 import { createStore } from './store';
 
@@ -11,8 +12,8 @@ const server = createApiServer(createStore());
 let baseUrl = '';
 
 beforeAll(async () => {
-  await new Promise<void>((resolve) => server.listen(0, resolve));
-  baseUrl = `http://127.0.0.1:${(server.address() as AddressInfo).port}`;
+  await new Promise<void>((resolve) => server.listen(0, defaultHost, resolve));
+  baseUrl = `http://${defaultHost}:${(server.address() as AddressInfo).port}`;
 });
 
 afterAll(async () => {
@@ -22,6 +23,10 @@ afterAll(async () => {
 });
 
 describe('api server', () => {
+  it('listens on the loopback address by default', () => {
+    expect((server.address() as AddressInfo).address).toBe('127.0.0.1');
+  });
+
   it('serves typed calls over HTTP from the single store', async () => {
     const trpc = createTRPCClient<AppRouter>({ links: [httpBatchLink({ url: baseUrl })] });
 

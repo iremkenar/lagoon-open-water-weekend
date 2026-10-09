@@ -10,3 +10,22 @@ export function parsePort(value: string | undefined): number {
   if (port > 65535) throw new Error(`Invalid PORT "${value}": expected 0 to 65535`);
   return port;
 }
+
+// The API has no authentication, so it listens on the loopback address unless HOST says
+// otherwise. HOST=0.0.0.0 makes it reachable from other machines.
+export const defaultHost = '127.0.0.1';
+
+export function parseHost(value: string | undefined): string {
+  if (value === undefined || value === '') return defaultHost;
+  if (/\s/.test(value)) throw new Error(`Invalid HOST "${value}": expected an address or name`);
+  return value;
+}
+
+export interface ListenConfig {
+  host: string;
+  port: number;
+}
+
+export function readConfig(env: Record<string, string | undefined>): ListenConfig {
+  return { host: parseHost(env.HOST), port: parsePort(env.PORT) };
+}
