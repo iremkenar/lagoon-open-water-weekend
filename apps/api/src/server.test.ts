@@ -6,8 +6,6 @@ import { defaultHost } from './config';
 import { createApiServer } from './server';
 import { createStore } from './store';
 
-// Starts the real server with the real store on an ephemeral port (0), so it can never
-// collide with `npm run dev` on port 4000, then talks to it with the typed client.
 const server = createApiServer(createStore());
 let baseUrl = '';
 

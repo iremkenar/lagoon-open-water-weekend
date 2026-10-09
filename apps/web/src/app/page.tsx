@@ -1,7 +1,6 @@
 import { matchResultStatus, type RouterOutputs } from '@lagoon/router';
 import { trpc } from '../lib/trpc';
 
-// Rendered per request so the page reflects whatever apps/api returns right now.
 export const dynamic = 'force-dynamic';
 
 type Session = RouterOutputs['schedule']['list'][number];

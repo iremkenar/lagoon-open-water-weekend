@@ -1,6 +1,5 @@
 import type { Result, Session, Store } from '@lagoon/router';
 
-// All data is synthetic. Times are placeholders that organizers would edit in the CMS.
 const sessions: Session[] = [
   {
     id: 'fri-registration',
