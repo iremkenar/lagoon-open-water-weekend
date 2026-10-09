@@ -34,14 +34,17 @@ describe('api server', () => {
 
   it('answers concurrent calls in one batched request', async () => {
     const spy = vi.spyOn(globalThis, 'fetch');
-    const trpc = createTRPCClient<AppRouter>({ links: [httpBatchLink({ url: baseUrl })] });
-    await Promise.all([
-      trpc.schedule.list.query({}),
-      trpc.results.list.query({ courseId: '1500m' }),
-      trpc.results.list.query({ courseId: '6km' }),
-    ]);
-    expect(spy).toHaveBeenCalledTimes(1);
-    spy.mockRestore();
+    try {
+      const trpc = createTRPCClient<AppRouter>({ links: [httpBatchLink({ url: baseUrl })] });
+      await Promise.all([
+        trpc.schedule.list.query({}),
+        trpc.results.list.query({ courseId: '1500m' }),
+        trpc.results.list.query({ courseId: '6km' }),
+      ]);
+      expect(spy).toHaveBeenCalledTimes(1);
+    } finally {
+      spy.mockRestore();
+    }
   });
 
   it('rejects invalid input with HTTP 400', async () => {
