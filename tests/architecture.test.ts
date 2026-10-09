@@ -13,11 +13,8 @@ function sourceFiles(dir: string): string[] {
   });
 }
 
-// Module specifiers in static imports (also multi-line), side-effect imports, re-exports,
-// dynamic import() and require(). This is a text scan, not a parser, so it is best-effort.
 const importSpecifier = /(?:\bfrom\s*|\bimport\s*\(?\s*|\brequire\s*\(\s*)['"]([^'"]+)['"]/g;
 
-// Imports an app must never contain: the API app, its package name or its store.
 export function forbiddenImports(source: string): string[] {
   return [...source.matchAll(importSpecifier)]
     .map((m) => m[1] ?? '')
@@ -29,9 +26,6 @@ export function forbiddenImports(source: string): string[] {
     );
 }
 
-// AppRouter may only be imported as a type, so no router code reaches an app's runtime.
-// Whole import statements are scanned, so multi-line imports are covered, and a per-member
-// `type` modifier (`import { type AppRouter }`) counts as type-only.
 export function valueImportsOfAppRouter(source: string): string[] {
   const statement = /\bimport\s+(?!type\b)([^'";]*?)\s*from\s*['"][^'"]+['"]/g;
   return [...source.matchAll(statement)]
@@ -39,8 +33,6 @@ export function valueImportsOfAppRouter(source: string): string[] {
     .map((m) => m[0]);
 }
 
-// Secondary check: a type or interface in an app that mirrors an API shape by hand.
-// A declaration is allowed only if it is derived from the router's inferred types.
 const apiNames = ['Session', 'Result', 'ResultStatus', 'Day', 'Store'];
 const apiFields = /\b(finishSeconds|courseId|bib)\s*\??:\s*(string|number|null)/;
 

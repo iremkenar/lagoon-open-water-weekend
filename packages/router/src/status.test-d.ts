@@ -16,8 +16,6 @@ test('a handler object missing a status does not compile', () => {
   matchResultStatus('DSQ', { finished: () => 'a', DNF: () => 'b', DNS: () => 'c' });
 });
 
-// The real union cannot be changed from a test, so these simulate adding a fifth member
-// with the same helpers and the same switch shape used in status.ts.
 type WithFifth = ResultStatus | 'WITHDRAWN';
 
 test('a switch written for four statuses stops compiling when a fifth is added', () => {
