@@ -51,7 +51,7 @@ Open http://localhost:3000 for the public site and http://localhost:3001 for the
 | `npm run lint` | Runs ESLint |
 | `npm run format:check` | Checks formatting of code and config files |
 
-Latest measured result, from `npm run test:coverage` on 2026-10-09 (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 18 files):
+Latest measured result, from `npm run test:coverage` on 2026-10-09 (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 17 files):
 
 - 9 test files and 51 tests pass, with no type errors.
 - Statements 45.45% (30/66), branches 38.09% (8/21), functions 40.62% (13/32), lines 44.61% (29/65).

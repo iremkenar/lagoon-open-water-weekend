@@ -75,7 +75,7 @@ What the tests cover:
 Measured results (2026-10-09, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
 - 9 test files, 51 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 18 files): statements 45.45% (30/66), branches 38.09% (8/21), functions 40.62% (13/32), lines 44.61% (29/65).
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 17 files): statements 45.45% (30/66), branches 38.09% (8/21), functions 40.62% (13/32), lines 44.61% (29/65).
 - Files at 0%: `apps/api/src/main.ts`, and `app/layout.tsx`, `app/page.tsx` and `lib/trpc.ts` in both `apps/web` and `apps/cms`. No test renders those pages or starts `main.ts`.
 - The router package, `server.ts` and `store.ts` are at 100% except `status.ts` at 85.71%: its one uncovered line is an `assertNever` call that cannot run while the union is complete.
 
