@@ -80,13 +80,14 @@ What the tests cover:
 - **Router integration tests** ([`router.test.ts`](../packages/router/src/router.test.ts)) call the router in process with `createCaller` and a test store: valid input, filters, Zod rejecting an unknown day or status and a missing `courseId` (`BAD_REQUEST`), and a store that returns invalid data, including a finished result without a finish time (`INTERNAL_SERVER_ERROR`). The rule itself is tested in [`domain.test.ts`](../packages/router/src/domain.test.ts): a finished result needs a finish time and the other statuses must not have one.
 - **Type tests** (`*.test-d.ts`) check the inferred inputs and outputs with `expectTypeOf`, that each app's client signatures equal `RouterInputs` and `RouterOutputs`, and that a handler for the status union fails to compile when a status is missing or a fifth is added. The fifth-status case is simulated with a local union, since a test cannot change the real enum; changing the real enum was checked by hand and failed in `tsc` as expected.
 - **Server smoke test** ([`server.test.ts`](../apps/api/src/server.test.ts)) starts the real server and store on port 0 (a free port chosen by the operating system) and calls it with the typed client. It also checks HTTP 400 for bad input, 404 for an unknown procedure, and that three concurrent calls make one HTTP request.
+- **Configuration tests** ([`config.test.ts`](../apps/api/src/config.test.ts), [`server.test.ts`](../apps/api/src/server.test.ts)) check the defaults (`127.0.0.1`, port 4000), the `HOST` and `PORT` overrides, and that the smoke-test server listens on `127.0.0.1`.
 - **Architecture checks** ([`tests/architecture.test.ts`](../tests/architecture.test.ts)) scan the app sources: they must not import `apps/api` or a store, must import `AppRouter` as a type only, and must not declare API-shaped types by hand. The last check is a secondary text scan; the type tests are the main proof. The scanners are text scans, not a parser: they cover static, multi-line, side-effect and dynamic imports and `require` calls, and they are tested on known-bad samples.
 
 Measured results (2026-10-09, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
-- 11 test files, 69 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 18 files): statements 52.63% (40/76), branches 59.25% (16/27), functions 44.11% (15/34), lines 50% (36/72).
-- Files at 0%: `apps/api/src/main.ts`, and `app/layout.tsx`, `app/page.tsx` and `lib/trpc.ts` in both `apps/web` and `apps/cms`. No test renders those pages or starts `main.ts`.
+- 12 test files, 77 tests, all passing, no type errors.
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 18 files): statements 54.02% (47/87), branches 62.85% (22/35), functions 47.22% (17/36), lines 50.61% (41/81).
+- Files at 0%: `apps/api/src/main.ts`, and `app/layout.tsx`, `app/page.tsx` and `lib/trpc.ts` in both `apps/web` and `apps/cms`. No test renders those pages. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks that an invalid `PORT` or `HOST` prints one line and exits with code 1, but coverage is not collected from child processes.
 - The router package, `server.ts` and `store.ts` are at 100% except `status.ts` at 85.71%: its one uncovered line is an `assertNever` call that cannot run while the union is complete.
 
 ## Limitations and known gaps

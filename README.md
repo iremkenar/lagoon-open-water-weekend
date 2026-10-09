@@ -53,9 +53,9 @@ Open http://localhost:3000 for the public site and http://localhost:3001 for the
 
 Latest measured result, from `npm run test:coverage` on 2026-10-09 (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 18 files):
 
-- 11 test files and 69 tests pass, with no type errors.
-- Statements 52.63% (40/76), branches 59.25% (16/27), functions 44.11% (15/34), lines 50% (36/72).
-- Seven files are at 0%: `apps/api/src/main.ts`, and the `layout.tsx`, `page.tsx` and `lib/trpc.ts` files of both Next.js apps. No test renders the pages or starts `main.ts` yet.
+- 12 test files and 77 tests pass, with no type errors.
+- Statements 54.02% (47/87), branches 62.85% (22/35), functions 47.22% (17/36), lines 50.61% (41/81).
+- Seven files are at 0%: `apps/api/src/main.ts`, and the `layout.tsx`, `page.tsx` and `lib/trpc.ts` files of both Next.js apps. No test renders the pages. `main.ts` is started by tests in a child process, which the coverage counters do not see.
 
 ## Project structure
 
