@@ -26,7 +26,7 @@ describe('serializeJsonLd', () => {
 
   it('escapes the line and paragraph separators that break script text', () => {
     const output = serializeJsonLd({ name: 'a\u2028b\u2029c' });
-    expect(output).not.toMatch(/[\u2028\u2029]/);
+    expect(output.includes('\u2028') || output.includes('\u2029')).toBe(false);
     expect(JSON.parse(output).name).toBe('a\u2028b\u2029c');
   });
 

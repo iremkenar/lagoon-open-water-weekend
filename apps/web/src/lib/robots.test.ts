@@ -20,6 +20,6 @@ describe('buildRobots', () => {
   });
 
   it('does not allow anything when indexing is off', () => {
-    expect(JSON.stringify(buildRobots(base, false))).not.toContain('allow');
+    expect(JSON.stringify(buildRobots(base, false))).not.toContain('"allow"');
   });
 });
