@@ -2,8 +2,10 @@ import { defineConfig, devices } from '@playwright/test';
 
 const webPort = 3200;
 const cmsPort = 3201;
+const apiPort = 3202;
 const webUrl = `http://localhost:${webPort}`;
 const cmsUrl = `http://localhost:${cmsPort}`;
+const apiUrl = `http://127.0.0.1:${apiPort}`;
 
 export default defineConfig({
   testDir: 'e2e',
@@ -25,6 +27,13 @@ export default defineConfig({
     },
   ],
   webServer: [
+    {
+      command: 'npm run start -w @lagoon/api',
+      url: `${apiUrl}/event.get`,
+      env: { PORT: String(apiPort), TEST_CONTROLS: '1' },
+      reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
     {
       command: `npx next start -p ${webPort}`,
       cwd: 'apps/web',
