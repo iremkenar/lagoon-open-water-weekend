@@ -3,12 +3,12 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('next-intl/server', () => ({
   setRequestLocale: vi.fn(),
   getTranslations: vi.fn(async () => (key: string) => key),
-  getLocale: vi.fn(async () => 'tr'),
 }));
 
 import LocaleLayout from './app/[locale]/layout';
-import CatchAllPage from './app/[locale]/[...rest]/page';
-import NotFoundPage from './app/[locale]/not-found';
+import GlobalNotFound from './app/global-not-found';
+import en from '../messages/en.json';
+import tr from '../messages/tr.json';
 
 interface Props {
   lang?: string;
@@ -56,18 +56,27 @@ describe('locale layout', () => {
   );
 });
 
-describe('unknown paths under a locale', () => {
-  it('answer 404 through the catch-all route', async () => {
-    const error = await failure(() => Promise.resolve(CatchAllPage()));
-    expect(isNotFound(error)).toBe(true);
+describe('global not-found page', () => {
+  const element = GlobalNotFound() as unknown as { props: { lang?: string; children: unknown } };
+  const markup = JSON.stringify(element.props.children);
+
+  it('is a complete document in the default language', () => {
+    expect(element.props.lang).toBe('en');
   });
 
-  it('render a not-found page with a heading, a message and a link home', async () => {
-    const element = (await NotFoundPage()) as unknown as { props: { children: unknown } };
-    const text = JSON.stringify(element.props.children);
-    expect(text).toContain('notFound.title');
-    expect(text).toContain('notFound.body');
-    expect(text).toContain('notFound.home');
-    expect(text).toContain('"href":"/tr"');
+  it('shows the message in both languages, because the locale of an unknown path is not known', () => {
+    expect(markup).toContain(en.notFound.title);
+    expect(markup).toContain(tr.notFound.title);
+    expect(markup).toContain(en.notFound.body);
+    expect(markup).toContain(tr.notFound.body);
+  });
+
+  it('marks the Turkish part as Turkish', () => {
+    expect(markup).toContain('"lang":"tr"');
+  });
+
+  it('links to both language home pages', () => {
+    expect(markup).toContain('"href":"/en"');
+    expect(markup).toContain('"href":"/tr"');
   });
 });

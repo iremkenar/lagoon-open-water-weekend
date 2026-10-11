@@ -6,5 +6,10 @@
   "home": {
     "description": "An open-water swim weekend in Ölüdeniz. This placeholder page shows the design foundation.",
     "intro": "Placeholder home page. Courses, schedule and results arrive in later slices."
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page does not exist. Check the address or go back to the home page.",
+    "home": "Back to the home page"
   }
 }
