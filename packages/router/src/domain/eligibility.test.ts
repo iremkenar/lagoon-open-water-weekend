@@ -5,7 +5,10 @@ import type { Entrant } from './entrants';
 
 const course: Course = {
   id: 'c1',
-  title: 'Test course',
+  title: { tr: 'Deneme parkuru', en: 'Test course' },
+  description: { tr: 'Açıklama', en: 'Description' },
+  startLocation: { tr: 'Plaj', en: 'Beach' },
+  finishLocation: { tr: 'Plaj', en: 'Beach' },
   distanceMeters: 3000,
   timeLimitSeconds: 9000,
   minimumAge: 16,

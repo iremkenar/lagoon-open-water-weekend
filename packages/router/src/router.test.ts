@@ -67,6 +67,7 @@ describe('results.list', () => {
 
   it('rejects a finished result that has no finish time', async () => {
     const broken = createCaller({
+      now: () => new Date(),
       store: createTestStore({
         listResults: () => [
           { bib: 9, name: 'Bad', courseId: 'c1', status: 'finished', finishSeconds: null },
@@ -80,6 +81,7 @@ describe('results.list', () => {
 
   it('rejects a response that breaks the output schema', async () => {
     const broken = createCaller({
+      now: () => new Date(),
       store: createTestStore({
         // @ts-expect-error the store returns a status outside the union
         listResults: () => [
