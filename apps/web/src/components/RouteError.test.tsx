@@ -63,12 +63,26 @@ describe('RouteError', () => {
     expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
   });
 
-  it('hands focus to the main content when the error goes away, so focus is not lost', () => {
+  it('hands focus to the main content after a retry, once the error goes away', async () => {
     document.body.insertAdjacentHTML('afterbegin', '<main id="main-content" tabindex="-1"></main>');
     const { unmount } = render(<RouteError error={new Error('boom')} reset={() => undefined} />);
+    await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));
     unmount();
     expect(document.activeElement).toBe(document.getElementById('main-content'));
     document.getElementById('main-content')?.remove();
+  });
+
+  it('leaves focus alone when the error goes away because the visitor followed a link', () => {
+    document.body.insertAdjacentHTML(
+      'afterbegin',
+      '<main id="main-content" tabindex="-1"></main><a id="nav-link" href="/en">Home</a>',
+    );
+    const { unmount } = render(<RouteError error={new Error('boom')} reset={() => undefined} />);
+    document.getElementById('nav-link')?.focus();
+    unmount();
+    expect(document.activeElement).toBe(document.getElementById('nav-link'));
+    document.getElementById('main-content')?.remove();
+    document.getElementById('nav-link')?.remove();
   });
 
   it('does not fail when there is no main content to focus', () => {
