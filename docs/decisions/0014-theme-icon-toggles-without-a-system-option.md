@@ -16,18 +16,25 @@ The first theme switch was a group of four radio buttons with a visible "Theme" 
 
 ## Decision
 
-`ThemeSwitch` renders a native `fieldset` with a visually hidden legend and three buttons, each with an inline SVG icon, an `aria-label` with the theme name in the page language, `aria-pressed`, a 44 px target and the shared 2 px focus ring with a 2 px gap. No pressed button means the page follows the device setting (`prefers-color-scheme` and `prefers-contrast`). Pressing the pressed button again clears the choice: the `data-theme` attribute is removed and the cookie is expired. The `lagoon-theme` cookie is still written only in the click handler.
+`ThemeSwitch` renders a native `fieldset` with a visually hidden legend and three buttons, each with an inline SVG icon, an `aria-label` with the theme name in the page language, `aria-pressed`, and the shared 2 px focus ring with a 2 px gap. No pressed button means the page follows the device setting (`prefers-color-scheme` and `prefers-contrast`). Pressing the pressed button again clears the choice: the `data-theme` attribute is removed and the cookie is expired. The `lagoon-theme` cookie is still written only in the click handler.
+
+### Size and target size
+
+Each button is drawn 32 px square with a 1 px border and an 18 px icon. The language links ("TR" and "EN", no boxes) use the same 32 px box. The five controls sit 12 px apart, so the distance from one centre to the next is 44 px.
+
+The 44 px target is kept without drawing 44 px boxes. Every control has an invisible `::before` element, positioned absolutely, that extends its clickable area by 6 px on each side beyond its drawn edge: 6 px for the links, and 7 px from the padding box for the buttons, because the 1 px border sits outside the padding box that the offset is measured from. A clickable area is then 32 + 6 + 6 = 44 px square. With a 12 px gap the neighbouring areas meet at the middle of the gap and do not overlap. The 32 px drawn size is above the 24 px minimum of WCAG 2.2 success criterion 2.5.8 (AA), and the 44 px area meets the 44 px of criterion 2.5.5 (AAA). Browser tests measure the area from the computed box of the pseudo-element, check that hit tests just inside its four corners reach the control and just outside do not, and check that neighbouring areas do not overlap.
 
 ## Consequences
 
-- Good: the switch is three 44 px squares, so it fits on the header row beside the navigation and the language switch.
+- Good: the switch is three 32 px squares on a 44 px pitch, so it fits on the header row beside the navigation and the language switch.
 - Good: the pressed state is exposed to assistive technology, and the icons are decorative because the names carry the meaning.
 - Good: the contrast of the unpressed, pressed and focused states is listed in `iconButtonStates` and checked in every theme, at 3:1 and at 7:1 in high contrast.
 - Bad: a visitor cannot choose "system" explicitly. The only way back to the device setting is to press the pressed button again, which is less discoverable than a labelled option.
 - Bad: with no choice stored, no button is pressed, so the page gives no sign of which theme the device setting selected.
 - Bad: icon-only buttons rely on the icons being recognised. The names reach screen readers as the accessible name, but sighted mouse users get no visible text and no tooltip.
 - Bad: the pressed state is shown by the fill colour alone, plus `aria-pressed` for assistive technology. There is no shape change such as a check mark. In the light theme the yellow fill is only about 1.7:1 against the white page, so the dark border is what makes a pressed button visible there; `iconButtonStates` checks that border, not the fill.
-- Bad: the buttons sit 4 px apart, so the 2 px focus ring with its 2 px gap reaches the border of the neighbouring button. The ring is still visible, but there is no free space between adjacent controls.
+- Good: with 12 px between buttons the 2 px focus ring and its 2 px gap reach 4 px from the button, leaving 8 px of free space to the neighbour.
+- Bad: the 44 px area is a pseudo-element, so it has no visible edge, and tools that measure the element itself report 32 px. A click just outside the drawn square still presses the button, which a sighted user cannot see in advance.
 - Bad: the contrast manifest lists the tokens of each state but is not tied to the class names of the component. A class change is caught by the component test, not by the contrast test.
 
 ## Links
