@@ -2,14 +2,14 @@
 
 ## Overview
 
-Every pull request runs the same checks a contributor runs locally: formatting, linting, type checking, and the test suite with coverage. The goal is that a change cannot reach `main` with a style, type or test failure going unnoticed. The workflow is a single GitHub Actions file, and every step is an existing npm script, so a contributor can reproduce a CI run with the same commands.
+Every pull request runs the same checks a contributor runs locally: formatting, linting, type checking, the test suite with coverage, and the browser tests against production builds. The goal is that a change cannot reach `main` with a style, type, test or browser failure going unnoticed. The workflow is a single GitHub Actions file with two jobs, and every step is an existing npm script or a Playwright command, so a contributor can reproduce a CI run with the same commands.
 
 ## How it works
 
 The workflow is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
 
 - **Triggers.** It runs on every `pull_request` and on every push to `main`. The push run gives a baseline for the default branch.
-- **One job, two Node versions.** The `checks` job is a matrix over Node 22 and Node 24, with `fail-fast: false` so a failure on one version does not hide the result on the other. The repository requires Node 22.13 or newer (`engines` in [`package.json`](../package.json)), and Node 24 is the version used for local development.
+- **Two jobs, run in parallel.** `checks` runs on Node 22 and 24, and `e2e` runs the browser tests on Node 24 only. The `checks` job is a matrix over Node 22 and Node 24, with `fail-fast: false` so a failure on one version does not hide the result on the other. The repository requires Node 22.13 or newer (`engines` in [`package.json`](../package.json)), and Node 24 is the version used for local development.
 - **Steps, in order.** Each step stops the job if it fails:
   1. `npm ci` installs the exact versions in `package-lock.json`. `actions/setup-node` caches the npm download cache.
   2. `npm run format:check` verifies Prettier formatting.
@@ -18,6 +18,13 @@ The workflow is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
   5. `npm run test:coverage` runs the Vitest runtime tests and type tests with `v8` coverage, configured in [`vitest.config.ts`](../vitest.config.ts) over every `src` file in `apps` and `packages`.
   6. `npm run build` runs `npm run build --workspaces --if-present`, which runs `next build` in `apps/web` and `apps/cms`. `apps/api` has no build script and is skipped. The build runs after the tests, so a failing test is reported first. Both pages are rendered on demand, so the build does not need the API to be running.
 - **Coverage report.** The `coverage` folder (text and HTML reporters) is uploaded as an artifact named `coverage-node-<version>` and kept for 7 days. The upload step uses `if: ${{ !cancelled() }}`, so it also runs when an earlier step failed. `reportOnFailure: true` in [`vitest.config.ts`](../vitest.config.ts) makes Vitest write the report even when tests fail, because its default is `false`. If a step before the tests fails, no report exists and the upload is skipped without an error.
+- **The end-to-end job.** The `e2e` job ([decision 0013](decisions/0013-playwright-and-the-end-to-end-ci-job.md)) runs in this order:
+  1. `npm ci`, then `npm run build -w @lagoon/web -w @lagoon/cms`, because the tests run against production builds.
+  2. A step reads the installed Playwright version, and `actions/cache` restores `~/.cache/ms-playwright` under the key `playwright-<os>-<version>`.
+  3. On a cache miss, `npx playwright install --with-deps chromium` downloads the browser and its system packages. On a hit, `npx playwright install-deps chromium` installs only the system packages, which the cache does not hold.
+  4. `npx playwright test` starts the web app (port 3200) and the CMS (port 3201) from their builds, with retries off and `forbidOnly` set, and runs Chromium.
+  5. If any step failed, the HTML report in `playwright-report` is uploaded as an artifact for 7 days.
+  The job has its own 15-minute limit and the same read-only permissions. [`tests/ci-workflow.test.ts`](../tests/ci-workflow.test.ts) parses the workflow and checks this job: its steps, their order, the cache and install conditions, the upload condition, the Node version and the pinned actions.
 - **No coverage threshold.** Coverage is reported, not enforced.
 - **Least privilege.** The workflow requests `contents: read` only, and the checkout step does not keep the token in the git configuration.
 - **Concurrency.** A newer run for the same branch or pull request cancels an older one still in progress. Runs on `main` are never cancelled, so each push keeps its own baseline result.
@@ -29,8 +36,9 @@ The workflow is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
   | `actions/checkout` | v7.0.1 |
   | `actions/setup-node` | v7.1.0 |
   | `actions/upload-artifact` | v7.0.2 |
+  | `actions/cache` | v6.1.0 |
 
-  The versions were the latest releases when the workflow was written; the commit SHAs were read from each action's tag in its repository.
+  The versions were the latest releases when the workflow was written; the commit SHAs were read from each action's tag in its repository, and on 2026-10-11 all four were compared with the tags again using `git ls-remote`.
 
 ## How to run and try it
 
@@ -45,29 +53,36 @@ npm run test:coverage
 npm run build
 ```
 
-To see the workflow run, open a pull request against `main`. The checks appear as `Checks (Node 22)` and `Checks (Node 24)` on the pull request, and the coverage reports are listed as artifacts on the run summary page.
+For the end-to-end job, run `npx playwright install chromium` once, then `npm run test:e2e:full`, which builds both apps and runs the Playwright tests.
 
-Requiring the checks before merging is a repository setting, not part of the workflow file. To enable it, add a branch protection rule (or a ruleset) for `main` in the repository settings and select both `Checks` jobs as required status checks.
+To see the workflow run, open a pull request against `main`. The checks appear as `Checks (Node 22)`, `Checks (Node 24)` and `End-to-end (Node 24)` on the pull request, the coverage reports are listed as artifacts on the run summary page, and the Playwright report appears there only if the end-to-end job failed.
+
+Requiring the checks before merging is a repository setting, not part of the workflow file. To enable it, add a branch protection rule (or a ruleset) for `main` in the repository settings and select the two `Checks` jobs and `End-to-end (Node 24)` as required status checks.
 
 ## How it is tested and what the measured results are
 
 A workflow file cannot be unit tested, so it is verified by running it.
 
-- **Local run of the same commands.** On Node 24, from a clean `npm ci`, all four commands (`format:check`, `lint`, `typecheck`, `test:coverage`) exited with status 0 on 2026-10-11.
-- **Coverage from that run.** Statements 54.02% (47/87), branches 62.85% (22/35), functions 47.22% (17/36), lines 50.61% (41/81). These are the totals Vitest prints for the 18 `src` files matched by the `coverage.include` patterns, including files no test imports. The figures are the same ones listed in the [README](../README.md#testing).
-- **Not measured locally.** The Node 22 leg was not run locally; it first runs on GitHub.
+- **Local run of the same commands.** On Node 24, on 2026-10-11, `format:check`, `lint`, `typecheck`, `test:coverage`, `build` and `test:e2e:full` exited with status 0.
+- **Coverage from that run.** 44 test files and 464 tests passed. Statements 86.97% (227/261), branches 87.96% (117/133), functions 91.3% (84/92), lines 87.01% (201/231), over the 45 `src` files matched by the `coverage.include` patterns, including files no test imports. The README lists the files at 0%.
+- **Browser tests.** 34 Playwright tests passed in Chromium in 9.2 s, against production builds.
+- **Timing of the end-to-end steps.** Measured locally in a clean clone with a warm npm cache: `npm ci` 9 s, the web build 3.9 s, the browser tests 5.7 s in that run, and a cold browser download 35 s. For comparison, the `checks` steps took 1.6 s (format), 6.3 s (lint), 3.0 s (type check), 12.9 s (tests with coverage) and 9.0 s (build). These are laptop numbers. The job has not run on GitHub yet, so its duration on a hosted runner is unmeasured; it runs in parallel with the `checks` jobs.
+- **Workflow structure.** The workflow test parses the YAML. Swapping the cache-hit conditions, or removing the failure condition from the upload step, each made it fail, and both changes were reverted.
+- **Not measured locally.** The Node 22 leg and the whole workflow on GitHub's runners: they first run on GitHub.
 
 ## Limitations and known gaps
 
 - The build step only confirms that the two Next.js apps compile. It does not start them, and the API has no build step because it runs from source with `tsx`.
-- Both pages are rendered on demand today. A page that fetched from the API at build time would make the build depend on a running API.
-- It does not audit dependencies, run accessibility checks or run browser tests. These are planned with later parts of the project.
-- No coverage threshold is enforced, and overall coverage is low because the Next.js pages and the API entry point are not exercised in a way the coverage counters see (see the README).
+- Both apps render their pages on demand, because the layouts read the theme cookie. A page that fetched from the API at build time would make the build depend on a running API.
+- It does not audit dependencies or run automated accessibility checks. These are planned with later parts of the project. Browser tests run in Chromium only.
+- No coverage threshold is enforced. The page files and the API entry point are exercised by browser tests and a child process, which the coverage counters do not see (see the README).
 - No workflow linter is configured, so the workflow's syntax is first validated by GitHub when a run starts.
 - Required status checks depend on a repository setting that is not stored in the repository.
 - Pinned commit SHAs do not update themselves; the actions must be bumped by hand.
+- A Playwright version bump invalidates the browser cache, so the next run downloads the browser again.
 
 ## Related diagrams and decisions
 
 - [0006: CI checks, Node versions and action pinning](decisions/0006-ci-checks-and-action-pinning.md), and the other tooling decisions in [decision records](decisions).
+- [0013: Playwright and the end-to-end CI job](decisions/0013-playwright-and-the-end-to-end-ci-job.md), and the [UI foundation](ui-foundation.md) document, which describes the browser tests.
 - No diagram covers the CI workflow.

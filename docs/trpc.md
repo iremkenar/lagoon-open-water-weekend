@@ -85,9 +85,9 @@ What the tests cover:
 
 Measured results (2026-10-11, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
-- 22 test files, 179 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 28 files): statements 76.88% (143/186), branches 82.14% (69/84), functions 72.6% (53/73), lines 74.09% (123/166).
-- Files at 0%: `apps/api/src/main.ts`, and the page files and `lib/trpc.ts` of both apps. No test renders those pages as a browser would; the `lib/trpc.ts` files are not imported by any page yet. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks that an invalid `PORT` or `HOST` prints one line and exits with code 1, but coverage is not collected from child processes.
+- 44 test files, 464 tests, all passing, no type errors.
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 45 files): statements 86.97% (227/261), branches 87.96% (117/133), functions 91.3% (84/92), lines 87.01% (201/231).
+- Files at 0%: `apps/api/src/main.ts` (started by tests in a child process, which the coverage counters do not see), the `lib/trpc.ts` file of each app (no page calls the API yet), the two home pages, `apps/web/src/sample-results.ts` and `apps/web/src/i18n/request.ts`. Only the browser tests render the pages. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks that an invalid `PORT` or `HOST` prints one line and exits with code 1.
 - The router package, `server.ts`, `seed.ts` and `store.ts` are at 100% except `status.ts` at 85.71% and `domain/non-finishers.ts` at 80%: the uncovered lines are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch, which is never reached because finished results are filtered out first.
 
 ## Limitations and known gaps
@@ -95,7 +95,7 @@ Measured results (2026-10-11, `npm run test:coverage`, Vitest 5.0.3, `v8` provid
 - Only three read procedures exist (`schedule.list`, `results.list`, `results.standings`). There are no mutations.
 - There is no authentication, role check or rate limiting. Every procedure is public.
 - The store is in memory and resets when the API restarts. The data model is a small subset of the planned one.
-- The pages are checked by types, architecture scans and manual requests, not by a test that renders them. They show 0% coverage, and no browser-level tests exist yet.
+- The placeholder pages do not call the API, so no test renders a page that uses the typed client. The browser tests cover the pages, but not the API calls, and their coverage is not counted.
 - That `httpBatchLink` batches concurrent calls is verified in the smoke test by counting `fetch` calls, not by inspecting browser traffic.
 - The router package ships TypeScript source. Production builds of both apps succeeded with Next.js 16.4.0 and its default bundler; other bundler configurations were not tested.
 - TypeScript is pinned to 6.0.3 because `typescript-eslint` 8.71.1 does not yet support 7.x (see [decision 0002](decisions/0002-formatter-and-linter.md)).
