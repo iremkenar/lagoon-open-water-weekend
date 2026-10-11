@@ -17,7 +17,7 @@ describe('Breadcrumbs', () => {
 
   it('lists the trail in order', () => {
     render(<Breadcrumbs label="Breadcrumb" items={items} />);
-    expect(screen.getAllByRole('listitem').map((i) => i.textContent)).toEqual([
+    expect(screen.getAllByRole('listitem').map((i) => i.firstElementChild?.textContent)).toEqual([
       'Home',
       'Courses',
       '3 km swim',
