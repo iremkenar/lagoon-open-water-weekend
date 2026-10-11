@@ -18,6 +18,7 @@ const utilityName: Record<string, string> = {
   '--lg-color-on-accent': 'on-accent',
   '--lg-color-accent-on-dark': 'accent-on-dark',
   '--lg-color-border-strong': 'border-strong',
+  '--lg-color-button-border': 'button-border',
   '--lg-color-focus-ring': 'focus-ring',
   '--lg-color-focus-ring-inverse': 'focus-ring-inverse',
 };

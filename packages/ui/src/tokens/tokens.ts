@@ -12,6 +12,7 @@ export const tokenNames = [
   '--lg-color-on-accent',
   '--lg-color-accent-on-dark',
   '--lg-color-border-strong',
+  '--lg-color-button-border',
   '--lg-color-focus-ring',
   '--lg-color-focus-ring-inverse',
 ] as const;

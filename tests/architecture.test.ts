@@ -125,3 +125,37 @@ describe.each(appDirs)('%s', (dir) => {
     }
   });
 });
+
+describe('packages/ui stays independent of the apps and the framework', () => {
+  const uiFiles = sourceFiles(join(root, 'packages/ui/src'));
+  const frameworkImport = /from\s*['"](?:next|next\/[^'"]*|next-intl[^'"]*|@lagoon\/api)['"]/;
+
+  it('has source files to check', () => {
+    expect(uiFiles.length).toBeGreaterThan(0);
+  });
+
+  it('does not import apps, the API, Next.js or next-intl', () => {
+    for (const file of uiFiles) {
+      const source = readFileSync(file, 'utf8');
+      expect({
+        file,
+        apps: forbiddenImports(source),
+        framework: frameworkImport.test(source),
+      }).toEqual({
+        file,
+        apps: [],
+        framework: false,
+      });
+    }
+  });
+
+  it('takes only types from the router, so no router code reaches a browser bundle', () => {
+    const valueImport = /import\s+(?!type\b)[^;]*from\s*['"]@lagoon\/router['"]/;
+    for (const file of uiFiles) {
+      expect({ file, found: valueImport.test(readFileSync(file, 'utf8')) }).toEqual({
+        file,
+        found: false,
+      });
+    }
+  });
+});
