@@ -6,3 +6,4 @@ export * from './age-groups';
 export * from './ranking';
 export * from './non-finishers';
 export * from './classification';
+export * from './shared-ranks';

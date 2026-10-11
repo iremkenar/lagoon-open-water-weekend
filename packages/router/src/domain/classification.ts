@@ -2,6 +2,7 @@ import { ageGroupFor } from './age-groups';
 import type { Entrant } from './entrants';
 import { rankFinishers, type RankedFinisher } from './ranking';
 import type { Result } from './schemas';
+import { sharedRanks } from './shared-ranks';
 
 export interface Standing extends RankedFinisher {
   ageGroup: string;
@@ -24,12 +25,8 @@ function groupByAgeGroup(
 }
 
 function ageGroupRanks(group: RankedFinisher[]): Map<number, number> {
-  const ranks = new Map<number, number>();
-  for (const finisher of group) {
-    const firstWithSameTime = group.findIndex((f) => f.finishSeconds === finisher.finishSeconds);
-    ranks.set(finisher.bib, firstWithSameTime + 1);
-  }
-  return ranks;
+  const ranks = sharedRanks(group.map((f) => f.finishSeconds));
+  return new Map(group.map((finisher, index) => [finisher.bib, ranks[index] as number]));
 }
 
 function assertUniqueBibs(items: Array<{ bib: number }>, kind: string): void {

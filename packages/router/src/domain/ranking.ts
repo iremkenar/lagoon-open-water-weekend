@@ -1,4 +1,5 @@
 import type { Result } from './schemas';
+import { sharedRanks } from './shared-ranks';
 
 export interface RankedFinisher {
   bib: number;
@@ -25,12 +26,10 @@ export function rankFinishers(results: Result[]): RankedFinisher[] {
     .flatMap(finisherOf)
     .sort((a, b) => a.finishSeconds - b.finishSeconds || a.bib - b.bib);
   const winnerSeconds = sorted[0]?.finishSeconds ?? 0;
-  return sorted.map((finisher) => {
-    const firstWithSameTime = sorted.findIndex((f) => f.finishSeconds === finisher.finishSeconds);
-    return {
-      ...finisher,
-      rank: firstWithSameTime + 1,
-      secondsBehind: finisher.finishSeconds - winnerSeconds,
-    };
-  });
+  const ranks = sharedRanks(sorted.map((f) => f.finishSeconds));
+  return sorted.map((finisher, index) => ({
+    ...finisher,
+    rank: ranks[index] as number,
+    secondsBehind: finisher.finishSeconds - winnerSeconds,
+  }));
 }
