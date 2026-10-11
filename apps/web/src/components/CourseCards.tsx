@@ -2,7 +2,8 @@ import { pickLocalized, type CourseView } from '@lagoon/router';
 import { Badge, Card, CourseStatusBadge, type HeadingLevel } from '@lagoon/ui';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { getCourses, getEvent } from '../lib/api';
-import { formatDistance, formatDuration, formatMoment, type SiteLocale } from '../lib/format';
+import { durationUnits } from '../lib/duration-units';
+import { formatDistance, formatMoment, formatTimeLimit, type SiteLocale } from '../lib/format';
 import { withZoneLabel } from '../lib/zone-text';
 
 export interface CourseCardsProps {
@@ -57,7 +58,9 @@ export async function CourseCards({ locale, headingLevel = 3 }: CourseCardsProps
           <p className="text-fg-muted">
             {course.timeLimitSeconds === null
               ? t('course.noTimeLimit')
-              : t('course.timeLimitLine', { limit: formatDuration(course.timeLimitSeconds) })}
+              : t('course.timeLimitLine', {
+                  limit: formatTimeLimit(course.timeLimitSeconds, durationUnits(t)),
+                })}
           </p>
         </Card>
       ))}

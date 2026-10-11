@@ -1,7 +1,8 @@
 import { pickLocalized, type CourseView, type EventInfo } from '@lagoon/router';
 import { Badge, CourseStatusBadge, FactList, StatusAbbr } from '@lagoon/ui';
 import { getMessages, getTranslations } from 'next-intl/server';
-import { formatDistance, formatDuration, formatMoment, type SiteLocale } from '../lib/format';
+import { durationUnits } from '../lib/duration-units';
+import { formatDistance, formatMoment, formatTimeLimit, type SiteLocale } from '../lib/format';
 import { withZoneLabel } from '../lib/zone-text';
 
 export interface CourseDetailsProps {
@@ -18,6 +19,7 @@ export async function CourseDetails({ course, event, locale }: CourseDetailsProp
     'in-progress': t('courseStatus.inProgress'),
     finished: t('courseStatus.finished'),
   };
+  const units = durationUnits(t);
   const ages =
     course.maximumAge === null
       ? t('course.agesFrom', { min: course.minimumAge })
@@ -70,7 +72,7 @@ export async function CourseDetails({ course, event, locale }: CourseDetailsProp
             value:
               course.timeLimitSeconds === null
                 ? t('course.noTimeLimit')
-                : formatDuration(course.timeLimitSeconds),
+                : formatTimeLimit(course.timeLimitSeconds, units),
           },
           { id: 'ages', label: t('course.ages'), value: ages },
           {
@@ -88,7 +90,7 @@ export async function CourseDetails({ course, event, locale }: CourseDetailsProp
       {course.timeLimitSeconds === null ? null : (
         <p className="max-w-prose">
           {t.rich('course.otlNote', {
-            limit: formatDuration(course.timeLimitSeconds),
+            limit: formatTimeLimit(course.timeLimitSeconds, units),
             otl: () => <StatusAbbr code="OTL" label={t('status.OTL')} lang={locale} />,
           })}
         </p>

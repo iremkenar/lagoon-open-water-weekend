@@ -104,5 +104,10 @@
   },
   "status": {
     "OTL": "Süre sınırı aşıldı"
+  },
+  "duration": {
+    "hour": "sa",
+    "minute": "dk",
+    "second": "sn"
   }
 }

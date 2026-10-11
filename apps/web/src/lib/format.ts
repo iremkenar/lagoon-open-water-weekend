@@ -66,9 +66,20 @@ export function formatDistance(metres: number, locale: SiteLocale): string {
   }).format(kilometres ? metres / 1000 : metres);
 }
 
-export function formatDuration(totalSeconds: number): string {
+export interface DurationUnits {
+  hour: string;
+  minute: string;
+  second: string;
+}
+
+export function formatTimeLimit(totalSeconds: number, units: DurationUnits): string {
   const hours = Math.floor(totalSeconds / 3600);
   const minutes = Math.floor((totalSeconds % 3600) / 60);
   const seconds = totalSeconds % 60;
-  return `${hours}:${String(minutes).padStart(2, '0')}:${String(seconds).padStart(2, '0')}`;
+  const parts = [
+    hours > 0 ? `${hours}\u00a0${units.hour}` : '',
+    minutes > 0 ? `${minutes}\u00a0${units.minute}` : '',
+    seconds > 0 ? `${seconds}\u00a0${units.second}` : '',
+  ].filter(Boolean);
+  return parts.length > 0 ? parts.join(' ') : `0\u00a0${units.second}`;
 }
