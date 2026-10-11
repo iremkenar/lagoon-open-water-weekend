@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { pageAndTokenColour, themeCookie, themeCookieName } from './helpers';
+import { pageAndTokenColour, targetGeometry, themeCookie, themeCookieName } from './helpers';
 
 const themeGroup = (page: import('@playwright/test').Page, name = 'Theme') =>
   page.getByRole('group', { name });
@@ -42,13 +42,49 @@ test('names the group and the buttons in the page language', async ({ page }) =>
   await expect(group.getByRole('button', { name: 'Yüksek karşıtlık' })).toBeVisible();
 });
 
-test('gives every button a target of at least 44 px', async ({ page }) => {
+test('draws each button 32 px square with an 18 px icon and a 1 px border', async ({ page }) => {
   await page.goto('/en');
   for (const button of await themeGroup(page).getByRole('button').all()) {
     const box = await button.boundingBox();
-    expect(box?.width).toBeGreaterThanOrEqual(44);
-    expect(box?.height).toBeGreaterThanOrEqual(44);
+    expect(box?.width).toBe(32);
+    expect(box?.height).toBe(32);
+    const icon = await button.locator('svg').boundingBox();
+    expect(icon?.width).toBe(18);
+    expect(icon?.height).toBe(18);
+    expect(await button.evaluate((el) => getComputedStyle(el).borderTopWidth)).toBe('1px');
   }
+});
+
+test('gives each button a hit area of at least 44 px, and the areas do not overlap', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  const buttons = await themeGroup(page).getByRole('button').all();
+  const geometry = [];
+  for (const button of buttons) geometry.push(await targetGeometry(button));
+  for (const [index, target] of geometry.entries()) {
+    expect(target.hit.width, `button ${index}`).toBeGreaterThanOrEqual(44);
+    expect(target.hit.height, `button ${index}`).toBeGreaterThanOrEqual(44);
+    expect(target.cornersHitTheControl, `button ${index} corners`).toBe(true);
+    const next = geometry[index + 1];
+    if (next) {
+      expect(next.visual.centreX - target.visual.centreX).toBeGreaterThanOrEqual(44);
+      expect(target.hit.right).toBeLessThanOrEqual(next.hit.left + 0.01);
+    }
+  }
+});
+
+test('presses and clears a button by clicking outside the drawn square, inside its hit area', async ({
+  page,
+}) => {
+  await page.goto('/en');
+  const dark = page.getByRole('button', { name: 'Dark' });
+  const box = await dark.boundingBox();
+  if (!box) throw new Error('not visible');
+  await page.mouse.click(box.x + box.width + 4, box.y + box.height / 2);
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await page.mouse.click(box.x - 4, box.y - 4);
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
 });
 
 test('the theme switch applies the theme, stores it, and keeps it after a reload', async ({

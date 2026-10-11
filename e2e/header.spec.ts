@@ -1,6 +1,6 @@
 import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
-import { setThemeCookie, themes } from './helpers';
+import { setThemeCookie, targetGeometry, themes } from './helpers';
 
 const names = ['Skip to main content', 'Home', 'Courses', 'Schedule', 'TR Türkçe', 'EN English'];
 const themeButtons = ['Light', 'Dark', 'High contrast'];
@@ -138,13 +138,18 @@ test.describe('the language switch', () => {
     }
   });
 
-  test('keeps a 44 px tap area and its own lang and hreflang on each link', async ({ page }) => {
+  test('draws both links the same compact 32 px size with a 44 px hit area, and its own lang and hreflang on each link', async ({
+    page,
+  }) => {
     await page.goto('/en');
     const links = controls(page).language.getByRole('link');
     for (const link of await links.all()) {
-      const box = await link.boundingBox();
-      expect(box?.width).toBeGreaterThanOrEqual(44);
-      expect(box?.height).toBeGreaterThanOrEqual(44);
+      const target = await targetGeometry(link);
+      expect(target.visual.width).toBe(32);
+      expect(target.visual.height).toBe(32);
+      expect(target.hit.width).toBeGreaterThanOrEqual(44);
+      expect(target.hit.height).toBeGreaterThanOrEqual(44);
+      expect(target.cornersHitTheControl).toBe(true);
     }
     await expect(links.nth(0)).toHaveAttribute('lang', 'tr');
     await expect(links.nth(0)).toHaveAttribute('hreflang', 'tr');
@@ -173,4 +178,53 @@ test.describe('the language switch', () => {
       'true',
     );
   });
+});
+
+for (const width of [360, 1280]) {
+  test(`at ${width} px the five compact controls have 44 px hit areas that never overlap`, async ({
+    page,
+  }) => {
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto('/en');
+    const { language, theme } = controls(page);
+    const all = [
+      ...(await language.getByRole('link').all()),
+      ...(await theme.getByRole('button').all()),
+    ];
+    expect(all).toHaveLength(5);
+    const geometry = [];
+    for (const control of all) geometry.push(await targetGeometry(control));
+    for (const [index, target] of geometry.entries()) {
+      expect(target.visual.width).toBe(32);
+      expect(target.visual.height).toBe(32);
+      expect(target.hit.width, `control ${index}`).toBeGreaterThanOrEqual(44);
+      expect(target.hit.height, `control ${index}`).toBeGreaterThanOrEqual(44);
+      expect(target.cornersHitTheControl, `control ${index} corners`).toBe(true);
+      const next = geometry[index + 1];
+      if (next) {
+        expect(next.visual.centreX - target.visual.centreX).toBeGreaterThanOrEqual(44);
+        expect(target.hit.right).toBeLessThanOrEqual(next.hit.left + 0.01);
+      }
+    }
+  });
+}
+
+test('at 360 px the switches sit on their own row, right-aligned, with nothing off-screen', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/en');
+  const { nav, language, theme } = controls(page);
+  const navBox = await nav.boundingBox();
+  const languageBox = await language.boundingBox();
+  const themeBox = await theme.boundingBox();
+  expect(languageBox?.y ?? 0).toBeGreaterThanOrEqual((navBox?.y ?? 0) + (navBox?.height ?? 0) - 2);
+  expect(Math.abs((languageBox?.y ?? 0) - (themeBox?.y ?? 99))).toBeLessThanOrEqual(8);
+  expect((themeBox?.x ?? 0) + (themeBox?.width ?? 0)).toBeCloseTo(360 - 16, 0);
+  expect(languageBox?.x ?? 0).toBeGreaterThan(100);
+  const scroll = await page.evaluate(() => [
+    document.documentElement.scrollWidth,
+    document.documentElement.clientWidth,
+  ]);
+  expect(scroll[0]).toBeLessThanOrEqual(scroll[1] ?? 0);
 });

@@ -114,14 +114,14 @@ describe('ThemeSwitch structure', () => {
     }
   });
 
-  it('keeps a 44 px hit area by extending the button 6 px on every side, without changing how it looks', () => {
+  it('keeps a 44 px hit area by extending the button 7 px from its padding box (6 px beyond the 1 px border) on every side, without changing how it looks', () => {
     renderSwitch();
     for (const button of screen.getAllByRole('button')) {
       expect(button.className.split(/\s+/)).toEqual(
         expect.arrayContaining([
           'relative',
           'before:absolute',
-          'before:-inset-1.5',
+          'before:-inset-[7px]',
           "before:content-['']",
         ]),
       );

@@ -3,7 +3,7 @@ import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { spawn } from 'node:child_process';
 import { eventClock, ports } from './constants';
-import { expect, type BrowserContext, type Page } from '@playwright/test';
+import { expect, type BrowserContext, type Locator, type Page } from '@playwright/test';
 
 export const themeCookieName = 'lagoon-theme';
 
@@ -122,4 +122,51 @@ export async function startApi(options: { delayMs?: number } = {}): Promise<Runn
     throw error;
   }
   return { stop };
+}
+
+export interface TargetGeometry {
+  visual: { width: number; height: number; centreX: number; centreY: number };
+  hit: { left: number; right: number; top: number; bottom: number; width: number; height: number };
+  cornersHitTheControl: boolean;
+  justOutsideHitsSomethingElse: boolean;
+}
+
+export async function targetGeometry(locator: Locator): Promise<TargetGeometry> {
+  await locator.scrollIntoViewIfNeeded();
+  return locator.evaluate((element) => {
+    const rect = element.getBoundingClientRect();
+    const extension = getComputedStyle(element, '::before');
+    const hasExtension = extension.content !== 'none' && extension.position === 'absolute';
+    const left = hasExtension ? rect.left + parseFloat(extension.left) : rect.left;
+    const top = hasExtension ? rect.top + parseFloat(extension.top) : rect.top;
+    const width = hasExtension ? parseFloat(extension.width) : rect.width;
+    const height = hasExtension ? parseFloat(extension.height) : rect.height;
+    const hits = (x: number, y: number) => {
+      const found = document.elementFromPoint(x, y);
+      return found !== null && element.contains(found);
+    };
+    const inset = 1;
+    const cornersHitTheControl = [
+      [left + inset, top + inset],
+      [left + width - inset, top + inset],
+      [left + inset, top + height - inset],
+      [left + width - inset, top + height - inset],
+    ].every(([x, y]) => hits(x as number, y as number));
+    const outside = 1;
+    const justOutsideHitsSomethingElse = [
+      [left - outside, top + height / 2],
+      [left + width + outside, top + height / 2],
+    ].every(([x, y]) => !hits(x as number, y as number));
+    return {
+      visual: {
+        width: rect.width,
+        height: rect.height,
+        centreX: rect.left + rect.width / 2,
+        centreY: rect.top + rect.height / 2,
+      },
+      hit: { left, right: left + width, top, bottom: top + height, width, height },
+      cornersHitTheControl,
+      justOutsideHitsSomethingElse,
+    };
+  });
 }
