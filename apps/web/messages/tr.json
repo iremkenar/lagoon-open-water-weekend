@@ -1,0 +1,10 @@
+{
+  "site": {
+    "name": "Lagoon Open Water Weekend",
+    "demoNotice": "Yalnızca demo. Bu bir zamanlama veya güvenlik sistemi değildir."
+  },
+  "home": {
+    "description": "Ölüdeniz'de bir açık su yüzme hafta sonu. Bu geçici sayfa tasarım temelini gösterir.",
+    "intro": "Geçici ana sayfa. Parkurlar, program ve sonuçlar sonraki adımlarda gelecek."
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "site": {
+    "name": "Lagoon Open Water Weekend",
+    "demoNotice": "Demo only. This is not a timing or safety system."
+  },
+  "home": {
+    "description": "An open-water swim weekend in Ölüdeniz. This placeholder page shows the design foundation.",
+    "intro": "Placeholder home page. Courses, schedule and results arrive in later slices."
+  }
+}
