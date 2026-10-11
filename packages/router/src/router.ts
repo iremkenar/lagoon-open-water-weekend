@@ -1,9 +1,13 @@
 import type { inferRouterInputs, inferRouterOutputs } from '@trpc/server';
+import { coursesRouter } from './routers/courses';
+import { eventRouter } from './routers/event';
 import { resultsRouter } from './routers/results';
 import { scheduleRouter } from './routers/schedule';
 import { createCallerFactory, router } from './trpc';
 
 export const appRouter = router({
+  event: eventRouter,
+  courses: coursesRouter,
   schedule: scheduleRouter,
   results: resultsRouter,
 });

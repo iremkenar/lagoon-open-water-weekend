@@ -11,3 +11,4 @@ export * from './localized';
 export * from './event';
 export * from './schedule-time';
 export * from './course-status';
+export * from './course-view';

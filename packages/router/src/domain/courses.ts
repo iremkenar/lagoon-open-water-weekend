@@ -1,10 +1,14 @@
 import { z } from 'zod';
 import type { ResultStatus } from '../status';
+import { localizedTextSchema } from './localized';
 
 export const courseSchema = z
   .object({
     id: z.string(),
-    title: z.string(),
+    title: localizedTextSchema,
+    description: localizedTextSchema,
+    startLocation: localizedTextSchema,
+    finishLocation: localizedTextSchema,
     distanceMeters: z.number().int().positive(),
     timeLimitSeconds: z.number().int().positive().nullable(),
     minimumAge: z.number().int().nonnegative(),
