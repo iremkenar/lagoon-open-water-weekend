@@ -55,10 +55,10 @@ Open http://localhost:3000 for the public site and http://localhost:3001 for the
 | `npm run format:check` | Checks formatting of code and config files |
 | `npm run build` | Builds both Next.js apps |
 
-Latest measured result, from `npm run test:coverage` on 2026-10-11 (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 27 files):
+Latest measured result, from `npm run test:coverage` on 2026-10-11 (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 28 files):
 
-- 21 test files and 165 tests pass, with no type errors.
-- Statements 75.56% (133/176), branches 80.76% (63/78), functions 71.01% (49/69), lines 72.95% (116/159).
+- 22 test files and 179 tests pass, with no type errors.
+- Statements 76.88% (143/186), branches 82.14% (69/84), functions 72.6% (53/73), lines 74.09% (123/166).
 - Seven files are at 0%: `apps/api/src/main.ts`, and the `layout.tsx`, `page.tsx` and `lib/trpc.ts` files of both Next.js apps. No test renders the pages. `main.ts` is started by tests in a child process, which the coverage counters do not see.
 
 ## Project structure

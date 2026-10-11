@@ -10,8 +10,8 @@ Results, rankings and age-group standings are the core of a race weekend, so the
 - **Course rules.** [`courses.ts`](../packages/router/src/domain/courses.ts) defines a course with a distance, a time limit (or none), a minimum age, an optional maximum age, a mandatory-buoy flag and whether it is timed. `statusForFinish(seconds, course)` returns `OTL` for a time over the limit and `finished` otherwise, including exactly at the limit. [`eligibility.ts`](../packages/router/src/domain/eligibility.ts) has `isEligible(entrant, course)` for the age range.
 - **Entrants.** [`entrants.ts`](../packages/router/src/domain/entrants.ts) holds bib, name, sex (`women` or `men`) and age. A `Result` does not carry age or sex and refers to its entrant by bib.
 - **Age groups.** [`age-groups.ts`](../packages/router/src/domain/age-groups.ts): `U14`, `14-15`, `16-17`, `18-24`, five-year bands from 25 to `65-69`, and `70+`, labelled `W` or `M`, for example `W 25-29`. A negative or fractional age throws a `RangeError`.
-- **Ranking.** [`ranking.ts`](../packages/router/src/domain/ranking.ts): `rankFinishers` keeps only finished results, sorts by time then bib, gives equal times the same rank and skips the next rank (1, 2, 2, 4), and adds the seconds behind the winner. [`non-finishers.ts`](../packages/router/src/domain/non-finishers.ts) orders the others as DNF, OTL, DSQ, DNS, then by bib.
-- **Classification.** [`classification.ts`](../packages/router/src/domain/classification.ts): `classifyStandings(entrants, results)` adds the age group, the rank within it, a medal for an age-group rank of 3 or better and a plaque for an overall rank of 3 or better. A finisher without an entrant throws an error.
+- **Ranking.** [`ranking.ts`](../packages/router/src/domain/ranking.ts): `rankFinishers` keeps only finished results, sorts by time then bib, gives equal times the same rank and skips the next rank (1, 2, 2, 4) using [`shared-ranks.ts`](../packages/router/src/domain/shared-ranks.ts), and adds the seconds behind the winner. [`non-finishers.ts`](../packages/router/src/domain/non-finishers.ts) orders the others as DNF, OTL, DSQ, DNS, then by bib.
+- **Classification.** [`classification.ts`](../packages/router/src/domain/classification.ts): `classifyStandings(entrants, results)` adds the age group, the rank within it, a medal for an age-group rank of 3 or better and a plaque for an overall rank of 3 or better. A finisher without an entrant, or a repeated bib among the entrants or the results, throws an error.
 - **API.** `results.standings({ courseId })` in [`results.ts`](../packages/router/src/routers/results.ts) returns `{ finishers, nonFinishers }` for one course, with output validated by Zod. `results.list` also accepts `OTL`.
 - **Seed data.** [`seed.ts`](../apps/api/src/seed.ts) defines five courses and 50 entrants with results on the 1.5 km, 3 km and 6 km courses: 12 to 13 finishers each, plus DNF, DNS, DSQ and OTL, one tie on the 1.5 km, and every age group from `14-15` upwards for both sexes. The relay and the kids' swim exist as courses only.
 
@@ -29,11 +29,11 @@ The response lists the 3 km finishers with rank, seconds behind, age group, age-
 
 ## How it is tested and what was measured
 
-Tests are written first: each unit has a commit with failing tests followed by a commit that makes them pass (see `git log`). Measured on 2026-10-11 with `npm run test:coverage` (Vitest 5.0.3, `v8` provider, coverage over every `src` file of `apps` and `packages`, 27 files):
+Tests are written first: each unit has a commit with failing tests followed by a commit that makes them pass (see `git log`). Measured on 2026-10-11 with `npm run test:coverage` (Vitest 5.0.3, `v8` provider, coverage over every `src` file of `apps` and `packages`, 28 files):
 
-- 21 test files and 165 tests pass, with no type errors.
-- Statements 75.56% (133/176), branches 80.76% (63/78), functions 71.01% (49/69), lines 72.95% (116/159).
-- Seven files are at 0%: `apps/api/src/main.ts` and the `layout.tsx`, `page.tsx` and `lib/trpc.ts` files of both Next.js apps. Below 100% in the domain code: `status.ts` (85.71%, the `assertNever` call that cannot run while the union is complete) and `non-finishers.ts` (80%, the same kind of line).
+- 22 test files and 179 tests pass, with no type errors.
+- Statements 76.88% (143/186), branches 82.14% (69/84), functions 72.6% (53/73), lines 74.09% (123/166).
+- Seven files are at 0%: `apps/api/src/main.ts` and the `layout.tsx`, `page.tsx` and `lib/trpc.ts` files of both Next.js apps. Below 100% in the domain code: `status.ts` (85.71%, the `assertNever` call that cannot run while the union is complete) and `non-finishers.ts` (80%, an `assertNever` call and the `finished` case of the priority switch, which finished results never reach).
 - `npm run typecheck`, `npm run lint` and `npm run format:check` pass.
 
 What the tests check:
@@ -49,7 +49,7 @@ What the tests check:
 - `statusForFinish` is not called by the API; stored results already carry their status.
 - Relay bands by the sum of ages and finisher certificates are not built.
 - Course rules are in the seed and tested, but no procedure returns them yet.
-- Classification throws when a finisher has no entrant, and the API reports that as an internal error.
+- Classification throws when a finisher has no entrant or a bib is repeated, and the API reports that as an internal error.
 - With equal times at third place, more than three medals can be awarded in an age group and more than three plaques overall.
 - Entrants are not checked against a course when results are stored; eligibility is checked in tests only.
 

@@ -83,12 +83,12 @@ What the tests cover:
 - **Configuration tests** ([`config.test.ts`](../apps/api/src/config.test.ts), [`server.test.ts`](../apps/api/src/server.test.ts)) check the defaults (`127.0.0.1`, port 4000), the `HOST` and `PORT` overrides, and that the smoke-test server listens on `127.0.0.1`.
 - **Architecture checks** ([`tests/architecture.test.ts`](../tests/architecture.test.ts)) scan the app sources: they must not import `apps/api` or a store, must import `AppRouter` as a type only, and must not declare API-shaped types by hand. The last check is a secondary text scan; the type tests are the main proof. The scanners are text scans, not a parser: they cover static, multi-line, side-effect and dynamic imports and `require` calls, and they are tested on known-bad samples.
 
-Measured results (2026-10-09, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
+Measured results (2026-10-11, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
-- 12 test files, 77 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 18 files): statements 54.02% (47/87), branches 62.85% (22/35), functions 47.22% (17/36), lines 50.61% (41/81).
+- 22 test files, 179 tests, all passing, no type errors.
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 28 files): statements 76.88% (143/186), branches 82.14% (69/84), functions 72.6% (53/73), lines 74.09% (123/166).
 - Files at 0%: `apps/api/src/main.ts`, and `app/layout.tsx`, `app/page.tsx` and `lib/trpc.ts` in both `apps/web` and `apps/cms`. No test renders those pages. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks that an invalid `PORT` or `HOST` prints one line and exits with code 1, but coverage is not collected from child processes.
-- The router package, `server.ts` and `store.ts` are at 100% except `status.ts` at 85.71%: its one uncovered line is an `assertNever` call that cannot run while the union is complete.
+- The router package, `server.ts`, `seed.ts` and `store.ts` are at 100% except `status.ts` at 85.71% and `domain/non-finishers.ts` at 80%: the uncovered lines are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch, which is never reached because finished results are filtered out first.
 
 ## Limitations and known gaps
 
