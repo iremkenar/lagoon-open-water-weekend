@@ -124,7 +124,7 @@ for (const locale of locales) {
       await expect(page.getByText(words.inProgress, { exact: true })).toBeVisible();
       const facts = page.locator('dl').first();
       await expect(facts).toContainText('Kelebekler Vadisi');
-      await expect(facts).toContainText('4:00:00');
+      await expect(facts).toContainText(locale === 'en' ? '4 h' : '4 sa');
       await expect(page.locator('abbr', { hasText: 'OTL' })).toBeVisible();
       const sessions = page.getByRole('region', {
         name: locale === 'en' ? 'When and where' : 'Ne zaman ve nerede',

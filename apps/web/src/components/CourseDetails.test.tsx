@@ -42,7 +42,7 @@ describe('CourseDetails', () => {
     expect(list.Distance).toBe('1.5 km');
     expect(list.Start).toBe('Beach No. 1');
     expect(list.Finish).toBe('Beach No. 1');
-    expect(list['Time limit']).toBe('1:15:00');
+    expect(list['Time limit']).toBe('1\u00a0h 15\u00a0min');
     expect(list['Start time']).toContain('08:30');
     expect(list['Start time']).toContain('Türkiye time, UTC+3');
   });
@@ -57,14 +57,14 @@ describe('CourseDetails', () => {
     const abbr = page.querySelector('abbr');
     expect(abbr?.textContent).toBe('OTL');
     expect(abbr?.getAttribute('title')).toBe('Over the time limit');
-    expect(page.body.textContent).toContain('time limit of 1:15:00');
+    expect(page.body.textContent).toContain('time limit of 1\u00a0h 15\u00a0min');
   });
 
   it('marks the status code as English on a Turkish page', async () => {
     const page = await render(courseFinished, 'tr');
     expect(page.querySelector('abbr')?.getAttribute('lang')).toBe('en');
     expect(page.querySelector('abbr')?.getAttribute('title')).toBe('Süre sınırı aşıldı');
-    expect(page.body.textContent).toContain('1:15:00 süre sınırını');
+    expect(page.body.textContent).toContain('1\u00a0sa 15\u00a0dk süre sınırını');
   });
 
   it('has no time limit note for a course without a time limit', async () => {
@@ -76,6 +76,10 @@ describe('CourseDetails', () => {
   it('shows an age range when there is a maximum age and "and over" when there is none', async () => {
     expect(facts(await render(courseUpcoming)).Ages).toBe('6 to 12 years');
     expect(facts(await render(courseFinished)).Ages).toBe('16 years and over');
+  });
+
+  it('shows a limit of whole hours without minutes', async () => {
+    expect(facts(await render(courseInProgress))['Time limit']).toBe('4\u00a0h');
   });
 
   it('says whether a swim buoy is mandatory', async () => {
@@ -104,6 +108,6 @@ describe('CourseDetails', () => {
   it('speaks Turkish', async () => {
     const list = facts(await render(courseFinished, 'tr'));
     expect(list.Mesafe).toBe('1,5 km');
-    expect(list['Süre sınırı']).toBe('1:15:00');
+    expect(list['Süre sınırı']).toBe('1\u00a0sa 15\u00a0dk');
   });
 });

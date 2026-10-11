@@ -3,7 +3,7 @@ import {
   formatDateRange,
   formatDay,
   formatDistance,
-  formatDuration,
+  formatTimeLimit,
   formatMoment,
   formatTime,
   offsetLabel,
@@ -96,14 +96,42 @@ describe('formatDistance', () => {
   });
 });
 
-describe('formatDuration', () => {
+describe('formatTimeLimit', () => {
+  const english = { hour: 'h', minute: 'min', second: 's' };
+  const turkish = { hour: 'sa', minute: 'dk', second: 'sn' };
+  const nb = '\u00a0';
+
   it.each([
-    [4500, '1:15:00'],
-    [9000, '2:30:00'],
-    [14400, '4:00:00'],
-    [59, '0:00:59'],
-    [3661, '1:01:01'],
-  ])('shows %s seconds as %s', (seconds, expected) => {
-    expect(formatDuration(seconds)).toBe(expected);
+    [4500, `1${nb}h 15${nb}min`, `1${nb}sa 15${nb}dk`],
+    [9000, `2${nb}h 30${nb}min`, `2${nb}sa 30${nb}dk`],
+    [14400, `4${nb}h`, `4${nb}sa`],
+    [3600, `1${nb}h`, `1${nb}sa`],
+    [2700, `45${nb}min`, `45${nb}dk`],
+  ])('shows %s seconds as whole hours and minutes without empty units', (seconds, en, tr) => {
+    expect(formatTimeLimit(seconds, english)).toBe(en);
+    expect(formatTimeLimit(seconds, turkish)).toBe(tr);
+  });
+
+  it.each([
+    [3661, `1${nb}h 1${nb}min 1${nb}s`, `1${nb}sa 1${nb}dk 1${nb}sn`],
+    [4530, `1${nb}h 15${nb}min 30${nb}s`, `1${nb}sa 15${nb}dk 30${nb}sn`],
+    [3630, `1${nb}h 30${nb}s`, `1${nb}sa 30${nb}sn`],
+    [90, `1${nb}min 30${nb}s`, `1${nb}dk 30${nb}sn`],
+    [59, `59${nb}s`, `59${nb}sn`],
+  ])('shows the seconds of %s seconds when there are some', (seconds, en, tr) => {
+    expect(formatTimeLimit(seconds, english)).toBe(en);
+    expect(formatTimeLimit(seconds, turkish)).toBe(tr);
+  });
+
+  it('takes the unit words from the caller, never from the formatter', () => {
+    expect(formatTimeLimit(4500, { hour: 'x', minute: 'y', second: 'z' })).toBe(`1${nb}x 15${nb}y`);
+  });
+
+  it('keeps a number and its unit together with a non-breaking space', () => {
+    expect(formatTimeLimit(4500, english)).not.toMatch(/\d (h|min)/);
+  });
+
+  it('shows zero as zero seconds', () => {
+    expect(formatTimeLimit(0, english)).toBe(`0${nb}s`);
   });
 });

@@ -80,8 +80,14 @@ describe('CourseCards', () => {
 
   it('shows the time limit, or says there is none', async () => {
     const text = (await render('en')).body.textContent ?? '';
-    expect(text).toContain('1:15:00');
+    expect(text).toContain('1\u00a0h 15\u00a0min');
     expect(text).toContain('No time limit');
+  });
+
+  it('shows the time limit in Turkish units from the message file', async () => {
+    const text = (await render('tr')).body.textContent ?? '';
+    expect(text).toContain('Süre sınırı: 1\u00a0sa 15\u00a0dk');
+    expect(text).toContain('4\u00a0sa');
   });
 
   it('says the start time is to be announced when the course has no session, and shows no status', async () => {
