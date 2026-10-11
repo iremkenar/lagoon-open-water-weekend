@@ -43,6 +43,14 @@ describe('sessionSchema', () => {
     expect(sessionSchema.safeParse({ ...session, courseId: null }).success).toBe(true);
   });
 
+  it.each(['24:00', '12:60', '99:99', '8:30'])('rejects the time "%s"', (time) => {
+    expect(sessionSchema.safeParse({ ...session, time }).success).toBe(false);
+  });
+
+  it.each(['00:00', '08:30', '23:59'])('accepts the time "%s"', (time) => {
+    expect(sessionSchema.safeParse({ ...session, time }).success).toBe(true);
+  });
+
   it.each(['title', 'location'] as const)('requires %s in both languages', (field) => {
     expect(sessionSchema.safeParse({ ...session, [field]: { en: 'Only English' } }).success).toBe(
       false,

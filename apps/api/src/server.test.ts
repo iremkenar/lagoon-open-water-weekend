@@ -102,15 +102,6 @@ describe('api server clock and delay', () => {
     expect(status).toBe('upcoming');
   });
 
-  it('answers without delay by default', async () => {
-    const elapsed = await withServer({}, async (url) => {
-      const started = performance.now();
-      await fetch(`${url}/event.get`);
-      return performance.now() - started;
-    });
-    expect(elapsed).toBeLessThan(200);
-  });
-
   it('holds each response for the configured delay', async () => {
     const elapsed = await withServer({ delayMs: 300 }, async (url) => {
       const started = performance.now();

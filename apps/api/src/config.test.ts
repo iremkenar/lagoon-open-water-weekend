@@ -70,12 +70,17 @@ describe('parseNow', () => {
     expect(parseNow('2027-06-05T06:00:00Z')?.toISOString()).toBe('2027-06-05T06:00:00.000Z');
   });
 
-  it.each(['tomorrow', '2027-06-05', '2027-06-05T09:00:00', '2027-13-45T00:00:00Z'])(
-    'rejects "%s"',
-    (value) => {
-      expect(() => parseNow(value)).toThrow('Invalid NOW');
-    },
-  );
+  it.each([
+    'tomorrow',
+    '2027-06-05',
+    '2027-06-05T09:00:00',
+    '2027-13-45T00:00:00Z',
+    '2027-02-30T00:00:00Z',
+    '2027-06-05T24:00:00Z',
+    '2027-06-05T12:60:00Z',
+  ])('rejects "%s"', (value) => {
+    expect(() => parseNow(value)).toThrow('Invalid NOW');
+  });
 });
 
 describe('parseDelayMs', () => {

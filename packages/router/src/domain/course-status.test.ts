@@ -35,6 +35,12 @@ describe('courseStatus', () => {
     expect(courseStatus(course, end)).toBe('finished');
   });
 
+  it('refuses a start that is not a date instead of calling the course finished', () => {
+    expect(() => courseStatus({ startsAt: 'soon', timeLimitSeconds: null }, new Date())).toThrow(
+      RangeError,
+    );
+  });
+
   it('lists exactly the three states', () => {
     expect(courseStatusSchema.options).toEqual(['upcoming', 'in-progress', 'finished']);
   });
