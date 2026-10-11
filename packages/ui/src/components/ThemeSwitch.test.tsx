@@ -102,14 +102,43 @@ describe('ThemeSwitch structure', () => {
     expect(contrast).toContain('M12 18a6 6 0 0 0 0-12v12z');
   });
 
-  it('keeps a target of at least 44 px with a visible focus ring and a gap', () => {
+  it('draws each button 32 px square with a 1 px border and an 18 px icon', () => {
     renderSwitch();
     for (const button of screen.getAllByRole('button')) {
       const classes = button.className.split(/\s+/);
-      expect(classes).toEqual(
+      expect(classes).toEqual(expect.arrayContaining(['h-8', 'w-8', 'border']));
+      expect(classes).not.toContain('border-2');
+      const svg = button.querySelector('svg');
+      expect(svg?.getAttribute('width')).toBe('18');
+      expect(svg?.getAttribute('height')).toBe('18');
+    }
+  });
+
+  it('keeps a 44 px hit area by extending the button 6 px on every side, without changing how it looks', () => {
+    renderSwitch();
+    for (const button of screen.getAllByRole('button')) {
+      expect(button.className.split(/\s+/)).toEqual(
         expect.arrayContaining([
-          'min-h-(--lg-space-touch)',
-          'min-w-(--lg-space-touch)',
+          'relative',
+          'before:absolute',
+          'before:-inset-1.5',
+          "before:content-['']",
+        ]),
+      );
+    }
+  });
+
+  it('spaces the buttons 12 px apart, so 32 px plus 12 px makes a pitch of 44 px and the hit areas touch without overlapping', () => {
+    renderSwitch();
+    const row = screen.getAllByRole('button')[0]?.parentElement;
+    expect(row?.className.split(/\s+/)).toEqual(expect.arrayContaining(['flex', 'gap-3']));
+  });
+
+  it('shows a visible focus ring of 2 px with a 2 px gap', () => {
+    renderSwitch();
+    for (const button of screen.getAllByRole('button')) {
+      expect(button.className.split(/\s+/)).toEqual(
+        expect.arrayContaining([
           'focus-visible:outline-2',
           'focus-visible:outline-offset-2',
           'focus-visible:outline-focus-ring',

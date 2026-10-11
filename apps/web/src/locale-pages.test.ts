@@ -216,7 +216,7 @@ describe('locale layout chrome', () => {
     );
     expect(
       String((right as { props: { className?: string } }).props.className).split(/\s+/),
-    ).toContain('ml-auto');
+    ).toEqual(expect.arrayContaining(['ml-auto', 'gap-3']));
     expect(rightNames.indexOf('PathLanguageSwitch')).toBeGreaterThan(-1);
     expect(rightNames.indexOf('ThemeSwitch')).toBeGreaterThan(
       rightNames.indexOf('PathLanguageSwitch'),

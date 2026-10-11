@@ -81,12 +81,31 @@ describe('LanguageSwitch', () => {
     }
   });
 
-  it('keeps a tap area of at least 44 px while the visual stays small', () => {
+  it('gives both links the same compact 32 px size', () => {
     renderSwitch();
     for (const link of screen.getAllByRole('link')) {
-      expect(link.className).toContain('min-h-(--lg-space-touch)');
-      expect(link.className).toContain('min-w-(--lg-space-touch)');
+      expect(link.className.split(/\s+/)).toEqual(expect.arrayContaining(['h-8', 'w-8']));
     }
+  });
+
+  it('keeps a 44 px hit area by extending each link 6 px on every side', () => {
+    renderSwitch();
+    for (const link of screen.getAllByRole('link')) {
+      expect(link.className.split(/\s+/)).toEqual(
+        expect.arrayContaining([
+          'relative',
+          'before:absolute',
+          'before:-inset-1.5',
+          "before:content-['']",
+        ]),
+      );
+    }
+  });
+
+  it('spaces the links 12 px apart, so the hit areas touch without overlapping', () => {
+    renderSwitch();
+    const list = screen.getAllByRole('link')[0]?.closest('ul');
+    expect(list?.className.split(/\s+/)).toEqual(expect.arrayContaining(['flex', 'gap-3']));
   });
 
   it('keeps both links reachable by keyboard, in order', async () => {
