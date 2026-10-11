@@ -22,7 +22,7 @@ Entrants are a separate schema, OTL joins the status union, and equal finish tim
 - Good: adding OTL failed the typecheck in five files until each handled it, which shows the exhaustive handling works.
 - Good: ranking and classification are pure functions in `packages/router/src/domain`, testable without a server.
 - Bad: classification fails with an error when a finisher has no entrant, so the store must keep the two lists consistent.
-- Bad: with shared ranks, more than three medals can be awarded in an age group when times tie.
+- Bad: with shared ranks, more than three medals can be awarded in an age group, and more than three plaques overall, when times tie at third place.
 - Later, untimed courses: the kids' swim needs a finisher list without times, which the current rule rejects. The likely change is a separate result shape or an explicit status for untimed finishers. Relay results need team results with four legs. Neither is decided or built.
 
 ## Links

@@ -50,7 +50,7 @@ What the tests check:
 - Relay bands by the sum of ages and finisher certificates are not built.
 - Course rules are in the seed and tested, but no procedure returns them yet.
 - Classification throws when a finisher has no entrant, and the API reports that as an internal error.
-- With equal times, more than three medals can be awarded in an age group.
+- With equal times at third place, more than three medals can be awarded in an age group and more than three plaques overall.
 - Entrants are not checked against a course when results are stored; eligibility is checked in tests only.
 
 ## Related diagrams and decisions
