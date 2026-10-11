@@ -62,6 +62,7 @@ const results: Result[] = [
   { bib: 202, name: 'Swimmer 202', courseId: '3km', status: 'DNS', finishSeconds: null },
   { bib: 301, name: 'Swimmer 301', courseId: '6km', status: 'finished', finishSeconds: 7320 },
   { bib: 302, name: 'Swimmer 302', courseId: '6km', status: 'DSQ', finishSeconds: null },
+  { bib: 303, name: 'Swimmer 303', courseId: '6km', status: 'OTL', finishSeconds: null },
 ];
 
 export function createStore(): Store {

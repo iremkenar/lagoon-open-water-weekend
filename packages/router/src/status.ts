@@ -21,6 +21,7 @@ export function isRanked(status: ResultStatus): boolean {
     case 'DNF':
     case 'DNS':
     case 'DSQ':
+    case 'OTL':
       return false;
     default:
       return assertNever(status);

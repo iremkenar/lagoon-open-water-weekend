@@ -3,8 +3,8 @@ import { assertNever, matchResultStatus, type ResultStatus } from './status';
 
 type Handlers = Parameters<typeof matchResultStatus<string>>[1];
 
-test('ResultStatus is the four-member union', () => {
-  expectTypeOf<ResultStatus>().toEqualTypeOf<'finished' | 'DNF' | 'DNS' | 'DSQ'>();
+test('ResultStatus is the five-member union', () => {
+  expectTypeOf<ResultStatus>().toEqualTypeOf<'finished' | 'DNF' | 'DNS' | 'DSQ' | 'OTL'>();
 });
 
 test('the handler object needs exactly one entry per status', () => {
@@ -12,13 +12,18 @@ test('the handler object needs exactly one entry per status', () => {
 });
 
 test('a handler object missing a status does not compile', () => {
-  // @ts-expect-error DSQ is missing
-  matchResultStatus('DSQ', { finished: () => 'a', DNF: () => 'b', DNS: () => 'c' });
+  // @ts-expect-error OTL is missing
+  matchResultStatus('OTL', {
+    finished: () => 'a',
+    DNF: () => 'b',
+    DNS: () => 'c',
+    DSQ: () => 'd',
+  });
 });
 
 type WithFifth = ResultStatus | 'WITHDRAWN';
 
-test('a switch written for four statuses stops compiling when a fifth is added', () => {
+test('a switch written for five statuses stops compiling when a sixth is added', () => {
   function describeStatus(status: WithFifth): string {
     switch (status) {
       case 'finished':
@@ -26,6 +31,7 @@ test('a switch written for four statuses stops compiling when a fifth is added',
       case 'DNF':
       case 'DNS':
       case 'DSQ':
+      case 'OTL':
         return 'not ranked';
       default:
         // @ts-expect-error 'WITHDRAWN' is not never, so the switch is no longer exhaustive
@@ -35,8 +41,8 @@ test('a switch written for four statuses stops compiling when a fifth is added',
   describeStatus('finished');
 });
 
-test('a four-entry handler object no longer satisfies a five-status handler type', () => {
-  type FiveHandlers = Record<WithFifth, () => string>;
-  expectTypeOf<Handlers>().not.toExtend<FiveHandlers>();
-  expectTypeOf<Handlers>().not.toEqualTypeOf<FiveHandlers>();
+test('a five-entry handler object no longer satisfies a six-status handler type', () => {
+  type SixHandlers = Record<WithFifth, () => string>;
+  expectTypeOf<Handlers>().not.toExtend<SixHandlers>();
+  expectTypeOf<Handlers>().not.toEqualTypeOf<SixHandlers>();
 });
