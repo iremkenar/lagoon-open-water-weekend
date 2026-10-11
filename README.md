@@ -12,7 +12,7 @@ A demonstration of a fictional open-water swim race weekend at Ölüdeniz, built
 
 ## Tech stack
 
-- TypeScript 6.0 with npm workspaces (Node 22.12 or newer)
+- TypeScript 6.0 with npm workspaces (Node 22.13 or newer)
 - tRPC 11 and Zod 4
 - Next.js 16 and React 19
 - Vitest 5 for tests and coverage; Prettier and ESLint for style
@@ -23,6 +23,7 @@ See [docs/architecture.md](docs/architecture.md). More documentation:
 
 - [tRPC in this project](docs/trpc.md)
 - [Comparison of tRPC, GraphQL and gRPC](docs/api-styles.md)
+- [Continuous integration](docs/ci.md)
 - [Diagrams](docs/diagrams/README.md) and [decision records](docs/decisions)
 
 ## Getting started
@@ -50,6 +51,7 @@ Open http://localhost:3000 for the public site and http://localhost:3001 for the
 | `npm run typecheck` | Type-checks all apps and packages |
 | `npm run lint` | Runs ESLint |
 | `npm run format:check` | Checks formatting of code and config files |
+| `npm run build` | Builds both Next.js apps |
 
 Latest measured result, from `npm run test:coverage` on 2026-10-09 (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 18 files):
 

@@ -7,13 +7,14 @@
     "packages/*"
   ],
   "engines": {
-    "node": ">=22.12.0"
+    "node": ">=22.13.0"
   },
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
     "format": "prettier --write --no-error-on-unmatched-pattern \"apps/**/*.{ts,tsx,json,css}\" \"packages/**/*.{ts,json}\" \"*.{json,mjs,ts}\"",
     "format:check": "prettier --check --no-error-on-unmatched-pattern \"apps/**/*.{ts,tsx,json,css}\" \"packages/**/*.{ts,json}\" \"*.{json,mjs,ts}\"",
+    "build": "npm run build --workspaces --if-present",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
     "dev": "concurrently --kill-others-on-fail -n api,web,cms \"npm run dev -w @lagoon/api\" \"npm run dev -w @lagoon/web\" \"npm run dev -w @lagoon/cms\""

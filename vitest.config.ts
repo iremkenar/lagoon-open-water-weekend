@@ -12,6 +12,7 @@ export default defineConfig({
       include: ['apps/*/src/**/*.{ts,tsx}', 'packages/*/src/**/*.{ts,tsx}'],
       exclude: ['**/*.test.ts', '**/*.test-d.ts', '**/*.test-helper.ts', '**/*.d.ts'],
       reporter: ['text', 'html'],
+      reportOnFailure: true,
     },
   },
 });
