@@ -33,7 +33,7 @@ const icons: Record<ThemeChoice, ReactNode> = {
 };
 
 const base =
-  "relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-(--lg-radius) border before:absolute before:-inset-1.5 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
+  "relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-(--lg-radius) border before:absolute before:-inset-[7px] before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 const unpressedClasses = 'bg-surface text-fg border-border-strong';
 const pressedClasses = 'bg-accent text-on-accent border-button-border';
 

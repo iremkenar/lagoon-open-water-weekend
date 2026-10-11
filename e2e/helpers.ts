@@ -137,8 +137,10 @@ export async function targetGeometry(locator: Locator): Promise<TargetGeometry> 
     const rect = element.getBoundingClientRect();
     const extension = getComputedStyle(element, '::before');
     const hasExtension = extension.content !== 'none' && extension.position === 'absolute';
-    const left = hasExtension ? rect.left + parseFloat(extension.left) : rect.left;
-    const top = hasExtension ? rect.top + parseFloat(extension.top) : rect.top;
+    const left = hasExtension
+      ? rect.left + element.clientLeft + parseFloat(extension.left)
+      : rect.left;
+    const top = hasExtension ? rect.top + element.clientTop + parseFloat(extension.top) : rect.top;
     const width = hasExtension ? parseFloat(extension.width) : rect.width;
     const height = hasExtension ? parseFloat(extension.height) : rect.height;
     const hits = (x: number, y: number) => {
