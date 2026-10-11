@@ -9,7 +9,7 @@ Both apps share one visual design: an anthracite base (about `#1C1F23`), a warm 
 ## Options considered
 1. Tailwind CSS 4.3.3 through `@tailwindcss/postcss`, with the colours defined as CSS variables per theme and mapped with `@theme inline`. Chosen: themes switch at runtime by changing the variables, and one file is the source of truth for the values.
 2. Tailwind with its default palette and `dark:` variants. Rejected: it does not express three themes, and contrast could not be checked against a single set of values.
-3. Plain CSS modules. Rejected: the specification asks for Tailwind.
+3. Plain CSS modules. Rejected: the project requirements call for Tailwind.
 
 ## Decision
 Define 13 colour tokens (`--lg-color-*`) in `packages/ui/src/tokens.css` for each theme, selected by `data-theme`, with the same values repeated under `prefers-color-scheme: dark` and `prefers-contrast: more` for visitors without a stored choice. `theme.css` removes Tailwind's default colours and text sizes and maps the tokens, so only token-based classes exist. A manifest lists every text and background pair in use. Tests require 4.5:1 for text and 3:1 for interface parts, 7:1 for everything in high contrast, and a 2 px gap around the focus ring, because no ring reaches 3:1 against both yellow and anthracite with a safe margin.

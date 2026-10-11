@@ -16,7 +16,7 @@ The web app's root layout is `app/[locale]/layout.tsx`, which renders `<html lan
 Set `experimental: { globalNotFound: true }` in `apps/web/next.config.ts` and add `app/global-not-found.tsx`. The page is `lang="en"` and shows the message in both languages, each in a section with its own `lang`, because the locale of an unknown path is not available there. It exports a title in both languages, has one `h1` (English) and an `h2` for the Turkish heading, and imports the shared stylesheet.
 
 ## Consequences
-- Good: `/en/foo`, `/tr/foo` and `/en/de` answer 404 with `lang`, a title and one `h1`, checked end to end.
+- Good: `/en/nope`, `/tr/nope` and `/de` (which redirects to `/en/de`) answer 404 with `lang`, a title, one `h1` and one `h2`, checked end to end.
 - Bad: the flag is experimental and its behaviour may change in a Next.js release. A configuration test fails if the flag is removed.
 - Bad: visitors on `/tr/foo` see English first, and the page cannot read the locale.
 - Bad: paths excluded by the proxy matcher, such as `/xx.png`, still get the default error shell.

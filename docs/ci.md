@@ -64,8 +64,8 @@ Requiring the checks before merging is a repository setting, not part of the wor
 A workflow file cannot be unit tested, so it is verified by running it.
 
 - **Local run of the same commands.** On Node 24, on 2026-10-11, `format:check`, `lint`, `typecheck`, `test:coverage`, `build` and `test:e2e:full` exited with status 0.
-- **Coverage from that run.** 44 test files and 464 tests passed. Statements 86.97% (227/261), branches 87.96% (117/133), functions 91.3% (84/92), lines 87.01% (201/231), over the 45 `src` files matched by the `coverage.include` patterns, including files no test imports. The README lists the files at 0%.
-- **Browser tests.** 34 Playwright tests passed in Chromium in 9.2 s, against production builds.
+- **Coverage from that run.** 44 test files and 465 tests passed. Statements 86.97% (227/261), branches 87.96% (117/133), functions 91.3% (84/92), lines 87.01% (201/231), over the 45 `src` files matched by the `coverage.include` patterns, including files no test imports. The README lists the files at 0%.
+- **Browser tests.** 39 Playwright tests passed in Chromium in 8.5 s (7.5 to 10.4 s across runs), against production builds.
 - **Timing of the end-to-end steps.** Measured locally in a clean clone with a warm npm cache: `npm ci` 9 s, the web build 3.9 s, the browser tests 5.7 s in that run, and a cold browser download 35 s. For comparison, the `checks` steps took 1.6 s (format), 6.3 s (lint), 3.0 s (type check), 12.9 s (tests with coverage) and 9.0 s (build). These are laptop numbers. The job has not run on GitHub yet, so its duration on a hosted runner is unmeasured; it runs in parallel with the `checks` jobs.
 - **Workflow structure.** The workflow test parses the YAML. Swapping the cache-hit conditions, or removing the failure condition from the upload step, each made it fail, and both changes were reverted.
 - **Not measured locally.** The Node 22 leg and the whole workflow on GitHub's runners: they first run on GitHub.

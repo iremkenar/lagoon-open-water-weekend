@@ -43,9 +43,19 @@ async function waitFor(url, seconds) {
 
 mkdirSync(outputDir, { recursive: true });
 
-const server = spawn('npx', ['next', 'start', '-p', String(port)], {
+if (await isUp(`${origin}/en`)) {
+  throw new Error(
+    `Port ${port} is already serving a page. Stop that server and run the script again.`,
+  );
+}
+
+const nextBin = join(root, 'node_modules', 'next', 'dist', 'bin', 'next');
+const server = spawn(process.execPath, [nextBin, 'start', '-p', String(port)], {
   cwd: join(root, 'apps', 'web'),
-  stdio: 'ignore',
+  stdio: ['ignore', 'ignore', 'inherit'],
+});
+server.on('error', (error) => {
+  throw error;
 });
 
 try {
@@ -65,7 +75,7 @@ try {
         const page = await context.newPage();
         await page.goto(`${origin}/en`);
         await page.waitForFunction(
-          "document.fonts.ready.then(() => [...document.fonts].some((f) => f.status === 'loaded'))",
+          "document.fonts.ready.then(() => ['Oswald', 'Roboto'].every((family) => [...document.fonts].some((f) => f.family === family && f.status === 'loaded')))",
         );
         const file = join(outputDir, `home-${size.name}-${theme.name}.png`);
         await page.screenshot({ path: file, fullPage: true });

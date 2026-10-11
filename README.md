@@ -10,7 +10,7 @@ A demonstration of a fictional open-water swim race weekend at Ölüdeniz, built
 - A Node API server that owns the in-memory data, called by both Next.js apps from the server side
 - A UI foundation shared by both apps: Tailwind CSS with design tokens, light, dark and high-contrast themes, self-hosted Oswald and Roboto, Turkish and English routes with the locale in the URL, and a small component package (Button, results table, theme switch, language switch, skip link) ([UI foundation](docs/ui-foundation.md))
 - Placeholder home pages for the public site (Turkish and English) and the CMS (English) that show the foundation. Each app keeps its typed API client (`src/lib/trpc.ts`), but no page calls it yet; the data pages return in later slices.
-- Tests for the router, the server, the types, the app structure, the contrast of every colour pair, the components, and 34 browser tests
+- Tests for the router, the server, the types, the app structure, the contrast of every colour pair, the components, and 39 browser tests
 
 ## Tech stack
 
@@ -65,9 +65,9 @@ Open http://localhost:3000 for the public site (it redirects to `/tr` or `/en` f
 
 Latest measured results, on 2026-10-11 on Node 24:
 
-- `npm run test:coverage` (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 45 files): 44 test files and 464 tests pass, with no type errors. Statements 86.97% (227/261), branches 87.96% (117/133), functions 91.3% (84/92), lines 87.01% (201/231).
+- `npm run test:coverage` (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 45 files): 44 test files and 465 tests pass, with no type errors. Statements 86.97% (227/261), branches 87.96% (117/133), functions 91.3% (84/92), lines 87.01% (201/231).
 - Seven files are at 0%: `apps/api/src/main.ts` (started by tests in a child process, which the coverage counters do not see), the `lib/trpc.ts` file of each app (no page calls the API yet), the two home pages, `apps/web/src/sample-results.ts` and `apps/web/src/i18n/request.ts`. Only the browser tests render the pages.
-- `npm run test:e2e:full`: 34 Playwright tests pass in Chromium against production builds (26 for the web app, 8 for the CMS), 9.2 s after the builds.
+- `npm run test:e2e:full`: 39 Playwright tests pass in Chromium against production builds (29 for the web app, 10 for the CMS), 8.5 s after the builds in the last run (7.5 to 10.4 s across runs).
 - `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run build` pass.
 
 ## Screenshots

@@ -16,11 +16,11 @@ Unit and component tests run in Node and jsdom and cannot prove what a browser d
 Run Chromium only, with `retries: 0` and `forbidOnly` in CI. Playwright starts the web app (port 3200) and the CMS (port 3201) from their builds, as two projects. The `e2e` job runs on Node 24 only: `npm ci`, a build of both apps, a browser download cached under `~/.cache/ms-playwright` and keyed by the Playwright version, then the tests. A cache miss runs `playwright install --with-deps chromium`, and a hit runs `playwright install-deps chromium`. The HTML report is uploaded only on failure. A test parses the workflow and checks these steps, their order and conditions.
 
 ## Consequences
-- Good: the 34 end-to-end tests cover locale redirects, language and theme switches, cookies, 360 px layout, fonts, third-party requests, the skip link and the 404 page. Reintroducing two real bugs made eight of them fail.
+- Good: the 39 end-to-end tests cover locale redirects, language and theme switches, cookies, 360 px layout, fonts, third-party requests, the skip link and the 404 page. Reintroducing two real bugs made eight of them fail.
 - Good: the new `actions/cache` pin and the three existing pins were compared with their release tags using `git ls-remote`.
 - Bad: one more job per pull request, and a Playwright version bump invalidates the browser cache.
 - Bad: Chromium only, so no cross-browser coverage.
-- Bad: local timings are 9 s for `npm ci`, 3.9 s for a web build and 5.7 s for the web tests; the job has not yet run on GitHub.
+- Bad: local timings are 9 s for `npm ci`, 3.9 s for a web build and 7.5 to 10.4 s for the 39 browser tests; the job has not yet run on GitHub.
 
 ## Links
 - [`playwright.config.ts`](../../playwright.config.ts), [`e2e/`](../../e2e), [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), [`tests/ci-workflow.test.ts`](../../tests/ci-workflow.test.ts)
