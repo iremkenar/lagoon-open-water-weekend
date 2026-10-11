@@ -1,10 +1,77 @@
 import type { Store } from './context';
-import type { Entrant, Result, Session } from './domain';
+import type { Course, Entrant, EventInfo, Result, Session } from './domain';
+
+const text = (en: string, tr = `${en} (tr)`) => ({ en, tr });
+
+export const testEvent: EventInfo = {
+  name: 'Test weekend',
+  timeZone: 'Europe/Istanbul',
+  days: { friday: '2027-06-04', saturday: '2027-06-05', sunday: '2027-06-06' },
+  keyDates: {
+    registrationCloses: '2027-06-01T12:00:00+03:00',
+    startListsPublished: '2027-06-01T18:00:00+03:00',
+  },
+};
 
 export const testSessions: Session[] = [
-  { id: 's1', day: 'saturday', time: '08:30', title: 'Test swim A', location: 'Test beach' },
-  { id: 's2', day: 'sunday', time: null, title: 'Test awards', location: 'Test beach' },
-  { id: 's3', day: 'sunday', time: '10:00', title: 'Test swim B', location: 'Test beach' },
+  {
+    id: 's1',
+    day: 'saturday',
+    time: '08:30',
+    title: text('Test swim A'),
+    location: text('Test beach'),
+    courseId: 'c1',
+  },
+  {
+    id: 's2',
+    day: 'sunday',
+    time: null,
+    title: text('Test awards'),
+    location: text('Test beach'),
+    courseId: null,
+  },
+  {
+    id: 's3',
+    day: 'sunday',
+    time: '10:00',
+    title: text('Test swim B'),
+    location: text('Test beach'),
+    courseId: 'c2',
+  },
+];
+
+const courseDefaults = {
+  minimumAge: 14,
+  maximumAge: null,
+  mandatoryBuoy: false,
+  timed: true,
+  description: text('A test course'),
+  startLocation: text('Test beach'),
+  finishLocation: text('Test beach'),
+};
+
+export const testCourses: Course[] = [
+  {
+    ...courseDefaults,
+    id: 'c1',
+    title: text('Test course one'),
+    distanceMeters: 1500,
+    timeLimitSeconds: 4500,
+  },
+  {
+    ...courseDefaults,
+    id: 'c2',
+    title: text('Test course two'),
+    distanceMeters: 3000,
+    timeLimitSeconds: 9000,
+  },
+  {
+    ...courseDefaults,
+    id: 'c3',
+    title: text('Test course without a session'),
+    distanceMeters: 500,
+    timeLimitSeconds: null,
+  },
 ];
 
 export const testResults: Result[] = [
@@ -33,7 +100,9 @@ export const testEntrants: Entrant[] = [
 
 export function createTestStore(overrides: Partial<Store> = {}): Store {
   return {
+    getEvent: () => testEvent,
     listSessions: () => testSessions,
+    listCourses: () => testCourses,
     listResults: () => testResults,
     listEntrants: () => testEntrants,
     ...overrides,

@@ -24,3 +24,28 @@ describe('resultSchema finish time rule', () => {
     expect(resultSchema.safeParse({ ...base, status, finishSeconds: 1800 }).success).toBe(false);
   });
 });
+
+describe('sessionSchema', () => {
+  const session = {
+    id: 'x1',
+    day: 'saturday',
+    time: '08:30',
+    title: { tr: 'Yüzme', en: 'Swim' },
+    location: { tr: 'Plaj', en: 'Beach' },
+    courseId: 'c1',
+  };
+
+  it('accepts a session with text in both languages and a course', () => {
+    expect(sessionSchema.safeParse(session).success).toBe(true);
+  });
+
+  it('accepts a session without a course', () => {
+    expect(sessionSchema.safeParse({ ...session, courseId: null }).success).toBe(true);
+  });
+
+  it.each(['title', 'location'] as const)('requires %s in both languages', (field) => {
+    expect(sessionSchema.safeParse({ ...session, [field]: { en: 'Only English' } }).success).toBe(
+      false,
+    );
+  });
+});
