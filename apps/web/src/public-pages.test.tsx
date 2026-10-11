@@ -24,10 +24,12 @@ vi.mock('./lib/api', () => ({
   getEvent: () => api.getEvent(),
 }));
 
-import CoursePage from './app/[locale]/courses/[courseId]/page';
-import CoursesPage from './app/[locale]/courses/page';
-import HomePage from './app/[locale]/page';
-import SchedulePage from './app/[locale]/schedule/page';
+import CoursePage, {
+  generateMetadata as courseMetadata,
+} from './app/[locale]/courses/[courseId]/page';
+import CoursesPage, { generateMetadata as coursesMetadata } from './app/[locale]/courses/page';
+import HomePage, { generateMetadata as homeMetadata } from './app/[locale]/page';
+import SchedulePage, { generateMetadata as scheduleMetadata } from './app/[locale]/schedule/page';
 
 const name = (e: FoundElement) => (typeof e.type === 'function' ? e.type.name : '');
 const named = (tree: FoundElement[], wanted: string) => tree.filter((e) => name(e) === wanted);
@@ -52,6 +54,8 @@ function fallbackLabel(boundary: FoundElement): unknown {
 }
 
 beforeEach(() => {
+  process.env.SITE_URL = 'https://lagoon.example';
+  delete process.env.ALLOW_INDEXING;
   api.getCourse.mockReset();
   api.getEvent.mockReset();
   api.getEvent.mockResolvedValue({ timeZone: 'Europe/Istanbul' });
@@ -191,5 +195,121 @@ describe('the error pages', () => {
     const source = readFileSync(join(import.meta.dirname, route), 'utf8');
     expect(source.trimStart().startsWith("'use client'")).toBe(true);
     expect(source).toMatch(/RouteError as default|export default function[\s\S]*RouteError/);
+  });
+});
+
+const jsonLdOf = (tree: FoundElement[]) =>
+  named(tree, 'JsonLd').map((e) => e.props.data as Record<string, unknown>);
+
+describe('page titles and metadata', () => {
+  const params = (locale: string, courseId?: string) => ({
+    params: Promise.resolve(courseId === undefined ? { locale } : { locale, courseId }),
+  });
+
+  it.each([
+    ['en', 'Schedule', 'Courses'],
+    ['tr', 'Program', 'Parkurlar'],
+  ])(
+    'gives the schedule and courses pages their own titles in %s',
+    async (locale, schedule, courses) => {
+      expect((await scheduleMetadata(params(locale))).title).toBe(schedule);
+      expect((await coursesMetadata(params(locale))).title).toBe(courses);
+    },
+  );
+
+  it('leaves the home page to the site title from the layout', async () => {
+    expect(await homeMetadata(params('en'))).not.toHaveProperty('title');
+  });
+
+  it.each([
+    ['en', '1.5 km swim', 'A loop along the lagoon.'],
+    ['tr', '1,5 km yüzme', 'Lagün boyunca bir tur.'],
+  ])('titles a course page with the course name in %s', async (locale, title, description) => {
+    api.getCourse.mockResolvedValue(courseFinished);
+    const meta = await courseMetadata(params(locale, '1500m'));
+    expect(meta.title).toBe(title);
+    expect(meta.description).toBe(description);
+  });
+
+  it('builds canonical and alternate addresses from SITE_URL, not from the request', async () => {
+    api.getCourse.mockResolvedValue(courseFinished);
+    const meta = await courseMetadata(params('tr', '1500m'));
+    expect(meta.alternates?.canonical).toBe('https://lagoon.example/tr/courses/1500m');
+    expect(meta.alternates?.languages).toEqual({
+      tr: 'https://lagoon.example/tr/courses/1500m',
+      en: 'https://lagoon.example/en/courses/1500m',
+      'x-default': 'https://lagoon.example/en/courses/1500m',
+    });
+    expect((await homeMetadata(params('en'))).alternates?.canonical).toBe(
+      'https://lagoon.example/en',
+    );
+    expect((await scheduleMetadata(params('en'))).alternates?.canonical).toBe(
+      'https://lagoon.example/en/schedule',
+    );
+    expect((await coursesMetadata(params('en'))).alternates?.canonical).toBe(
+      'https://lagoon.example/en/courses',
+    );
+  });
+
+  it('shares each page as text only', async () => {
+    const meta = await scheduleMetadata(params('en'));
+    expect(meta.openGraph).toMatchObject({ type: 'website', title: 'Schedule' });
+    expect(meta.openGraph).not.toHaveProperty('images');
+  });
+
+  it('keeps search engines out unless indexing is on', async () => {
+    expect((await scheduleMetadata(params('en'))).robots).toEqual({ index: false, follow: false });
+    process.env.ALLOW_INDEXING = '1';
+    expect((await scheduleMetadata(params('en'))).robots).toEqual({ index: true, follow: true });
+  });
+
+  it('answers 404 for an unsupported locale or an unknown course', async () => {
+    await expect(scheduleMetadata(params('de'))).rejects.toBe(notFoundSignal);
+    api.getCourse.mockRejectedValue(notFoundSignal);
+    await expect(courseMetadata(params('en', 'nope'))).rejects.toBe(notFoundSignal);
+  });
+});
+
+describe('structured data on the pages', () => {
+  it('describes the weekend on the home page, streamed after the shell', async () => {
+    const tree = await homeTree();
+    const boundary = suspended(tree).find(
+      (b) => named(elementsOf(b.props.children), 'EventStructuredData').length > 0,
+    );
+    expect(boundary).toBeDefined();
+    expect(named(tree, 'EventStructuredData')[0]?.props.locale).toBe('en');
+  });
+
+  it('gives the schedule and courses pages a breadcrumb trail', async () => {
+    const [schedule] = jsonLdOf(await scheduleTree());
+    expect(schedule?.['@type']).toBe('BreadcrumbList');
+    expect(schedule?.itemListElement).toEqual([
+      { '@type': 'ListItem', position: 1, name: 'Home', item: 'https://lagoon.example/en' },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Schedule',
+        item: 'https://lagoon.example/en/schedule',
+      },
+    ]);
+    const [courses] = jsonLdOf(await coursesTree('tr'));
+    expect(courses?.itemListElement).toEqual([
+      { '@type': 'ListItem', position: 1, name: 'Ana sayfa', item: 'https://lagoon.example/tr' },
+      {
+        '@type': 'ListItem',
+        position: 2,
+        name: 'Parkurlar',
+        item: 'https://lagoon.example/tr/courses',
+      },
+    ]);
+  });
+
+  it('describes the course as a sports event and gives it a breadcrumb trail', async () => {
+    api.getCourse.mockResolvedValue(courseFinished);
+    api.getEvent.mockResolvedValue({ ...(await api.getEvent()), name: 'Test weekend' });
+    const [course, trail] = jsonLdOf(await courseTree('1500m'));
+    expect(course).toMatchObject({ '@type': 'SportsEvent', name: '1.5 km swim' });
+    expect(trail?.['@type']).toBe('BreadcrumbList');
+    expect((trail?.itemListElement as unknown[]).length).toBe(3);
   });
 });

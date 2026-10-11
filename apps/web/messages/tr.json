@@ -46,12 +46,14 @@
     "lead": "Cumadan pazara. Tüm saatler etkinliğin yerel saatidir: {zone}.",
     "loading": "Program yükleniyor",
     "timeTbd": "Saat daha sonra duyurulacak",
-    "noSessions": "Bu gün için etkinlik yok"
+    "noSessions": "Bu gün için etkinlik yok",
+    "description": "Yarış hafta sonu programı: kayıt, yarışlar, çocuk eğlence yüzmesi ve ödül töreni, yerel saatlerle."
   },
   "courses": {
     "title": "Parkurlar",
     "lead": "Bir mesafe seçin. Her kartta yarışın güncel durumu görünür.",
-    "empty": "Henüz yayımlanmış parkur yok"
+    "empty": "Henüz yayımlanmış parkur yok",
+    "description": "Tüm parkurlar: mesafeler, başlangıç saatleri ve kurallar."
   },
   "course": {
     "distance": "Mesafe",

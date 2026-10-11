@@ -46,12 +46,14 @@
     "lead": "Friday to Sunday. All times are local event time: {zone}.",
     "loading": "Loading the schedule",
     "timeTbd": "Time to be announced",
-    "noSessions": "No sessions on this day"
+    "noSessions": "No sessions on this day",
+    "description": "The race weekend schedule: registration, races, the kids' fun swim and the awards, with local times."
   },
   "courses": {
     "title": "Courses",
     "lead": "Choose a distance. Each card shows the current state of the race.",
-    "empty": "No courses are published yet"
+    "empty": "No courses are published yet",
+    "description": "All courses with distances, start times and rules."
   },
   "course": {
     "distance": "Distance",
