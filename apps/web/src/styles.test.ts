@@ -43,8 +43,8 @@ describe('web build configuration', () => {
     ]);
   });
 
-  it('transpiles the shared UI package, which ships TypeScript source', () => {
-    expect(nextConfig.transpilePackages).toEqual(['@lagoon/ui']);
+  it('transpiles the shared UI and router packages, which ship TypeScript source', () => {
+    expect(nextConfig.transpilePackages).toEqual(['@lagoon/ui', '@lagoon/router']);
   });
 
   it('uses the global not-found page, so unknown paths get a document with a lang attribute', () => {
