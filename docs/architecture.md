@@ -11,7 +11,7 @@ Lagoon Open Water Weekend is a demonstration of an open-water swim race weekend,
 | `packages/router` | Procedures, input and output validation, shared types, result status helpers. Owns no data. | tRPC 11, Zod 4, TypeScript |
 | `apps/api` | Hosts the router over HTTP (port 4000) and owns the in-memory store | Node, tRPC standalone adapter, `tsx` |
 | `apps/web` | Public site: locale-prefixed routes (`/tr`, `/en`) and a placeholder home page; the typed API client is in place, and schedule and results pages come in a later slice (port 3000) | Next.js 16 (App Router), React 19, next-intl |
-| `apps/cms` | CMS: read-only schedule table and result counts (port 3001) | Next.js 16 (App Router), React 19 |
+| `apps/cms` | CMS: placeholder home page with the shared design foundation; the typed API client is in place, and the schedule editor comes in a later slice (port 3001) | Next.js 16 (App Router), React 19 |
 
 Not built yet: a WebSocket server for live updates, a race simulator, authentication and roles, and a database. Offline support and the other features of the public site are also still to come.
 

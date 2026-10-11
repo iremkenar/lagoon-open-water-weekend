@@ -5,10 +5,10 @@ A demonstration of a fictional open-water swim race weekend at Ölüdeniz, built
 ## Features
 
 - A shared tRPC router whose input and output types are inferred, with no hand-written API types
-- Result status as a typed union (`finished`, `DNF`, `DNS`, `DSQ`, `OTL`) with helpers that turn an unhandled status into a compile error. The CMS page does not show statuses yet, and the public site's placeholder home page does not call the API; its data pages return in the public site slice.
+- Result status as a typed union (`finished`, `DNF`, `DNS`, `DSQ`, `OTL`) with helpers that turn an unhandled status into a compile error. Neither placeholder home page calls the API or shows statuses; the data pages return in later slices.
 - Course rules, age groups for women and men, ranking with shared ranks, and a `results.standings` procedure with medals and plaques ([domain model](docs/domain-model.md))
 - A Node API server that owns the in-memory data, called by both Next.js apps from the server side
-- A CMS page with the schedule and result counts, and a placeholder public home page in Turkish and English that shows the design foundation. The public site's typed API client (`apps/web/src/lib/trpc.ts`) is kept but no page calls it yet.
+- Placeholder home pages for the public site (Turkish and English) and the CMS (English) that show the design foundation. Each app keeps its typed API client (`src/lib/trpc.ts`), but no page calls it yet; the data pages return in later slices.
 - Tests for the router, the server, the types and the app structure
 
 ## Tech stack
@@ -67,7 +67,7 @@ Latest measured result, from `npm run test:coverage` on 2026-10-11 (Vitest 5.0.3
 apps/
   api/        Node server hosting the router, owns the in-memory store
   web/        Next.js public site (Turkish and English routes, placeholder home)
-  cms/        Next.js CMS
+  cms/        Next.js CMS (placeholder home)
 packages/
   router/     tRPC router, validation, shared types
   ui/         Design tokens and themes shared by both apps

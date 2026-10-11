@@ -2,7 +2,7 @@
 
 ## Overview
 
-The project has two Next.js apps (a public site and a CMS) that read the same data. They share one typed API built with [tRPC](https://trpc.io/docs): the procedures are defined once in the `@lagoon/router` package, a small Node server (`apps/api`) hosts them over HTTP, and both apps call that server with a client typed by the router. Input and output types are inferred from the router, so no API types are written by hand, and the result status is a typed union (`finished`, `DNF`, `DNS`, `DSQ`, `OTL`) that the compiler checks wherever the exhaustive helpers are used. No page uses `matchResultStatus` at the moment: the public site's home page is a placeholder that does not call the API, and the CMS page does not show statuses yet.
+The project has two Next.js apps (a public site and a CMS) that read the same data. They share one typed API built with [tRPC](https://trpc.io/docs): the procedures are defined once in the `@lagoon/router` package, a small Node server (`apps/api`) hosts them over HTTP, and both apps call that server with a client typed by the router. Input and output types are inferred from the router, so no API types are written by hand, and the result status is a typed union (`finished`, `DNF`, `DNS`, `DSQ`, `OTL`) that the compiler checks wherever the exhaustive helpers are used. No page uses `matchResultStatus` at the moment: both home pages are placeholders that do not call the API.
 
 The data is synthetic and kept in memory. This is a demonstration of the API structure, not a timing or safety system.
 
@@ -87,7 +87,7 @@ Measured results (2026-10-11, `npm run test:coverage`, Vitest 5.0.3, `v8` provid
 
 - 22 test files, 179 tests, all passing, no type errors.
 - Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 28 files): statements 76.88% (143/186), branches 82.14% (69/84), functions 72.6% (53/73), lines 74.09% (123/166).
-- Files at 0%: `apps/api/src/main.ts`, and the app and page files and `lib/trpc.ts` in `apps/cms`, plus the page files of `apps/web`. No test renders those pages; `apps/web/src/lib/trpc.ts` is not imported by any page yet. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks that an invalid `PORT` or `HOST` prints one line and exits with code 1, but coverage is not collected from child processes.
+- Files at 0%: `apps/api/src/main.ts`, and the page files and `lib/trpc.ts` of both apps. No test renders those pages as a browser would; the `lib/trpc.ts` files are not imported by any page yet. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks that an invalid `PORT` or `HOST` prints one line and exits with code 1, but coverage is not collected from child processes.
 - The router package, `server.ts`, `seed.ts` and `store.ts` are at 100% except `status.ts` at 85.71% and `domain/non-finishers.ts` at 80%: the uncovered lines are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch, which is never reached because finished results are filtered out first.
 
 ## Limitations and known gaps
