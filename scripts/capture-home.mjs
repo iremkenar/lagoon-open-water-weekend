@@ -55,7 +55,8 @@ const server = spawn(process.execPath, [nextBin, 'start', '-p', String(port)], {
   stdio: ['ignore', 'ignore', 'inherit'],
 });
 server.on('error', (error) => {
-  throw error;
+  process.stderr.write(`Could not start the web server: ${error.message}\n`);
+  process.exit(1);
 });
 
 try {
