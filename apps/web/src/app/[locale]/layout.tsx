@@ -69,9 +69,8 @@ export default async function LocaleLayout({
                 </div>
                 <ThemeSwitch
                   legend={t('theme.legend')}
-                  initial={theme ?? 'system'}
+                  initial={theme}
                   labels={{
-                    system: t('theme.system'),
                     light: t('theme.light'),
                     dark: t('theme.dark'),
                     'high-contrast': t('theme.highContrast'),

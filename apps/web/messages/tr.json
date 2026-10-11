@@ -26,7 +26,6 @@
   },
   "theme": {
     "legend": "Tema",
-    "system": "Sistem",
     "light": "Açık",
     "dark": "Koyu",
     "highContrast": "Yüksek karşıtlık"

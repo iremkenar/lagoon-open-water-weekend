@@ -17,9 +17,8 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
           <div className="mx-auto max-w-5xl px-4 py-4">
             <ThemeSwitch
               legend={copy.theme.legend}
-              initial={theme ?? 'system'}
+              initial={theme}
               labels={{
-                system: copy.theme.system,
                 light: copy.theme.light,
                 dark: copy.theme.dark,
                 'high-contrast': copy.theme.highContrast,

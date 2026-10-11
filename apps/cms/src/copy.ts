@@ -3,7 +3,6 @@ export const copy = {
   skipToContent: 'Skip to main content',
   theme: {
     legend: 'Theme',
-    system: 'System',
     light: 'Light',
     dark: 'Dark',
     highContrast: 'High contrast',
