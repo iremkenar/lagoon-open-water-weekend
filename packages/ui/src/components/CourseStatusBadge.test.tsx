@@ -44,7 +44,7 @@ describe('CourseStatusBadge', () => {
     expect(toneOf('finished')).toBe(false);
   });
 
-  it('uses a polite status role only when asked, so lists are not noisy', () => {
+  it('adds no live-region role, so a list of badges is not announced', () => {
     const { container } = render(<CourseStatusBadge status="upcoming" labels={labels} />);
     expect(container.querySelector('[role]')).toBeNull();
   });
