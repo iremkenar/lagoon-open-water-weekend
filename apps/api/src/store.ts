@@ -1,4 +1,5 @@
-import type { Result, Session, Store } from '@lagoon/router';
+import type { Session, Store } from '@lagoon/router';
+import { entrants, results } from './seed';
 
 const sessions: Session[] = [
   {
@@ -54,19 +55,10 @@ const sessions: Session[] = [
   { id: 'sun-awards', day: 'sunday', time: '14:00', title: 'Awards', location: 'Beach No. 1' },
 ];
 
-const results: Result[] = [
-  { bib: 101, name: 'Swimmer 101', courseId: '1500m', status: 'finished', finishSeconds: 1620 },
-  { bib: 102, name: 'Swimmer 102', courseId: '1500m', status: 'finished', finishSeconds: 1745 },
-  { bib: 103, name: 'Swimmer 103', courseId: '1500m', status: 'DNF', finishSeconds: null },
-  { bib: 201, name: 'Swimmer 201', courseId: '3km', status: 'finished', finishSeconds: 3480 },
-  { bib: 202, name: 'Swimmer 202', courseId: '3km', status: 'DNS', finishSeconds: null },
-  { bib: 301, name: 'Swimmer 301', courseId: '6km', status: 'finished', finishSeconds: 7320 },
-  { bib: 302, name: 'Swimmer 302', courseId: '6km', status: 'DSQ', finishSeconds: null },
-];
-
 export function createStore(): Store {
   return {
     listSessions: () => sessions,
     listResults: () => results,
+    listEntrants: () => entrants,
   };
 }

@@ -17,6 +17,7 @@ function statusLabel(result: Result): string {
     DNF: () => 'did not finish',
     DNS: () => 'did not start',
     DSQ: () => 'disqualified',
+    OTL: () => 'over the time limit',
   });
 }
 

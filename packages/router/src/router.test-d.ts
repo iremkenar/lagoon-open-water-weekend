@@ -18,7 +18,7 @@ test('results.list input and output are inferred from the router', () => {
 
 test('result status in the output is the typed union', () => {
   expectTypeOf<RouterOutputs['results']['list'][number]['status']>().toEqualTypeOf<
-    'finished' | 'DNF' | 'DNS' | 'DSQ'
+    'finished' | 'DNF' | 'DNS' | 'DSQ' | 'OTL'
   >();
 });
 

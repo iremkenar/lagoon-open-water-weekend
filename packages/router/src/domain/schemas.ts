@@ -1,5 +1,5 @@
 import { z } from 'zod';
-import { resultStatusSchema } from './status';
+import { resultStatusSchema } from '../status';
 
 export const daySchema = z.enum(['friday', 'saturday', 'sunday']);
 export type Day = z.infer<typeof daySchema>;

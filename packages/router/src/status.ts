@@ -1,6 +1,6 @@
 import { z } from 'zod';
 
-export const resultStatusSchema = z.enum(['finished', 'DNF', 'DNS', 'DSQ']);
+export const resultStatusSchema = z.enum(['finished', 'DNF', 'DNS', 'DSQ', 'OTL']);
 export type ResultStatus = z.infer<typeof resultStatusSchema>;
 
 export function assertNever(value: never): never {
@@ -21,6 +21,7 @@ export function isRanked(status: ResultStatus): boolean {
     case 'DNF':
     case 'DNS':
     case 'DSQ':
+    case 'OTL':
       return false;
     default:
       return assertNever(status);

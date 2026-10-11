@@ -32,7 +32,7 @@ describe('api server', () => {
     expect(sunday.map((s) => s.id)).toContain('sun-6km');
 
     const dns = await trpc.results.list.query({ courseId: '3km', status: 'DNS' });
-    expect(dns.map((r) => r.bib)).toEqual([202]);
+    expect(dns.map((r) => r.bib)).toEqual([214]);
   });
 
   it('answers concurrent calls in one batched request', async () => {
