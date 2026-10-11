@@ -24,7 +24,10 @@ describe('token contrast', () => {
       for (const pair of contrastPairs) {
         const needed = requiredRatio(theme, pair.kind);
         it(`${pair.foreground} on ${pair.background} reaches ${needed}:1 (${pair.kind})`, () => {
-          const ratio = contrastRatio(colour(theme, pair.foreground), colour(theme, pair.background));
+          const ratio = contrastRatio(
+            colour(theme, pair.foreground),
+            colour(theme, pair.background),
+          );
           expect(ratio).toBeGreaterThanOrEqual(needed);
         });
       }
@@ -32,7 +35,7 @@ describe('token contrast', () => {
   }
 
   it('lists at least one pair for every foreground token that is used for text', () => {
-    const textForegrounds = new Set(
+    const textForegrounds = new Set<string>(
       contrastPairs.filter((p) => p.kind === 'text').map((p) => p.foreground),
     );
     for (const token of [
@@ -73,7 +76,7 @@ describe('yellow as text', () => {
   it('only pairs the yellow fill with anthracite text', () => {
     const onAccent = contrastPairs.filter((p) => p.background === '--lg-color-accent');
     for (const pair of onAccent) {
-      expect(['--lg-color-on-accent', '--lg-color-focus-ring']).toContain(pair.foreground);
+      expect(pair.foreground).toBe('--lg-color-on-accent');
     }
   });
 });
@@ -81,11 +84,10 @@ describe('yellow as text', () => {
 describe('focus ring', () => {
   const ringPairs = contrastPairs.filter((p) => p.foreground.startsWith('--lg-color-focus-ring'));
 
-  it('has a pair against every surface a focusable element can sit on', () => {
+  it('has a pair against every surface a focusable element can sit on, with a gap to fills', () => {
     const backgrounds = ringPairs.map((p) => `${p.foreground}|${p.background}`).sort();
     expect(backgrounds).toEqual(
       [
-        '--lg-color-focus-ring|--lg-color-accent',
         '--lg-color-focus-ring|--lg-color-surface',
         '--lg-color-focus-ring|--lg-color-surface-subtle',
         '--lg-color-focus-ring-inverse|--lg-color-surface-inverse',

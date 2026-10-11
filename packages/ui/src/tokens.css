@@ -1,0 +1,84 @@
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --lg-color-surface: #ffffff;
+  --lg-color-surface-subtle: #f1f3f5;
+  --lg-color-surface-inverse: #1c1f23;
+  --lg-color-text: #1c1f23;
+  --lg-color-text-muted: #4b5360;
+  --lg-color-text-inverse: #ffffff;
+  --lg-color-accent: #f2b705;
+  --lg-color-on-accent: #1c1f23;
+  --lg-color-accent-on-dark: #f2b705;
+  --lg-color-border-strong: #6b7280;
+  --lg-color-focus-ring: #1c1f23;
+  --lg-color-focus-ring-inverse: #f2b705;
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --lg-color-surface: #1c1f23;
+  --lg-color-surface-subtle: #262a30;
+  --lg-color-surface-inverse: #0f1113;
+  --lg-color-text: #f3f4f6;
+  --lg-color-text-muted: #b4bac2;
+  --lg-color-text-inverse: #f3f4f6;
+  --lg-color-accent: #f2b705;
+  --lg-color-on-accent: #1c1f23;
+  --lg-color-accent-on-dark: #f2b705;
+  --lg-color-border-strong: #8a919b;
+  --lg-color-focus-ring: #f2b705;
+  --lg-color-focus-ring-inverse: #f2b705;
+}
+
+[data-theme='high-contrast'] {
+  color-scheme: dark;
+  --lg-color-surface: #000000;
+  --lg-color-surface-subtle: #0a0a0a;
+  --lg-color-surface-inverse: #000000;
+  --lg-color-text: #ffffff;
+  --lg-color-text-muted: #e5e7eb;
+  --lg-color-text-inverse: #ffffff;
+  --lg-color-accent: #f2b705;
+  --lg-color-on-accent: #000000;
+  --lg-color-accent-on-dark: #f2b705;
+  --lg-color-border-strong: #ffffff;
+  --lg-color-focus-ring: #f2b705;
+  --lg-color-focus-ring-inverse: #f2b705;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --lg-color-surface: #1c1f23;
+    --lg-color-surface-subtle: #262a30;
+    --lg-color-surface-inverse: #0f1113;
+    --lg-color-text: #f3f4f6;
+    --lg-color-text-muted: #b4bac2;
+    --lg-color-text-inverse: #f3f4f6;
+    --lg-color-accent: #f2b705;
+    --lg-color-on-accent: #1c1f23;
+    --lg-color-accent-on-dark: #f2b705;
+    --lg-color-border-strong: #8a919b;
+    --lg-color-focus-ring: #f2b705;
+    --lg-color-focus-ring-inverse: #f2b705;
+  }
+}
+
+@media (prefers-contrast: more) {
+  :root:not([data-theme]) {
+    color-scheme: dark;
+    --lg-color-surface: #000000;
+    --lg-color-surface-subtle: #0a0a0a;
+    --lg-color-surface-inverse: #000000;
+    --lg-color-text: #ffffff;
+    --lg-color-text-muted: #e5e7eb;
+    --lg-color-text-inverse: #ffffff;
+    --lg-color-accent: #f2b705;
+    --lg-color-on-accent: #000000;
+    --lg-color-accent-on-dark: #f2b705;
+    --lg-color-border-strong: #ffffff;
+    --lg-color-focus-ring: #f2b705;
+    --lg-color-focus-ring-inverse: #f2b705;
+  }
+}
