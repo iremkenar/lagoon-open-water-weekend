@@ -1,69 +1,131 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
+import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 
+interface Step {
+  name?: string;
+  id?: string;
+  if?: string;
+  uses?: string;
+  run?: string;
+  with?: Record<string, unknown>;
+}
+
+interface Job {
+  'runs-on': string;
+  'timeout-minutes'?: number;
+  strategy?: { matrix?: { node?: number[] } };
+  steps: Step[];
+}
+
+interface Workflow {
+  permissions?: Record<string, string>;
+  jobs: Record<string, Job>;
+}
+
 const root = join(import.meta.dirname, '..');
-const workflow = readFileSync(join(root, '.github', 'workflows', 'ci.yml'), 'utf8');
+const rawWorkflow = readFileSync(join(root, '.github', 'workflows', 'ci.yml'), 'utf8');
+const workflow = parse(rawWorkflow) as Workflow;
 const playwrightConfig = readFileSync(join(root, 'playwright.config.ts'), 'utf8');
 
-function jobBlock(name: string): string {
-  const start = workflow.indexOf(`\n  ${name}:\n`);
-  if (start === -1) return '';
-  const rest = workflow.slice(start + 1);
-  const next = rest.slice(1).search(/\n {2}[\w-]+:\n/);
-  return next === -1 ? rest : rest.slice(0, next + 1);
+const e2e = workflow.jobs.e2e as Job;
+const steps = e2e?.steps ?? [];
+
+function stepIndex(match: (step: Step) => boolean): number {
+  return steps.findIndex(match);
 }
+
+const cacheStep = steps.find((s) => s.uses?.startsWith('actions/cache@'));
 
 describe('every action in the workflow', () => {
   it('is pinned to a full commit SHA with the release in a comment', () => {
-    const uses = [...workflow.matchAll(/^\s*-?\s*uses:\s*(.+)$/gm)].map((m) => m[1] ?? '');
-    expect(uses.length).toBeGreaterThan(3);
-    for (const line of uses) expect(line, line).toMatch(/@[0-9a-f]{40}\s+#\s+v\d+(\.\d+)*$/);
+    const lines = rawWorkflow.split('\n').filter((line) => /^\s*-?\s*uses:/.test(line));
+    expect(lines.length).toBeGreaterThan(3);
+    for (const line of lines) expect(line, line).toMatch(/@[0-9a-f]{40}\s+#\s+v\d+(\.\d+)*$/);
+  });
+
+  it('is pinned in the parsed steps of every job as well', () => {
+    for (const job of Object.values(workflow.jobs)) {
+      for (const step of job.steps.filter((s) => s.uses)) {
+        expect(step.uses, step.uses).toMatch(/@[0-9a-f]{40}$/);
+      }
+    }
   });
 });
 
-describe('the checks job', () => {
-  it('still runs on Node 22 and 24', () => {
-    expect(jobBlock('checks')).toMatch(/node:\s*\[22,\s*24\]/);
+describe('the workflow', () => {
+  it('can only read repository contents', () => {
+    expect(workflow.permissions).toEqual({ contents: 'read' });
+  });
+
+  it('keeps the checks job on Node 22 and 24', () => {
+    expect(workflow.jobs.checks?.strategy?.matrix?.node).toEqual([22, 24]);
   });
 });
 
 describe('the end-to-end job', () => {
-  const job = jobBlock('e2e');
-
-  it('exists as its own job', () => {
-    expect(job).not.toBe('');
+  it('exists as its own job on a hosted Linux runner with a time limit', () => {
+    expect(e2e).toBeDefined();
+    expect(e2e['runs-on']).toBe('ubuntu-latest');
+    expect(e2e['timeout-minutes']).toBeGreaterThan(0);
   });
 
   it('runs on Node 24 only, without a matrix', () => {
-    expect(job).toMatch(/node-version:\s*24\b/);
-    expect(job).not.toContain('matrix');
+    expect(e2e.strategy).toBeUndefined();
+    const setup = steps.find((s) => s.uses?.startsWith('actions/setup-node@'));
+    expect(setup?.with?.['node-version']).toBe(24);
   });
 
-  it('builds the web app for production before it runs the tests', () => {
-    const build = job.indexOf('npm run build -w @lagoon/web');
-    const run = job.indexOf('npx playwright test');
-    expect(build).toBeGreaterThan(-1);
-    expect(run).toBeGreaterThan(build);
+  it('checks out without persisting credentials', () => {
+    const checkout = steps.find((s) => s.uses?.startsWith('actions/checkout@'));
+    expect(checkout?.with?.['persist-credentials']).toBe(false);
   });
 
-  it('caches the browser download by Playwright version and installs system packages either way', () => {
-    expect(job).toContain('~/.cache/ms-playwright');
-    expect(job).toMatch(
-      /key:\s*playwright-\$\{\{ runner\.os \}\}-\$\{\{ steps\.\w+\.outputs\.version \}\}/,
+  it('installs, builds both apps for production, and only then runs the tests', () => {
+    const install = stepIndex((s) => s.run === 'npm ci');
+    const build = stepIndex((s) => s.run === 'npm run build -w @lagoon/web -w @lagoon/cms');
+    const test = stepIndex((s) => s.run === 'npx playwright test');
+    expect(install).toBeGreaterThan(-1);
+    expect(build).toBeGreaterThan(install);
+    expect(test).toBeGreaterThan(build);
+  });
+
+  it('caches the browser download under an entry named after the Playwright version', () => {
+    const versionStep = steps.find((s) => s.id === 'playwright');
+    expect(versionStep?.run).toContain('@playwright/test/package.json');
+    expect(cacheStep?.id).toBeDefined();
+    expect(cacheStep?.with?.path).toBe('~/.cache/ms-playwright');
+    expect(cacheStep?.with?.['key']).toBe(
+      `playwright-\${{ runner.os }}-\${{ steps.${versionStep?.id}.outputs.version }}`,
     );
-    expect(job).toMatch(/cache-hit != 'true'[\s\S]*playwright install --with-deps chromium/);
-    expect(job).toMatch(/cache-hit == 'true'[\s\S]*playwright install-deps chromium/);
   });
 
-  it('uploads the report only when something failed', () => {
-    const upload = job.slice(job.indexOf('actions/upload-artifact'));
-    expect(upload).toMatch(/if:\s*\$\{\{\s*failure\(\)\s*\}\}/);
-    expect(upload).toContain('playwright-report');
+  it('installs the browser with system packages on a cache miss, and only the system packages on a hit', () => {
+    const miss = steps.find((s) => s.run?.includes('playwright install --with-deps chromium'));
+    const hit = steps.find((s) => s.run?.includes('playwright install-deps chromium'));
+    expect(miss?.if).toBe(`steps.${cacheStep?.id}.outputs.cache-hit != 'true'`);
+    expect(hit?.if).toBe(`steps.${cacheStep?.id}.outputs.cache-hit == 'true'`);
+    expect(miss?.run).not.toContain('install-deps');
+    expect(hit?.run).not.toContain('--with-deps');
   });
 
-  it('has a time limit', () => {
-    expect(job).toMatch(/timeout-minutes:\s*\d+/);
+  it('installs the browser before it runs the tests', () => {
+    const test = stepIndex((s) => s.run === 'npx playwright test');
+    const lastInstall = Math.max(
+      stepIndex((s) => Boolean(s.run?.includes('playwright install --with-deps'))),
+      stepIndex((s) => Boolean(s.run?.includes('playwright install-deps'))),
+    );
+    expect(lastInstall).toBeGreaterThan(-1);
+    expect(lastInstall).toBeLessThan(test);
+  });
+
+  it('uploads the report after the tests, only when something failed', () => {
+    const test = stepIndex((s) => s.run === 'npx playwright test');
+    const upload = stepIndex((s) => Boolean(s.uses?.startsWith('actions/upload-artifact@')));
+    expect(upload).toBeGreaterThan(test);
+    expect(steps[upload]?.if).toBe('${{ failure() }}');
+    expect(steps[upload]?.with?.path).toBe('playwright-report');
   });
 
   it('keeps retries off and refuses a leftover test.only', () => {
