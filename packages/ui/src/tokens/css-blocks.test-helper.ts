@@ -13,6 +13,10 @@ export function readTokensCss(): string {
   return readFileSync(tokensCssPath, 'utf8');
 }
 
+export function readCss(name: string): string {
+  return readFileSync(join(import.meta.dirname, '..', name), 'utf8');
+}
+
 function parseDeclarations(body: string): Record<string, string> {
   const declarations: Record<string, string> = {};
   for (const part of body.split(';')) {
@@ -24,7 +28,9 @@ function parseDeclarations(body: string): Record<string, string> {
 }
 
 export function parseCssBlocks(css: string): CssBlock[] {
-  const source = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const source = css
+    .replace(/\/\*[\s\S]*?\*\//g, '')
+    .replace(/@(?:import|source|plugin|custom-variant)[^;{]*;/g, '');
   const blocks: CssBlock[] = [];
 
   function walk(text: string, atRules: string[]): void {
@@ -41,7 +47,9 @@ export function parseCssBlocks(css: string): CssBlock[] {
         close += 1;
       }
       const body = text.slice(open + 1, close - 1);
-      if (prelude.startsWith('@')) walk(body, [...atRules, prelude]);
+      if (prelude.startsWith('@theme')) {
+        blocks.push({ atRules, selector: prelude, declarations: parseDeclarations(body) });
+      } else if (prelude.startsWith('@')) walk(body, [...atRules, prelude]);
       else blocks.push({ atRules, selector: prelude, declarations: parseDeclarations(body) });
       index = close;
     }
