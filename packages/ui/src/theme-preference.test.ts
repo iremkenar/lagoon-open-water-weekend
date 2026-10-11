@@ -2,8 +2,8 @@ import { describe, expect, it } from 'vitest';
 import { parseThemeCookie, themeChoices, themeCookie, themeCookieString } from './theme-preference';
 
 describe('themeChoices', () => {
-  it('offers the system setting and the three themes', () => {
-    expect(themeChoices).toEqual(['system', 'light', 'dark', 'high-contrast']);
+  it('offers the three themes and no explicit system option', () => {
+    expect(themeChoices).toEqual(['light', 'dark', 'high-contrast']);
   });
 });
 
@@ -33,9 +33,15 @@ describe('themeCookieString', () => {
     );
   });
 
-  it('removes the cookie when the visitor goes back to the system setting', () => {
-    expect(themeCookieString('system', { secure: false })).toBe(
+  it('removes the cookie when the visitor clears the choice', () => {
+    expect(themeCookieString(null, { secure: false })).toBe(
       `${themeCookie.name}=; Path=/; Max-Age=0; SameSite=Lax`,
+    );
+  });
+
+  it('keeps Secure on the removal so https cookies are really replaced', () => {
+    expect(themeCookieString(null, { secure: true })).toBe(
+      `${themeCookie.name}=; Path=/; Max-Age=0; SameSite=Lax; Secure`,
     );
   });
 });
