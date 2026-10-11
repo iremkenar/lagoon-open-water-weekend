@@ -24,4 +24,4 @@ Use `next-intl` with `localePrefix: 'always'`, the locales `tr` and `en`, and `e
 
 ## Links
 - [`apps/web/src/i18n/`](../../apps/web/src/i18n), [`apps/web/src/proxy.ts`](../../apps/web/src/proxy.ts), [`apps/web/messages/`](../../apps/web/messages)
-- Commits `4a121d7`, `9042008`, `85bdacd`, `58f3bb7`
+- Commits `4a121d7`, `9042008`, `85bdacd`, `6f8f5a7`
