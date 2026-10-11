@@ -128,6 +128,14 @@ describe('ResultsTable structure', () => {
     expect(region.contains(screen.getByRole('table'))).toBe(true);
   });
 
+  it('contains its visually hidden text, so the scroll region cannot widen the page', () => {
+    renderTable();
+    const region = screen.getByRole('region', { name: 'Sample results' });
+    expect(region.className.split(/\s+/)).toEqual(
+      expect.arrayContaining(['relative', 'overflow-auto']),
+    );
+  });
+
   it('renders the rows in the order given', () => {
     renderTable([...rows].reverse());
     expect(screen.getAllByRole('rowheader').map((h) => h.textContent)).toEqual(

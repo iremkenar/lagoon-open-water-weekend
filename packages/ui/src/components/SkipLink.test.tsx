@@ -31,6 +31,11 @@ describe('SkipLink', () => {
     expect(document.activeElement).toBe(link);
   });
 
+  it('has a touch target of at least 44 px when shown', () => {
+    render(<SkipLink>Skip</SkipLink>);
+    expect(screen.getByRole('link').className).toContain('focus:min-h-(--lg-space-touch)');
+  });
+
   it('is drawn as a yellow fill behind anthracite text with a border when shown', () => {
     render(<SkipLink>Skip</SkipLink>);
     expect(screen.getByRole('link').className.split(/\s+/)).toEqual(
