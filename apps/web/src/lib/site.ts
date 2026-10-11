@@ -30,12 +30,26 @@ export function readIndexing(value: string | undefined): boolean {
   throw new Error(`Invalid ALLOW_INDEXING ${JSON.stringify(value)}: expected 1, or leave it unset`);
 }
 
+export interface SiteSettings {
+  siteUrl: string;
+  indexing: boolean;
+}
+
+export function readSite(env: Record<string, string | undefined>): SiteSettings {
+  const indexing = readIndexing(env.ALLOW_INDEXING);
+  const siteUrl = readSiteUrl(env.SITE_URL);
+  if (indexing && (env.SITE_URL === undefined || env.SITE_URL === '')) {
+    throw new Error('ALLOW_INDEXING=1 needs SITE_URL, so public pages never point at localhost');
+  }
+  return { siteUrl, indexing };
+}
+
 export function siteUrl(): string {
-  return readSiteUrl(process.env.SITE_URL);
+  return readSite(process.env).siteUrl;
 }
 
 export function indexingAllowed(): boolean {
-  return readIndexing(process.env.ALLOW_INDEXING);
+  return readSite(process.env).indexing;
 }
 
 export function pageUrl(base: string, locale: SiteLocale, path: string): string {

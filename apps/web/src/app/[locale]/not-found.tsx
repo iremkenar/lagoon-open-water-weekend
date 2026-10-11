@@ -1,5 +1,12 @@
+import type { Metadata } from 'next';
 import { getLocale, getTranslations } from 'next-intl/server';
 import { NotFoundMarker } from '../../components/NavState';
+
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = await getTranslations({ locale });
+  return { title: t('notFound.title') };
+}
 
 export default async function LocaleNotFound() {
   const locale = await getLocale();
@@ -8,7 +15,6 @@ export default async function LocaleNotFound() {
   return (
     <div className="mx-auto max-w-5xl space-y-4 px-4 py-12">
       <NotFoundMarker />
-      <title>{`${t('notFound.title')} | ${t('site.name')}`}</title>
       <h1 className="text-display font-bold uppercase">{t('notFound.title')}</h1>
       <p className="max-w-prose text-lg">{t('notFound.body')}</p>
       <a

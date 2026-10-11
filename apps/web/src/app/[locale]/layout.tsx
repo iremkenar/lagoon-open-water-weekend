@@ -10,7 +10,7 @@ import { PathLanguageSwitch } from '../../components/PathLanguageSwitch';
 import { SiteNav } from '../../components/SiteNav';
 import { localeLabels } from '../../i18n/locales';
 import { routing } from '../../i18n/routing';
-import { siteUrl } from '../../lib/site';
+import { indexingAllowed, siteUrl } from '../../lib/site';
 import '../globals.css';
 
 interface LocaleParams {
@@ -29,6 +29,7 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
     title: { default: t('site.name'), template: `%s | ${t('site.name')}` },
     description: t('home.description'),
     metadataBase: new URL(siteUrl()),
+    robots: { index: indexingAllowed(), follow: indexingAllowed() },
   };
 }
 
