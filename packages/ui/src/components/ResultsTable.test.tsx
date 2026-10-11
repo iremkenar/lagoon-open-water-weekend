@@ -81,9 +81,10 @@ const rows: ResultsTableRow[] = [
   },
 ];
 
-function renderTable(data: readonly ResultsTableRow[] = rows) {
+function renderTable(data: readonly ResultsTableRow[] = rows, lang = 'en') {
   return render(
     <ResultsTable
+      lang={lang}
       caption="Sample results"
       headers={headers}
       statusLabels={statusLabels}
@@ -141,6 +142,54 @@ describe('ResultsTable structure', () => {
     expect(screen.getAllByRole('rowheader').map((h) => h.textContent)).toEqual(
       [...rows].reverse().map((r) => r.name),
     );
+  });
+});
+
+describe('ResultsTable status codes', () => {
+  function cellFor(name: string): HTMLElement {
+    const row = screen.getByRole('rowheader', { name }).closest('tr') as HTMLElement;
+    return within(row).getAllByRole('cell')[3] as HTMLElement;
+  }
+
+  it('spell out the meaning in visually hidden text, so it does not depend on hover', () => {
+    renderTable();
+    const hidden = cellFor('Cem Test').querySelector('.sr-only');
+    expect(hidden?.textContent).toContain('Did not finish');
+  });
+
+  it('keep the hover expansion for sighted mouse users', () => {
+    renderTable();
+    expect(cellFor('Cem Test').querySelector('abbr')?.getAttribute('title')).toBe('Did not finish');
+  });
+
+  it('are marked as English when the page is Turkish, so a Turkish voice does not mispronounce them', () => {
+    renderTable(rows, 'tr');
+    expect(cellFor('Cem Test').querySelector('abbr')?.getAttribute('lang')).toBe('en');
+  });
+
+  it('need no lang attribute when the page is already English', () => {
+    renderTable(rows, 'en');
+    expect(cellFor('Cem Test').querySelector('abbr')?.hasAttribute('lang')).toBe(false);
+  });
+
+  it('keep the translated expansion in the page language, outside the English abbreviation', () => {
+    renderTable(rows, 'tr');
+    const abbr = cellFor('Cem Test').querySelector('abbr');
+    expect(abbr?.textContent).toBe('DNF');
+    expect(cellFor('Cem Test').querySelector('.sr-only')?.closest('abbr')).toBeNull();
+  });
+});
+
+describe('ResultsTable header', () => {
+  it('draws its own bottom border, so the line travels with the sticky header', () => {
+    renderTable();
+    const table = screen.getByRole('table');
+    expect(table.className.split(/\s+/)).toEqual(
+      expect.arrayContaining(['border-separate', 'border-spacing-0']),
+    );
+    for (const cell of screen.getAllByRole('columnheader')) {
+      expect(cell.className.split(/\s+/)).toContain('border-b-2');
+    }
   });
 });
 

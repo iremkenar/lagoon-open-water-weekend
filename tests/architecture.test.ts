@@ -158,4 +158,13 @@ describe('packages/ui stays independent of the apps and the framework', () => {
       });
     }
   });
+
+  it('lists the router only as a dev dependency, because only its types are used', () => {
+    const manifest = JSON.parse(readFileSync(join(root, 'packages/ui/package.json'), 'utf8')) as {
+      dependencies?: Record<string, string>;
+      devDependencies?: Record<string, string>;
+    };
+    expect(manifest.dependencies?.['@lagoon/router']).toBeUndefined();
+    expect(manifest.devDependencies?.['@lagoon/router']).toBeDefined();
+  });
 });

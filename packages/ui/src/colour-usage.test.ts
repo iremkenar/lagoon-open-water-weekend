@@ -61,6 +61,44 @@ describe('yellowViolations', () => {
   });
 });
 
+describe('yellowViolations bypass attempts', () => {
+  it.each([
+    'text-(--lg-color-accent)',
+    'text-(color:--lg-color-accent)',
+    'text-[var(--lg-color-accent)]',
+    'text-[--lg-color-accent]',
+    'text-[color:var(--lg-color-accent)]',
+    'hover:text-accent',
+    'md:hover:text-accent',
+    'fill-accent',
+    'stroke-accent',
+    'decoration-accent',
+  ])('flags the yellow fill used as %s', (value) => {
+    expect(yellowViolations(`<p className="${value}">x</p>`)).not.toEqual([]);
+  });
+
+  it.each(['hover:bg-surface-inverse', 'dark:bg-surface-inverse', 'md:bg-surface-inverse'])(
+    'does not count %s as a dark surface, because it is not dark by default',
+    (variant) => {
+      const source = `<div className="${variant}"><p className="text-accent-on-dark">x</p></div>`;
+      expect(yellowViolations(source)).not.toEqual([]);
+    },
+  );
+
+  it('still accepts a plain inverse surface that also has variants', () => {
+    const source =
+      '<div className="bg-surface-inverse hover:bg-surface"><p className="text-accent-on-dark">x</p></div>';
+    expect(yellowViolations(source)).toEqual([]);
+  });
+
+  it('accepts yellow fills, borders and the on-dark text on dark', () => {
+    expect(
+      yellowViolations('<a className="bg-accent border-button-border text-on-accent">x</a>'),
+    ).toEqual([]);
+    expect(yellowViolations('<a className="hover:bg-accent text-fg">x</a>')).toEqual([]);
+  });
+});
+
 describe('colourViolations', () => {
   it.each([
     'bg-white',

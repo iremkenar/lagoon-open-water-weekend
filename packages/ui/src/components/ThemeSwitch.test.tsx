@@ -28,10 +28,11 @@ afterEach(() => {
 });
 
 describe('ThemeSwitch structure', () => {
-  it('is a group named by its legend with one radio per choice', () => {
+  it('is a native fieldset named by its legend, with one radio per choice', () => {
     renderSwitch();
-    const group = screen.getByRole('radiogroup', { name: 'Theme' });
-    expect(group).toBeDefined();
+    const group = screen.getByRole('group', { name: 'Theme' });
+    expect(group.tagName).toBe('FIELDSET');
+    expect(group.hasAttribute('role')).toBe(false);
     expect(screen.getAllByRole('radio').map((r) => (r as HTMLInputElement).value)).toEqual([
       'system',
       'light',
