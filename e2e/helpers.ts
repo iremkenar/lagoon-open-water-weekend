@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
+import { spawn } from 'node:child_process';
+import { eventClock, ports } from './constants';
 import { expect, type BrowserContext, type Page } from '@playwright/test';
 
 export const themeCookieName = 'lagoon-theme';
@@ -52,4 +54,43 @@ export async function expectNoAccessibilityViolations(page: Page) {
     targets: violation.nodes.map((node) => node.target.join(' ')),
   }));
   expect(summary).toEqual([]);
+}
+
+export interface RunningApi {
+  stop: () => void;
+}
+
+export async function startApi(options: { delayMs?: number } = {}): Promise<RunningApi> {
+  const child = spawn('npm', ['run', 'start', '-w', '@lagoon/api'], {
+    cwd: join(import.meta.dirname, '..'),
+    env: {
+      ...process.env,
+      PORT: String(ports.apiOnDemand),
+      TEST_CONTROLS: '1',
+      NOW: eventClock,
+      ...(options.delayMs === undefined ? {} : { TEST_API_DELAY_MS: String(options.delayMs) }),
+    },
+    detached: true,
+    stdio: 'ignore',
+  });
+  const stop = () => {
+    if (child.pid !== undefined) {
+      try {
+        process.kill(-child.pid);
+      } catch {
+        return;
+      }
+    }
+  };
+  const url = `http://127.0.0.1:${ports.apiOnDemand}/event.get`;
+  const deadline = Date.now() + 30_000;
+  while (Date.now() < deadline) {
+    try {
+      if ((await fetch(url)).ok) return { stop };
+    } catch {
+      await new Promise((resolve) => setTimeout(resolve, 200));
+    }
+  }
+  stop();
+  throw new Error('The API did not start in time');
 }

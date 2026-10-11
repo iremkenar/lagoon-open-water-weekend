@@ -7,6 +7,9 @@ const apiPort = ports.api;
 const webUrl = `http://localhost:${webPort}`;
 const cmsUrl = `http://localhost:${cmsPort}`;
 const apiUrl = `http://127.0.0.1:${apiPort}`;
+const webWithoutApiPort = ports.webWithoutApi;
+const webWithoutApiUrl = `http://localhost:${webWithoutApiPort}`;
+const siteUrl = 'https://lagoon.example';
 
 export default defineConfig({
   testDir: 'e2e',
@@ -18,8 +21,13 @@ export default defineConfig({
   projects: [
     {
       name: 'web',
-      testMatch: /(locale|theme|layout|pages)\.spec\.ts$/,
+      testMatch: /(locale|theme|layout|pages|seo)\.spec\.ts$/,
       use: { ...devices['Desktop Chrome'], baseURL: webUrl },
+    },
+    {
+      name: 'without-api',
+      testMatch: /without-api\.spec\.ts$/,
+      use: { ...devices['Desktop Chrome'], baseURL: webWithoutApiUrl },
     },
     {
       name: 'cms',
@@ -38,9 +46,21 @@ export default defineConfig({
     {
       command: `npx next start -p ${webPort}`,
       cwd: 'apps/web',
-      env: { API_URL: apiUrl },
+      env: { API_URL: apiUrl, SITE_URL: siteUrl },
       url: `${webUrl}/en`,
       reuseExistingServer: !process.env.CI,
+      timeout: 60_000,
+    },
+    {
+      command: `npx next start -p ${webWithoutApiPort}`,
+      cwd: 'apps/web',
+      env: {
+        API_URL: `http://127.0.0.1:${ports.apiOnDemand}`,
+        SITE_URL: siteUrl,
+        ALLOW_INDEXING: '1',
+      },
+      url: `${webWithoutApiUrl}/en/schedule`,
+      reuseExistingServer: false,
       timeout: 60_000,
     },
     {
