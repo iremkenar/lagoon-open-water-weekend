@@ -1,6 +1,6 @@
 import type { Course, Entrant, Result, ResultStatus, Sex } from '@lagoon/router';
 
-const beach = { tr: '1 No’lu Plaj', en: 'Beach No. 1' };
+export const beach = { tr: '1 No’lu Plaj', en: 'Beach No.\u00a01' };
 const valley = { tr: 'Kelebekler Vadisi', en: 'Kelebekler Vadisi' };
 
 export const courses: Course[] = [
@@ -9,7 +9,7 @@ export const courses: Course[] = [
     title: { tr: '1,5 km yüzme', en: '1.5 km swim' },
     description: {
       tr: '1 No’lu Plaj’dan başlayıp aynı plajda biten, lagün boyunca tek turluk bir parkur.',
-      en: 'A single loop along the lagoon that starts and finishes at Beach No. 1.',
+      en: 'A single loop along the lagoon that starts and finishes at Beach No.\u00a01.',
     },
     startLocation: beach,
     finishLocation: beach,
@@ -25,7 +25,7 @@ export const courses: Course[] = [
     title: { tr: '3 km yüzme', en: '3 km swim' },
     description: {
       tr: '1 No’lu Plaj’dan başlayıp aynı plajda biten, açık suya uzanan bir tur. Yüzme şamandırası zorunludur.',
-      en: 'A loop out into open water that starts and finishes at Beach No. 1. A swim buoy is mandatory.',
+      en: 'A loop out into open water that starts and finishes at Beach No.\u00a01. A swim buoy is mandatory.',
     },
     startLocation: beach,
     finishLocation: beach,
@@ -41,7 +41,7 @@ export const courses: Course[] = [
     title: { tr: '6 km yüzme', en: '6 km swim' },
     description: {
       tr: 'Kelebekler Vadisi’nde başlayıp 1 No’lu Plaj’da biten noktadan noktaya parkur. Yüzme şamandırası zorunludur.',
-      en: 'A point-to-point course that starts at Kelebekler Vadisi and finishes at Beach No. 1. A swim buoy is mandatory.',
+      en: 'A point-to-point course that starts at Kelebekler Vadisi and finishes at Beach No.\u00a01. A swim buoy is mandatory.',
     },
     startLocation: valley,
     finishLocation: beach,

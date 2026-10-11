@@ -5,9 +5,7 @@ import {
   type Session,
   type Store,
 } from '@lagoon/router';
-import { courses, entrants, results } from './seed';
-
-const beach = { tr: '1 No’lu Plaj', en: 'Beach No. 1' };
+import { beach, courses, entrants, results } from './seed';
 
 const event: EventInfo = {
   name: 'Lagoon Open Water Weekend',
