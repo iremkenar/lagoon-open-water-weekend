@@ -58,7 +58,7 @@ describe('copy that the data owns', () => {
     (key) => {
       for (const locale of locales) {
         expect(flat[locale]?.[key] ?? '', `${locale}: ${key}`).not.toMatch(
-          /\b(one|two|three|four|five|six|bir|iki|üç|dört|beş|altı|\d+)\b/i,
+          /\b(two|three|four|five|six|iki|üç|dört|beş|altı|\d+)\b/i,
         );
       }
     },

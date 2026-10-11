@@ -4,9 +4,9 @@
     "demoNotice": "Demo only. This is not a timing or safety system."
   },
   "home": {
-    "description": "An open-water swim weekend in Ölüdeniz with four timed races, a kids' fun swim and two evening events. Demo only.",
+    "description": "An open-water swim weekend in Ölüdeniz with timed races, a kids' fun swim and evening events. Demo only.",
     "eyebrow": "Ölüdeniz open water demo",
-    "lead": "Four timed races in the lagoon and along the coast, plus a fun swim for kids. Pick a course or check the schedule.",
+    "lead": "Open-water races in the lagoon and along the coast, plus a fun swim for kids. Pick a course or check the schedule.",
     "coursesHeading": "Courses",
     "keyDatesHeading": "Key dates",
     "tileCoursesTitle": "Courses",

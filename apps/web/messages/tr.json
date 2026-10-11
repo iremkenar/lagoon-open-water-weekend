@@ -4,9 +4,9 @@
     "demoNotice": "Yalnızca demo. Bu bir zamanlama veya güvenlik sistemi değildir."
   },
   "home": {
-    "description": "Ölüdeniz'de dört zamanlı yarış, bir çocuk eğlence yüzmesi ve iki akşam etkinliği içeren bir açık su yüzme hafta sonu. Yalnızca demo.",
+    "description": "Ölüdeniz'de zamanlı yarışlar, çocuklar için eğlence yüzmesi ve akşam etkinlikleri içeren bir açık su yüzme hafta sonu. Yalnızca demo.",
     "eyebrow": "Ölüdeniz açık su demosu",
-    "lead": "Lagünde ve kıyı boyunca dört zamanlı yarış, ayrıca çocuklar için eğlence yüzmesi. Bir parkur seçin ya da programa göz atın.",
+    "lead": "Lagünde ve kıyı boyunca açık su yarışları, ayrıca çocuklar için eğlence yüzmesi. Bir parkur seçin ya da programa göz atın.",
     "coursesHeading": "Parkurlar",
     "keyDatesHeading": "Önemli tarihler",
     "tileCoursesTitle": "Parkurlar",
@@ -68,7 +68,7 @@
     "buoyNotRequired": "Gerekmez",
     "timing": "Zamanlama",
     "timed": "Zamanlı",
-    "untimed": "Süresiz, yalnızca bitirenlerin listesi",
+    "untimed": "Süre tutulmaz, yalnızca bitirenlerin listesi",
     "otlNote": "{limit} süre sınırını aşan yüzücü sudan çıkarılır ve <otl>OTL</otl> olarak kaydedilir.",
     "sessionsHeading": "Ne zaman ve nerede",
     "loadingSessions": "Etkinlikler yükleniyor",
@@ -78,7 +78,7 @@
     "timeLimitLine": "Süre sınırı: {limit}"
   },
   "courseStatus": {
-    "upcoming": "Yaklaşıyor",
+    "upcoming": "Yaklaşan",
     "inProgress": "Devam ediyor",
     "finished": "Tamamlandı"
   },

@@ -41,7 +41,7 @@ export async function ScheduleSection({ locale }: { locale: SiteLocale }) {
               location: pickLocalized(session.location, locale),
               ...(session.courseId === null
                 ? {}
-                : { href: `/${locale}/courses/${session.courseId}` }),
+                : { href: `/${locale}/courses/${encodeURIComponent(session.courseId)}` }),
             }))}
         />
       ))}

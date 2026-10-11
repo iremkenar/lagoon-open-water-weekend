@@ -32,7 +32,7 @@ export default defineConfig({
       command: 'npm run start -w @lagoon/api',
       url: `${apiUrl}/event.get`,
       env: { PORT: String(apiPort), TEST_CONTROLS: '1', NOW: eventClock },
-      reuseExistingServer: !process.env.CI,
+      reuseExistingServer: false,
       timeout: 60_000,
     },
     {

@@ -17,7 +17,7 @@ const text = {
     zone: 'Türkiye saati, UTC+3',
     finished: 'Tamamlandı',
     inProgress: 'Devam ediyor',
-    upcoming: 'Yaklaşıyor',
+    upcoming: 'Yaklaşan',
     notFound: 'Sayfa bulunamadı',
   },
 } as const;

@@ -43,7 +43,7 @@ export async function CourseCards({ locale, headingLevel = 3 }: CourseCardsProps
           as="li"
           headingLevel={headingLevel}
           heading={pickLocalized(course.title, locale)}
-          href={`/${locale}/courses/${course.id}`}
+          href={`/${locale}/courses/${encodeURIComponent(course.id)}`}
           badges={
             <>
               <Badge>{formatDistance(course.distanceMeters, locale)}</Badge>
