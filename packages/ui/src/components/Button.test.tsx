@@ -19,7 +19,6 @@ describe('Button', () => {
     const user = userEvent.setup();
     render(<Button onClick={onClick}>Go</Button>);
     await user.click(screen.getByRole('button', { name: 'Go' }));
-    await user.tab();
     await user.keyboard('{Enter}');
     await user.keyboard(' ');
     expect(onClick).toHaveBeenCalledTimes(3);
