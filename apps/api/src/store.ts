@@ -1,4 +1,10 @@
-import { assertSessionsFitEvent, type EventInfo, type Session, type Store } from '@lagoon/router';
+import {
+  assertSessionsFitEvent,
+  type Course,
+  type EventInfo,
+  type Session,
+  type Store,
+} from '@lagoon/router';
 import { courses, entrants, results } from './seed';
 
 const beach = { tr: '1 No’lu Plaj', en: 'Beach No. 1' };
@@ -91,12 +97,19 @@ const sessions: Session[] = [
   },
 ];
 
-export function createStore(): Store {
-  assertSessionsFitEvent(event, sessions);
+export interface StoreData {
+  event: EventInfo;
+  sessions: Session[];
+  courses: Course[];
+}
+
+export function createStore(data: Partial<StoreData> = {}): Store {
+  const current = { event, sessions, courses, ...data };
+  assertSessionsFitEvent(current.event, current.sessions);
   return {
-    getEvent: () => event,
-    listSessions: () => sessions,
-    listCourses: () => courses,
+    getEvent: () => current.event,
+    listSessions: () => current.sessions,
+    listCourses: () => current.courses,
     listResults: () => results,
     listEntrants: () => entrants,
   };
