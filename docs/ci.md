@@ -16,6 +16,7 @@ The workflow is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
   3. `npm run lint` runs ESLint.
   4. `npm run typecheck` runs the TypeScript compiler without emitting files.
   5. `npm run test:coverage` runs the Vitest runtime tests and type tests with `v8` coverage, configured in [`vitest.config.ts`](../vitest.config.ts) over every `src` file in `apps` and `packages`.
+  6. `npm run build` runs `npm run build --workspaces --if-present`, which runs `next build` in `apps/web` and `apps/cms`. `apps/api` has no build script and is skipped. The build runs after the tests, so a failing test is reported first. Both pages are rendered on demand, so the build does not need the API to be running.
 - **Coverage report.** The `coverage` folder (text and HTML reporters) is uploaded as an artifact named `coverage-node-<version>` and kept for 7 days. The upload step uses `if: ${{ !cancelled() }}`, so it also runs when an earlier step failed. `reportOnFailure: true` in [`vitest.config.ts`](../vitest.config.ts) makes Vitest write the report even when tests fail, because its default is `false`. If a step before the tests fails, no report exists and the upload is skipped without an error.
 - **No coverage threshold.** Coverage is reported, not enforced.
 - **Least privilege.** The workflow requests `contents: read` only, and the checkout step does not keep the token in the git configuration.
@@ -41,6 +42,7 @@ npm run format:check
 npm run lint
 npm run typecheck
 npm run test:coverage
+npm run build
 ```
 
 To see the workflow run, open a pull request against `main`. The checks appear as `Checks (Node 22)` and `Checks (Node 24)` on the pull request, and the coverage reports are listed as artifacts on the run summary page.
@@ -57,7 +59,8 @@ A workflow file cannot be unit tested, so it is verified by running it.
 
 ## Limitations and known gaps
 
-- The workflow does not build the apps. There is no root `build` script; `apps/web` and `apps/cms` each have a `build` script (`next build`), and `apps/api` has none.
+- The build step only confirms that the two Next.js apps compile. It does not start them, and the API has no build step because it runs from source with `tsx`.
+- Both pages are rendered on demand today. A page that fetched from the API at build time would make the build depend on a running API.
 - It does not audit dependencies, run accessibility checks or run browser tests. These are planned with later parts of the project.
 - No coverage threshold is enforced, and overall coverage is low because the Next.js pages and the API entry point are not exercised in a way the coverage counters see (see the README).
 - No workflow linter is configured, so the workflow's syntax is first validated by GitHub when a run starts.

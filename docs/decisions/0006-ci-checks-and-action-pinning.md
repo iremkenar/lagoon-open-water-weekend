@@ -14,7 +14,7 @@ Pull requests need automatic lint, type, test and coverage checks. The repositor
 5. Actions referenced by full commit SHA, with the version in a trailing comment. Chosen: the code that runs cannot change silently.
 
 ## Decision
-Use one sequential job in a Node 22 and 24 matrix, running `format:check`, `lint`, `typecheck` and `test:coverage` in that order. Pin every action to a commit SHA with the release version in a comment. Report coverage without a threshold, and upload it as an artifact kept for 7 days, including when tests fail, which needs `reportOnFailure: true` in the Vitest coverage config. Run on pull requests and on pushes to `main`.
+Use one sequential job in a Node 22 and 24 matrix, running `format:check`, `lint`, `typecheck`, `test:coverage` and `build` in that order. Pin every action to a commit SHA with the release version in a comment. Report coverage without a threshold, and upload it as an artifact kept for 7 days, including when tests fail, which needs `reportOnFailure: true` in the Vitest coverage config. Run on pull requests and on pushes to `main`.
 
 ## Consequences
 - Good: both ends of the supported Node range are checked on every pull request.

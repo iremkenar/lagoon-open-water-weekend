@@ -51,6 +51,7 @@ Open http://localhost:3000 for the public site and http://localhost:3001 for the
 | `npm run typecheck` | Type-checks all apps and packages |
 | `npm run lint` | Runs ESLint |
 | `npm run format:check` | Checks formatting of code and config files |
+| `npm run build` | Builds both Next.js apps |
 
 Latest measured result, from `npm run test:coverage` on 2026-10-09 (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 18 files):
 
