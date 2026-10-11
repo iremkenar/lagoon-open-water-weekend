@@ -47,13 +47,30 @@ export function formatDay(date: string, locale: SiteLocale): string {
   }).format(calendarDate(date));
 }
 
+const rangeDash = '\u2013';
+
+function dateParts(date: string, locale: SiteLocale) {
+  const moment = calendarDate(date);
+  const part = (options: Intl.DateTimeFormatOptions) =>
+    new Intl.DateTimeFormat(intlLocale[locale], { timeZone: 'UTC', ...options }).format(moment);
+  return {
+    year: part({ year: 'numeric' }),
+    month: part({ month: 'long' }),
+    day: part({ day: 'numeric' }),
+  };
+}
+
 export function formatDateRange(first: string, last: string, locale: SiteLocale): string {
-  return new Intl.DateTimeFormat(intlLocale[locale], {
-    timeZone: 'UTC',
-    day: 'numeric',
-    month: 'long',
-    year: 'numeric',
-  }).formatRange(calendarDate(first), calendarDate(last));
+  const from = dateParts(first, locale);
+  const to = dateParts(last, locale);
+  if (first === last) return `${from.day} ${from.month} ${from.year}`;
+  if (from.year === to.year && from.month === to.month) {
+    return `${from.day}${rangeDash}${to.day} ${from.month} ${from.year}`;
+  }
+  if (from.year === to.year) {
+    return `${from.day} ${from.month} ${rangeDash} ${to.day} ${to.month} ${to.year}`;
+  }
+  return `${from.day} ${from.month} ${from.year} ${rangeDash} ${to.day} ${to.month} ${to.year}`;
 }
 
 export function formatDistance(metres: number, locale: SiteLocale): string {
