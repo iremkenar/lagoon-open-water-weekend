@@ -3,6 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 vi.mock('next-intl/server', () => ({
   setRequestLocale: vi.fn(),
   getTranslations: vi.fn(async () => (key: string) => key),
+  getLocale: vi.fn(async () => 'tr'),
 }));
 
 import LocaleLayout from './app/[locale]/layout';
@@ -67,5 +68,6 @@ describe('unknown paths under a locale', () => {
     expect(text).toContain('notFound.title');
     expect(text).toContain('notFound.body');
     expect(text).toContain('notFound.home');
+    expect(text).toContain('"href":"/tr"');
   });
 });
