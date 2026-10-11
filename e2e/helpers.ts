@@ -44,8 +44,6 @@ export function foreignRequests(requested: string[], origin: string): string[] {
   return requested.filter((url) => !url.startsWith(origin) && !/^(data|blob):/.test(url));
 }
 
-export const eventClock = '2027-05-30T09:30:00+03:00';
-
 export async function expectNoAccessibilityViolations(page: Page) {
   const results = await new AxeBuilder({ page }).analyze();
   const summary = results.violations.map((violation) => ({

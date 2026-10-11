@@ -1,9 +1,9 @@
 import { defineConfig, devices } from '@playwright/test';
-import { eventClock } from './e2e/helpers';
+import { eventClock, ports } from './e2e/constants';
 
-const webPort = 3200;
-const cmsPort = 3201;
-const apiPort = 3202;
+const webPort = ports.web;
+const cmsPort = ports.cms;
+const apiPort = ports.api;
 const webUrl = `http://localhost:${webPort}`;
 const cmsUrl = `http://localhost:${cmsPort}`;
 const apiUrl = `http://127.0.0.1:${apiPort}`;
