@@ -21,14 +21,7 @@ describe('LanguageSwitch', () => {
 
   it('shows only the short code as visible text, in capitals', () => {
     renderSwitch();
-    const links = screen.getAllByRole('link');
-    const visible = links.map((link) =>
-      [...link.childNodes]
-        .filter((node) => !(node instanceof HTMLElement && node.className.includes('sr-only')))
-        .map((node) => node.textContent)
-        .join(''),
-    );
-    expect(visible).toEqual(['TR', 'EN']);
+    expect(screen.getAllByRole('link').map((link) => link.textContent)).toEqual(['TR', 'EN']);
   });
 
   it('names each link with the visible code and the full language name, so the visible text is in the name', () => {
@@ -38,7 +31,8 @@ describe('LanguageSwitch', () => {
       ['EN', 'English'],
     ]) {
       const link = screen.getByRole('link', { name: `${code} ${label}` });
-      expect(link.textContent?.startsWith(code)).toBe(true);
+      expect(link.getAttribute('aria-label')?.startsWith(link.textContent ?? '')).toBe(true);
+      expect(link.getAttribute('aria-label')).toContain(code);
     }
   });
 
