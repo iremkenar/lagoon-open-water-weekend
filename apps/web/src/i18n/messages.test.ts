@@ -5,7 +5,7 @@ import { locales } from './locales';
 
 type Tree = { [key: string]: string | Tree };
 
-const sameInEveryLanguage = new Set(['site.name']);
+const sameInEveryLanguage = new Set(['site.name', 'time.withZone']);
 
 function load(locale: string): Tree {
   const path = join(import.meta.dirname, '..', '..', 'messages', `${locale}.json`);

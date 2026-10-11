@@ -26,9 +26,11 @@ const srcRoot = join(import.meta.dirname, '..');
 const source = sourceFiles(srcRoot)
   .map((file) => readFileSync(file, 'utf8'))
   .join('\n');
-const usedKeys = new Set([...source.matchAll(/\bt\(\s*'([\w.]+)'\s*\)/g)].map((m) => m[1] ?? ''));
+const usedKeys = new Set(
+  [...source.matchAll(/\bt(?:\.rich)?\(\s*'([\w.]+)'\s*[,)]/g)].map((m) => m[1] ?? ''),
+);
 const definedKeys = flatten(en);
-const readDirectly = /^notFound\./;
+const readDirectly = /^(notFound|timeZones)\./;
 
 describe('message keys', () => {
   it('finds the keys the code asks for', () => {

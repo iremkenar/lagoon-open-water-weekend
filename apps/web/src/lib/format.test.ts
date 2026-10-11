@@ -92,7 +92,7 @@ describe('formatDistance', () => {
     [500, 'en', '500 m'],
     [2000, 'en', '2 km'],
   ] as const)('shows %s metres in %s as %s', (metres, locale, expected) => {
-    expect(formatDistance(metres, locale).replace(/ /g, ' ')).toBe(expected);
+    expect(formatDistance(metres, locale).normalize('NFKC')).toBe(expected);
   });
 });
 

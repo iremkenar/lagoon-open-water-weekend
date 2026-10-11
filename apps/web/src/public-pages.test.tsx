@@ -47,8 +47,8 @@ async function courseTree(courseId: string, locale = 'en') {
 }
 
 function fallbackLabel(boundary: FoundElement): unknown {
-  const fallback = boundary.props.fallback as { props: { label: string } };
-  return fallback.props.label;
+  const skeleton = elementsOf(boundary.props.fallback).find((e) => name(e) === 'Skeleton');
+  return skeleton?.props.label;
 }
 
 beforeEach(() => {
@@ -84,9 +84,6 @@ describe('the home page', () => {
     const tree = await homeTree();
     const boundaries = suspended(tree);
     expect(boundaries.map(fallbackLabel)).toEqual(['Loading courses', 'Loading key dates']);
-    for (const boundary of boundaries) {
-      expect(name(elementsOf(boundary.props.fallback)[0] as FoundElement)).toBe('Skeleton');
-    }
     expect(named(tree, 'CourseCards')[0]?.props.locale).toBe('en');
     expect(named(tree, 'KeyDatesSection')[0]?.props.locale).toBe('en');
   });
