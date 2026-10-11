@@ -1,5 +1,11 @@
 import type { NextConfig } from 'next';
+import createNextIntlPlugin from 'next-intl/plugin';
 
-const nextConfig: NextConfig = {};
+const withNextIntl = createNextIntlPlugin('./src/i18n/request.ts');
 
-export default nextConfig;
+const nextConfig: NextConfig = {
+  experimental: { globalNotFound: true },
+  transpilePackages: ['@lagoon/ui'],
+};
+
+export default withNextIntl(nextConfig);

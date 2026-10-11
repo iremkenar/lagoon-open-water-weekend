@@ -12,23 +12,32 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
-    "format": "prettier --write --no-error-on-unmatched-pattern \"apps/**/*.{ts,tsx,json,css}\" \"packages/**/*.{ts,json}\" \"*.{json,mjs,ts}\"",
-    "format:check": "prettier --check --no-error-on-unmatched-pattern \"apps/**/*.{ts,tsx,json,css}\" \"packages/**/*.{ts,json}\" \"*.{json,mjs,ts}\"",
+    "format": "prettier --write --no-error-on-unmatched-pattern \"apps/**/*.{ts,tsx,json,css}\" \"packages/**/*.{ts,tsx,json,css}\" \"e2e/**/*.ts\" \"scripts/**/*.mjs\" \"*.{json,mjs,ts}\"",
+    "format:check": "prettier --check --no-error-on-unmatched-pattern \"apps/**/*.{ts,tsx,json,css}\" \"packages/**/*.{ts,tsx,json,css}\" \"e2e/**/*.ts\" \"scripts/**/*.mjs\" \"*.{json,mjs,ts}\"",
     "build": "npm run build --workspaces --if-present",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
-    "dev": "concurrently --kill-others-on-fail -n api,web,cms \"npm run dev -w @lagoon/api\" \"npm run dev -w @lagoon/web\" \"npm run dev -w @lagoon/cms\""
+    "dev": "concurrently --kill-others-on-fail -n api,web,cms \"npm run dev -w @lagoon/api\" \"npm run dev -w @lagoon/web\" \"npm run dev -w @lagoon/cms\"",
+    "test:e2e": "playwright test",
+    "test:e2e:full": "npm run build -w @lagoon/web -w @lagoon/cms && playwright test",
+    "capture:home": "npm run build -w @lagoon/web && node scripts/capture-home.mjs"
   },
   "devDependencies": {
     "@eslint/js": "10.0.1",
+    "@playwright/test": "1.64.0",
+    "@testing-library/dom": "10.4.2",
+    "@testing-library/react": "16.3.3",
+    "@testing-library/user-event": "14.6.7",
     "@types/node": "24.19.1",
     "@vitest/coverage-v8": "5.0.3",
     "concurrently": "10.0.6",
     "eslint": "10.12.0",
     "eslint-config-prettier": "10.1.8",
+    "jsdom": "30.1.2",
     "prettier": "3.9.9",
     "typescript": "6.0.3",
     "typescript-eslint": "8.71.1",
-    "vitest": "5.0.3"
+    "vitest": "5.0.3",
+    "yaml": "2.9.1"
   }
 }

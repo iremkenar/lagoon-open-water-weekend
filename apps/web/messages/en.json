@@ -1,0 +1,50 @@
+{
+  "site": {
+    "name": "Lagoon Open Water Weekend",
+    "demoNotice": "Demo only. This is not a timing or safety system."
+  },
+  "home": {
+    "description": "An open-water swim weekend in Ölüdeniz. This placeholder page shows the design foundation.",
+    "intro": "Placeholder home page. Courses, schedule and results arrive in later slices.",
+    "eyebrow": "Ölüdeniz open water demo"
+  },
+  "notFound": {
+    "title": "Page not found",
+    "body": "This page does not exist. Check the address or go back to the home page.",
+    "home": "Back to the home page"
+  },
+  "a11y": {
+    "skipToContent": "Skip to main content"
+  },
+  "theme": {
+    "legend": "Theme",
+    "system": "System",
+    "light": "Light",
+    "dark": "Dark",
+    "highContrast": "High contrast"
+  },
+  "language": {
+    "label": "Language"
+  },
+  "components": {
+    "heading": "Foundation components",
+    "primaryButton": "Primary action",
+    "secondaryButton": "Secondary action"
+  },
+  "results": {
+    "caption": "Sample results (synthetic data)",
+    "rank": "Rank",
+    "bib": "Bib",
+    "name": "Name",
+    "ageGroup": "Age group",
+    "time": "Time",
+    "timeBehind": "Behind",
+    "empty": "no value",
+    "status": {
+      "DNF": "Did not finish",
+      "DNS": "Did not start",
+      "DSQ": "Disqualified",
+      "OTL": "Over the time limit"
+    }
+  }
+}

@@ -1,0 +1,65 @@
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+}
+
+@theme inline {
+  --color-surface: var(--lg-color-surface);
+  --color-surface-subtle: var(--lg-color-surface-subtle);
+  --color-surface-inverse: var(--lg-color-surface-inverse);
+  --color-fg: var(--lg-color-text);
+  --color-fg-muted: var(--lg-color-text-muted);
+  --color-fg-inverse: var(--lg-color-text-inverse);
+  --color-accent: var(--lg-color-accent);
+  --color-on-accent: var(--lg-color-on-accent);
+  --color-accent-on-dark: var(--lg-color-accent-on-dark);
+  --color-border-strong: var(--lg-color-border-strong);
+  --color-button-border: var(--lg-color-button-border);
+  --color-focus-ring: var(--lg-color-focus-ring);
+  --color-focus-ring-inverse: var(--lg-color-focus-ring-inverse);
+  --text-base: var(--lg-text-base);
+  --text-lg: var(--lg-text-lg);
+  --text-xl: var(--lg-text-xl);
+  --text-display: var(--lg-text-display);
+  --font-heading: var(--lg-font-heading);
+  --font-body: var(--lg-font-body);
+}
+
+@layer base {
+  body {
+    background-color: var(--lg-color-surface);
+    color: var(--lg-color-text);
+    font-family: var(--lg-font-body);
+    font-size: var(--lg-text-base);
+    line-height: 1.6;
+  }
+
+  h1,
+  h2,
+  h3,
+  h4 {
+    font-family: var(--lg-font-heading);
+    font-weight: 700;
+    line-height: 1.15;
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--lg-color-focus-ring);
+    outline-offset: 2px;
+  }
+
+  :where(.bg-surface-inverse) :focus-visible {
+    outline-color: var(--lg-color-focus-ring-inverse);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

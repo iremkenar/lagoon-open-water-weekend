@@ -1,60 +1,23 @@
-import { type RouterOutputs } from '@lagoon/router';
-import { trpc } from '../lib/trpc';
+import { copy } from '../copy';
 
-export const dynamic = 'force-dynamic';
-
-type Session = RouterOutputs['schedule']['list'][number];
-
-const courses = ['1500m', '3km', '6km'];
-
-function SessionRow({ session }: { session: Session }) {
-  return (
-    <tr>
-      <td>{session.day}</td>
-      <td>{session.time ?? '-'}</td>
-      <td>{session.title}</td>
-      <td>{session.location}</td>
-    </tr>
-  );
-}
-
-export default async function CmsHomePage() {
-  const sessions = await trpc.schedule.list.query({});
-  const counts = await Promise.all(
-    courses.map(async (courseId) => ({
-      courseId,
-      total: (await trpc.results.list.query({ courseId })).length,
-    })),
-  );
-
+export default function CmsHomePage() {
   return (
     <>
-      <h1>Lagoon CMS</h1>
-      <p>Read-only view of the data served by the API.</p>
-      <h2>Schedule</h2>
-      <table>
-        <thead>
-          <tr>
-            <th>Day</th>
-            <th>Time</th>
-            <th>Session</th>
-            <th>Location</th>
-          </tr>
-        </thead>
-        <tbody>
-          {sessions.map((s) => (
-            <SessionRow key={s.id} session={s} />
-          ))}
-        </tbody>
-      </table>
-      <h2>Result records per course</h2>
-      <ul>
-        {counts.map((c) => (
-          <li key={c.courseId}>
-            {c.courseId}: {c.total}
-          </li>
-        ))}
-      </ul>
+      <div className="bg-surface-inverse text-fg-inverse">
+        <div className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
+          <p className="text-accent-on-dark text-lg font-bold tracking-widest uppercase">
+            {copy.home.eyebrow}
+          </p>
+          <h1 className="text-display mt-2 font-bold uppercase">{copy.siteName}</h1>
+        </div>
+        <div aria-hidden="true" className="bg-accent h-2" />
+      </div>
+      <div className="mx-auto max-w-5xl space-y-4 px-4 py-10">
+        <p>{copy.home.intro}</p>
+        <p className="bg-surface-subtle border-border-strong text-fg-muted rounded-(--lg-radius) border p-4">
+          {copy.home.demoNotice}
+        </p>
+      </div>
     </>
   );
 }

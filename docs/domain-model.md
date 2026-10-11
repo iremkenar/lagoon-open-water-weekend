@@ -29,11 +29,11 @@ The response lists the 3 km finishers with rank, seconds behind, age group, age-
 
 ## How it is tested and what was measured
 
-Tests are written first: each unit has a commit with failing tests followed by a commit that makes them pass (see `git log`). Measured on 2026-10-11 with `npm run test:coverage` (Vitest 5.0.3, `v8` provider, coverage over every `src` file of `apps` and `packages`, 28 files):
+Tests are written first: each unit has a commit with failing tests followed by a commit that makes them pass (see `git log`). Measured on 2026-10-11 with `npm run test:coverage` (Vitest 5.0.3, `v8` provider, coverage over every `src` file of `apps` and `packages`, 45 files):
 
-- 22 test files and 179 tests pass, with no type errors.
-- Statements 76.88% (143/186), branches 82.14% (69/84), functions 72.6% (53/73), lines 74.09% (123/166).
-- Seven files are at 0%: `apps/api/src/main.ts` and the `layout.tsx`, `page.tsx` and `lib/trpc.ts` files of both Next.js apps. Below 100% in the domain code: `status.ts` (85.71%, the `assertNever` call that cannot run while the union is complete) and `non-finishers.ts` (80%, an `assertNever` call and the `finished` case of the priority switch, which finished results never reach).
+- 44 test files and 465 tests pass, with no type errors.
+- Statements 86.97% (227/261), branches 87.96% (117/133), functions 91.3% (84/92), lines 87.01% (201/231).
+- Seven files are at 0%, none of them domain code (the list is in the [README](../README.md#testing)). Below 100% in the domain code: `status.ts` (85.71%, the `assertNever` call that cannot run while the union is complete) and `non-finishers.ts` (80%, an `assertNever` call and the `finished` case of the priority switch, which finished results never reach).
 - `npm run typecheck`, `npm run lint` and `npm run format:check` pass.
 
 What the tests check:

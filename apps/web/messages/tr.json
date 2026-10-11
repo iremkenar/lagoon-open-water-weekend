@@ -1,0 +1,50 @@
+{
+  "site": {
+    "name": "Lagoon Open Water Weekend",
+    "demoNotice": "Yalnızca demo. Bu bir zamanlama veya güvenlik sistemi değildir."
+  },
+  "home": {
+    "description": "Ölüdeniz'de bir açık su yüzme hafta sonu. Bu geçici sayfa tasarım temelini gösterir.",
+    "intro": "Geçici ana sayfa. Parkurlar, program ve sonuçlar sonraki adımlarda gelecek.",
+    "eyebrow": "Ölüdeniz açık su demosu"
+  },
+  "notFound": {
+    "title": "Sayfa bulunamadı",
+    "body": "Bu sayfa mevcut değil. Adresi kontrol edin veya ana sayfaya dönün.",
+    "home": "Ana sayfaya dön"
+  },
+  "a11y": {
+    "skipToContent": "Ana içeriğe geç"
+  },
+  "theme": {
+    "legend": "Tema",
+    "system": "Sistem",
+    "light": "Açık",
+    "dark": "Koyu",
+    "highContrast": "Yüksek karşıtlık"
+  },
+  "language": {
+    "label": "Dil"
+  },
+  "components": {
+    "heading": "Temel bileşenler",
+    "primaryButton": "Birincil eylem",
+    "secondaryButton": "İkincil eylem"
+  },
+  "results": {
+    "caption": "Örnek sonuçlar (yapay veri)",
+    "rank": "Sıra",
+    "bib": "Göğüs no",
+    "name": "Ad",
+    "ageGroup": "Yaş grubu",
+    "time": "Süre",
+    "timeBehind": "Fark",
+    "empty": "değer yok",
+    "status": {
+      "DNF": "Bitirmedi",
+      "DNS": "Başlamadı",
+      "DSQ": "Diskalifiye",
+      "OTL": "Süre sınırı aşıldı"
+    }
+  }
+}
