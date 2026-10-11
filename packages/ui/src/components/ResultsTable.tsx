@@ -64,7 +64,7 @@ export function ResultsTable({
       role="region"
       aria-labelledby={captionId}
       tabIndex={0}
-      className="border-border-strong max-h-[70vh] overflow-auto rounded-(--lg-radius) border"
+      className="border-border-strong relative max-h-[70vh] overflow-auto rounded-(--lg-radius) border"
     >
       <table className="w-full border-collapse text-left">
         <caption id={captionId} className="px-3 py-2 text-left font-bold">
