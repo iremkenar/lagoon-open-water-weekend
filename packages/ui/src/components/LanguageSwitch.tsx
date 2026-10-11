@@ -11,12 +11,12 @@ export interface LanguageSwitchProps {
 }
 
 const linkClasses =
-  'inline-flex min-h-(--lg-space-touch) min-w-(--lg-space-touch) items-center justify-center px-2 text-base underline-offset-4';
+  "relative inline-flex h-8 w-8 items-center justify-center text-base underline-offset-4 before:absolute before:-inset-1.5 before:content-['']";
 
 export function LanguageSwitch({ label, current, languages }: LanguageSwitchProps) {
   return (
     <nav aria-label={label}>
-      <ul className="flex">
+      <ul className="flex gap-3">
         {languages.map((language) => {
           const isCurrent = language.code === current;
           return (

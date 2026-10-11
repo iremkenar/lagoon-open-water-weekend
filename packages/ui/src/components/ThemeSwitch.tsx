@@ -33,7 +33,7 @@ const icons: Record<ThemeChoice, ReactNode> = {
 };
 
 const base =
-  'inline-flex min-h-(--lg-space-touch) min-w-(--lg-space-touch) cursor-pointer items-center justify-center rounded-(--lg-radius) border-2 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring';
+  "relative inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-(--lg-radius) border before:absolute before:-inset-1.5 before:content-[''] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring";
 const unpressedClasses = 'bg-surface text-fg border-border-strong';
 const pressedClasses = 'bg-accent text-on-accent border-button-border';
 
@@ -56,7 +56,7 @@ export function ThemeSwitch({ legend, labels, initial }: ThemeSwitchProps) {
   return (
     <fieldset className="min-w-0">
       <legend className="sr-only">{legend}</legend>
-      <div className="flex gap-1">
+      <div className="flex gap-3">
         {themeChoices.map((choice) => {
           const pressed = selected === choice;
           return (
@@ -71,8 +71,8 @@ export function ThemeSwitch({ legend, labels, initial }: ThemeSwitchProps) {
               <svg
                 aria-hidden="true"
                 focusable="false"
-                width="20"
-                height="20"
+                width="18"
+                height="18"
                 viewBox="0 0 24 24"
                 fill="none"
                 stroke="currentColor"

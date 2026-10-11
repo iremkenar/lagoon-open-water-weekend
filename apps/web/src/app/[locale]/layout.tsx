@@ -60,7 +60,7 @@ export default async function LocaleLayout({
                     { href: `/${locale}/schedule`, label: t('nav.schedule') },
                   ]}
                 />
-                <div className="ml-auto flex items-center gap-2">
+                <div className="ml-auto flex items-center gap-3">
                   <PathLanguageSwitch
                     label={t('language.label')}
                     current={locale}
