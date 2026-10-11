@@ -24,4 +24,4 @@ Run Chromium only, with `retries: 0` and `forbidOnly` in CI. Playwright starts t
 
 ## Links
 - [`playwright.config.ts`](../../playwright.config.ts), [`e2e/`](../../e2e), [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), [`tests/ci-workflow.test.ts`](../../tests/ci-workflow.test.ts)
-- Commits `cb43d8c`, `291b9cf`, `9736f3d`, `8f78d25`, `47b9580`
+- Commits `357a206`, `b664376`, `e6ecba9`, `7c10ce8`, `8347875`
