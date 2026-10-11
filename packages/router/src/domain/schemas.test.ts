@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resultSchema } from './schemas';
+import { resultSchema, sessionSchema } from './schemas';
 
 const base = { bib: 1, name: 'Test One', courseId: 'c1' };
 

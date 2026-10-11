@@ -2,7 +2,10 @@ import { describe, expect, it } from 'vitest';
 import { createCaller } from './router';
 import { createTestStore } from './test-store.test-helper';
 
-const caller = createCaller({ store: createTestStore() });
+const caller = createCaller({
+  store: createTestStore(),
+  now: () => new Date('2027-06-05T09:00:00+03:00'),
+});
 
 describe('schedule.list', () => {
   it('returns every session when no day is given', async () => {
