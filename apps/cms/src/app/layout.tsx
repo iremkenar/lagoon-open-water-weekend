@@ -14,7 +14,7 @@ export default async function RootLayout({ children }: { children: ReactNode }) 
       <body className="min-h-screen antialiased">
         <SkipLink>{copy.skipToContent}</SkipLink>
         <header className="border-border-strong border-b">
-          <div className="mx-auto max-w-5xl px-4 py-4">
+          <div className="mx-auto flex max-w-5xl justify-end px-4 py-2">
             <ThemeSwitch
               legend={copy.theme.legend}
               initial={theme}

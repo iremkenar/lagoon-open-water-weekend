@@ -51,31 +51,31 @@ export default async function LocaleLayout({
         <NextIntlClientProvider locale={locale} messages={{ error: messages.error }}>
           <NavStateProvider>
             <header className="border-border-strong border-b">
-              <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-start sm:justify-between">
-                <div className="flex flex-col gap-2">
-                  <SiteNav
-                    label={t('nav.label')}
-                    links={[
-                      { href: `/${locale}`, label: t('nav.home') },
-                      { href: `/${locale}/courses`, label: t('nav.courses') },
-                      { href: `/${locale}/schedule`, label: t('nav.schedule') },
-                    ]}
-                  />
+              <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 sm:flex-nowrap">
+                <SiteNav
+                  label={t('nav.label')}
+                  links={[
+                    { href: `/${locale}`, label: t('nav.home') },
+                    { href: `/${locale}/courses`, label: t('nav.courses') },
+                    { href: `/${locale}/schedule`, label: t('nav.schedule') },
+                  ]}
+                />
+                <div className="flex items-center gap-2">
                   <PathLanguageSwitch
                     label={t('language.label')}
                     current={locale}
                     languages={routing.locales.map((code) => ({ code, label: localeLabels[code] }))}
                   />
+                  <ThemeSwitch
+                    legend={t('theme.legend')}
+                    initial={theme}
+                    labels={{
+                      light: t('theme.light'),
+                      dark: t('theme.dark'),
+                      'high-contrast': t('theme.highContrast'),
+                    }}
+                  />
                 </div>
-                <ThemeSwitch
-                  legend={t('theme.legend')}
-                  initial={theme}
-                  labels={{
-                    light: t('theme.light'),
-                    dark: t('theme.dark'),
-                    'high-contrast': t('theme.highContrast'),
-                  }}
-                />
               </div>
             </header>
             <main id="main-content" tabIndex={-1}>
