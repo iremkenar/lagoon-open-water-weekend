@@ -29,6 +29,13 @@ describe('the page-not-found page inside a locale', () => {
     expect(tree.find((e) => e.type === 'a')?.props.href).toBe('/tr');
   });
 
+  it('tells the navigation that no page is current', async () => {
+    const tree = elementsOf(await LocaleNotFound());
+    expect(tree.some((e) => typeof e.type === 'function' && e.type.name === 'NotFoundMarker')).toBe(
+      true,
+    );
+  });
+
   it('has one level-one heading', async () => {
     const tree = elementsOf(await LocaleNotFound());
     expect(tree.filter((e) => e.type === 'h1')).toHaveLength(1);

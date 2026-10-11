@@ -26,6 +26,13 @@ describe('ErrorPanel', () => {
     expect(alert.contains(screen.getByRole('button'))).toBe(false);
   });
 
+  it('moves focus to its heading when it appears, so the problem is announced and keyboard users start here', () => {
+    render(<ErrorPanel {...props} onRetry={() => undefined} />);
+    const heading = screen.getByRole('heading', { level: 1 });
+    expect(heading.getAttribute('tabindex')).toBe('-1');
+    expect(document.activeElement).toBe(heading);
+  });
+
   it('retries from the button with the mouse and the keyboard', async () => {
     const onRetry = vi.fn();
     const user = userEvent.setup();

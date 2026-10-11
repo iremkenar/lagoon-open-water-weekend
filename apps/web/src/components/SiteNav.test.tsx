@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 const state = { pathname: '/en' };
 vi.mock('next/navigation', () => ({ usePathname: () => state.pathname }));
 
+import { NavStateProvider, NotFoundMarker } from './NavState';
 import { SiteNav } from './SiteNav';
 
 const links = [
@@ -39,6 +40,33 @@ describe('SiteNav', () => {
     render(<SiteNav label="Main" links={links} />);
     expect(screen.getByRole('link', { name: 'Courses' }).getAttribute('aria-current')).toBe('page');
     expect(screen.getByRole('link', { name: 'Home' }).hasAttribute('aria-current')).toBe(false);
+  });
+
+  it('marks no page as current while the page-not-found content is showing', () => {
+    state.pathname = '/en/courses/nope';
+    const { rerender } = render(
+      <NavStateProvider>
+        <SiteNav label="Main" links={links} />
+        <NotFoundMarker />
+      </NavStateProvider>,
+    );
+    for (const link of screen.getAllByRole('link'))
+      expect(link.hasAttribute('aria-current')).toBe(false);
+
+    rerender(
+      <NavStateProvider>
+        <SiteNav label="Main" links={links} />
+      </NavStateProvider>,
+    );
+    expect(screen.getByRole('link', { name: 'Courses' }).getAttribute('aria-current')).toBe('page');
+  });
+
+  it('works without the provider, as before', () => {
+    state.pathname = '/en/schedule';
+    render(<SiteNav label="Main" links={links} />);
+    expect(screen.getByRole('link', { name: 'Schedule' }).getAttribute('aria-current')).toBe(
+      'page',
+    );
   });
 
   it('keeps every link a large touch target', () => {

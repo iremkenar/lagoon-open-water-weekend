@@ -177,6 +177,18 @@ describe('locale layout chrome', () => {
     ]);
   });
 
+  it('lets the page-not-found content switch off the current-page mark in the navigation', async () => {
+    const { found } = await tree('en');
+    const provider = found.find(
+      (e) => typeof e.type === 'function' && e.type.name === 'NavStateProvider',
+    );
+    const inside = elementsOf(provider?.props.children);
+    expect(inside.some((e) => typeof e.type === 'function' && e.type.name === 'SiteNav')).toBe(
+      true,
+    );
+    expect(inside.some((e) => e.type === 'main')).toBe(true);
+  });
+
   it('gives client components only the error messages, not the whole message file', async () => {
     const { found } = await tree('en');
     const provider = found.find(

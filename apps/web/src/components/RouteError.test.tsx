@@ -58,6 +58,24 @@ describe('RouteError', () => {
     expect(screen.queryByText(/Reference/)).toBeNull();
   });
 
+  it('puts focus on the error heading when it appears', () => {
+    render(<RouteError error={new Error('boom')} reset={() => undefined} />);
+    expect(document.activeElement).toBe(screen.getByRole('heading', { level: 1 }));
+  });
+
+  it('hands focus to the main content when the error goes away, so focus is not lost', () => {
+    document.body.insertAdjacentHTML('afterbegin', '<main id="main-content" tabindex="-1"></main>');
+    const { unmount } = render(<RouteError error={new Error('boom')} reset={() => undefined} />);
+    unmount();
+    expect(document.activeElement).toBe(document.getElementById('main-content'));
+    document.getElementById('main-content')?.remove();
+  });
+
+  it('does not fail when there is no main content to focus', () => {
+    const { unmount } = render(<RouteError error={new Error('boom')} reset={() => undefined} />);
+    expect(() => unmount()).not.toThrow();
+  });
+
   it('retries by asking the server for the page again and resetting the boundary', async () => {
     const reset = vi.fn();
     render(<RouteError error={new Error('boom')} reset={reset} />);
