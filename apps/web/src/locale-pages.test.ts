@@ -204,6 +204,7 @@ describe('locale layout chrome', () => {
         'items-center',
         'justify-between',
         'sm:flex-nowrap',
+        'gap-y-2',
       ]),
     );
     const children = (

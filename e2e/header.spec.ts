@@ -149,6 +149,8 @@ test.describe('the language switch', () => {
       expect(target.visual.height).toBe(32);
       expect(target.hit.width).toBeGreaterThanOrEqual(44);
       expect(target.hit.height).toBeGreaterThanOrEqual(44);
+      expect(target.hit.width).toBeLessThanOrEqual(44.5);
+      expect(target.hit.height).toBeLessThanOrEqual(44.5);
       expect(target.cornersHitTheControl).toBe(true);
     }
     await expect(links.nth(0)).toHaveAttribute('lang', 'tr');
@@ -199,7 +201,10 @@ for (const width of [360, 1280]) {
       expect(target.visual.height).toBe(32);
       expect(target.hit.width, `control ${index}`).toBeGreaterThanOrEqual(44);
       expect(target.hit.height, `control ${index}`).toBeGreaterThanOrEqual(44);
+      expect(target.hit.width, `control ${index} not larger`).toBeLessThanOrEqual(44.5);
+      expect(target.hit.height, `control ${index} not larger`).toBeLessThanOrEqual(44.5);
       expect(target.cornersHitTheControl, `control ${index} corners`).toBe(true);
+      expect(target.justOutsideHitsSomethingElse, `control ${index} outside`).toBe(true);
       const next = geometry[index + 1];
       if (next) {
         expect(next.visual.centreX - target.visual.centreX).toBeGreaterThanOrEqual(44);
@@ -208,6 +213,28 @@ for (const width of [360, 1280]) {
     }
   });
 }
+
+test('at 360 px the hit areas of the switches do not reach into the navigation links above them', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto('/en');
+  const { nav, language, theme } = controls(page);
+  const links = await nav.getByRole('link').all();
+  const navBottom = Math.max(
+    ...(await Promise.all(links.map(async (link) => (await link.boundingBox())?.y ?? 0))),
+  );
+  const lowestLink = await links[0]?.boundingBox();
+  const linksBottom = (lowestLink?.y ?? 0) + (lowestLink?.height ?? 0);
+  expect(navBottom).toBeGreaterThan(0);
+  for (const control of [
+    ...(await language.getByRole('link').all()),
+    ...(await theme.getByRole('button').all()),
+  ]) {
+    const target = await targetGeometry(control);
+    expect(target.hit.top).toBeGreaterThanOrEqual(linksBottom);
+  }
+});
 
 test('at 360 px the switches sit on their own row, right-aligned, with nothing off-screen', async ({
   page,

@@ -65,7 +65,10 @@ test('gives each button a hit area of at least 44 px, and the areas do not overl
   for (const [index, target] of geometry.entries()) {
     expect(target.hit.width, `button ${index}`).toBeGreaterThanOrEqual(44);
     expect(target.hit.height, `button ${index}`).toBeGreaterThanOrEqual(44);
+    expect(target.hit.width, `button ${index} not larger`).toBeLessThanOrEqual(44.5);
+    expect(target.hit.height, `button ${index} not larger`).toBeLessThanOrEqual(44.5);
     expect(target.cornersHitTheControl, `button ${index} corners`).toBe(true);
+    expect(target.justOutsideHitsSomethingElse, `button ${index} outside`).toBe(true);
     const next = geometry[index + 1];
     if (next) {
       expect(next.visual.centreX - target.visual.centreX).toBeGreaterThanOrEqual(44);
