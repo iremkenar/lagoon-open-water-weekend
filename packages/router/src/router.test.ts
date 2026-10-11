@@ -43,9 +43,12 @@ describe('results.list', () => {
     expect(await caller.results.list({ courseId: 'nope' })).toEqual([]);
   });
 
-  it.each(['finished', 'DNF', 'DNS', 'DSQ', 'OTL'] as const)('accepts status %s', async (status) => {
-    await expect(caller.results.list({ courseId: 'c1', status })).resolves.toBeInstanceOf(Array);
-  });
+  it.each(['finished', 'DNF', 'DNS', 'DSQ', 'OTL'] as const)(
+    'accepts status %s',
+    async (status) => {
+      await expect(caller.results.list({ courseId: 'c1', status })).resolves.toBeInstanceOf(Array);
+    },
+  );
 
   it('rejects an unknown status', async () => {
     // @ts-expect-error LOST is not a ResultStatus

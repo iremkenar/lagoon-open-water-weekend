@@ -1,4 +1,4 @@
-import type { Result, Session, Store } from '@lagoon/router';
+import type { Entrant, Result, Session, Store } from '@lagoon/router';
 
 const sessions: Session[] = [
   {
@@ -65,9 +65,17 @@ const results: Result[] = [
   { bib: 303, name: 'Swimmer 303', courseId: '6km', status: 'OTL', finishSeconds: null },
 ];
 
+const entrants: Entrant[] = results.map((r, index) => ({
+  bib: r.bib,
+  name: r.name,
+  sex: index % 2 === 0 ? 'women' : 'men',
+  age: 30 + index,
+}));
+
 export function createStore(): Store {
   return {
     listSessions: () => sessions,
     listResults: () => results,
+    listEntrants: () => entrants,
   };
 }
