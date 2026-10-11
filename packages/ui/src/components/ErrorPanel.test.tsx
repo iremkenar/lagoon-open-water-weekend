@@ -12,11 +12,18 @@ const props = {
 };
 
 describe('ErrorPanel', () => {
-  it('announces itself as an alert with a heading and a message', () => {
+  it('has a level-one heading and a message', () => {
     render(<ErrorPanel {...props} onRetry={() => undefined} />);
-    expect(screen.getByRole('alert')).toBeTruthy();
     expect(screen.getByRole('heading', { level: 1, name: 'Something went wrong' })).toBeTruthy();
     expect(screen.getByText('The page could not be loaded.')).toBeTruthy();
+  });
+
+  it('announces only the message as an alert, not the heading, reference or buttons', () => {
+    render(<ErrorPanel {...props} reference="Reference: abc123" onRetry={() => undefined} />);
+    const alert = screen.getByRole('alert');
+    expect(alert.textContent).toBe('The page could not be loaded.');
+    expect(alert.contains(screen.getByRole('heading'))).toBe(false);
+    expect(alert.contains(screen.getByRole('button'))).toBe(false);
   });
 
   it('retries from the button with the mouse and the keyboard', async () => {
@@ -50,17 +57,10 @@ describe('ErrorPanel', () => {
     expect(container.firstElementChild?.getAttribute('lang')).toBe('tr');
   });
 
-  it('shows a reference code only when given one, and never an error stack', () => {
+  it('shows the reference text exactly as given, and only when given one', () => {
     const { rerender } = render(<ErrorPanel {...props} onRetry={() => undefined} />);
-    expect(screen.queryByText(/Reference/)).toBeNull();
-    rerender(
-      <ErrorPanel
-        {...props}
-        reference="abc123"
-        referenceLabel="Reference"
-        onRetry={() => undefined}
-      />,
-    );
-    expect(screen.getByText('Reference: abc123')).toBeTruthy();
+    expect(screen.queryByText(/abc123/)).toBeNull();
+    rerender(<ErrorPanel {...props} reference="Referans: abc123" onRetry={() => undefined} />);
+    expect(screen.getByText('Referans: abc123')).toBeTruthy();
   });
 });

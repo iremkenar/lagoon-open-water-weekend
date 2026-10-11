@@ -43,6 +43,16 @@ describe('Breadcrumbs', () => {
     expect(separators.length).toBe(2);
   });
 
+  it('copes with two steps that have the same label', () => {
+    render(
+      <Breadcrumbs
+        label="Breadcrumb"
+        items={[{ label: 'Same', href: '/a' }, { label: 'Same', href: '/b' }, { label: 'End' }]}
+      />,
+    );
+    expect(screen.getAllByRole('link')).toHaveLength(2);
+  });
+
   it('tabs through the links only', async () => {
     render(<Breadcrumbs label="Breadcrumb" items={items} />);
     const user = userEvent.setup();

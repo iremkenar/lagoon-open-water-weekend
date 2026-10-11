@@ -3,11 +3,14 @@ import { describe, expect, it } from 'vitest';
 import { Skeleton } from './Skeleton';
 
 describe('Skeleton', () => {
-  it('announces the loading label politely as a busy status', () => {
+  it('announces the loading label as a status', () => {
     render(<Skeleton label="Loading courses" />);
-    const status = screen.getByRole('status');
-    expect(status.getAttribute('aria-busy')).toBe('true');
-    expect(status.textContent).toContain('Loading courses');
+    expect(screen.getByRole('status', { name: '' }).textContent).toContain('Loading courses');
+  });
+
+  it('does not mark the announcing region busy, which would silence it', () => {
+    render(<Skeleton label="Loading courses" />);
+    expect(screen.getByRole('status').hasAttribute('aria-busy')).toBe(false);
   });
 
   it('keeps the label for screen readers only', () => {

@@ -54,6 +54,11 @@ describe('ScheduleDay', () => {
     expect(links[0]?.textContent).toBe('1.5 km swim');
   });
 
+  it('gives the course link a touch target of at least 44 px', () => {
+    render(<ScheduleDay heading="Saturday" items={items} />);
+    expect(screen.getByRole('link').className).toContain('min-h-(--lg-space-touch)');
+  });
+
   it('shows where each session takes place', () => {
     render(<ScheduleDay heading="Saturday" items={items} />);
     expect(screen.getAllByText('Beach No. 1')).toHaveLength(2);
