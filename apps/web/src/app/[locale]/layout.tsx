@@ -9,6 +9,7 @@ import { PathLanguageSwitch } from '../../components/PathLanguageSwitch';
 import { SiteNav } from '../../components/SiteNav';
 import { localeLabels } from '../../i18n/locales';
 import { routing } from '../../i18n/routing';
+import { siteUrl } from '../../lib/site';
 import '../globals.css';
 
 interface LocaleParams {
@@ -23,7 +24,11 @@ export async function generateMetadata({ params }: LocaleParams): Promise<Metada
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) return {};
   const t = await getTranslations({ locale });
-  return { title: t('site.name'), description: t('home.description') };
+  return {
+    title: { default: t('site.name'), template: `%s | ${t('site.name')}` },
+    description: t('home.description'),
+    metadataBase: new URL(siteUrl()),
+  };
 }
 
 export default async function LocaleLayout({

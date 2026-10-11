@@ -1,14 +1,24 @@
 import { EntryTile, Hero, Skeleton, WaveDivider } from '@lagoon/ui';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CourseCards } from '../../components/CourseCards';
+import { EventStructuredData } from '../../components/EventStructuredData';
 import { KeyDatesSection } from '../../components/KeyDatesSection';
 import { routing } from '../../i18n/routing';
+import { metadataFor } from '../../lib/page-metadata';
 
 interface HomeProps {
   params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({ params }: HomeProps): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const t = await getTranslations({ locale });
+  return metadataFor({ locale, path: '', description: t('home.description') });
 }
 
 export default async function HomePage({ params }: HomeProps) {
@@ -19,6 +29,9 @@ export default async function HomePage({ params }: HomeProps) {
 
   return (
     <>
+      <Suspense fallback={null}>
+        <EventStructuredData locale={locale} />
+      </Suspense>
       <Hero eyebrow={t('home.eyebrow')} title={t('site.name')} lead={t('home.lead')} />
       <div className="bg-surface-inverse">
         <WaveDivider tone="surface" />

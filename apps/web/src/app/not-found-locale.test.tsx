@@ -37,10 +37,8 @@ describe('the page-not-found page inside a locale', () => {
   it('titles the page, in the page language, with the site name', async () => {
     state.locale = 'tr';
     const tree = elementsOf(await LocaleNotFound());
-    expect(tree.find((e) => e.type === 'title')?.props.children).toEqual([
-      'Sayfa bulunamadı',
-      ' | ',
-      'Lagoon Open Water Weekend',
-    ]);
+    expect(tree.find((e) => e.type === 'title')?.props.children).toBe(
+      'Sayfa bulunamadı | Lagoon Open Water Weekend',
+    );
   });
 });

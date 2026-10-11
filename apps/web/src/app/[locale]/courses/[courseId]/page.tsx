@@ -2,15 +2,32 @@ import { pickLocalized, type RouterInputs } from '@lagoon/router';
 import { Breadcrumbs, Hero, Skeleton } from '@lagoon/ui';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CourseDetails } from '../../../../components/CourseDetails';
 import { CourseSessions } from '../../../../components/CourseSessions';
+import { JsonLd } from '../../../../components/JsonLd';
 import { routing } from '../../../../i18n/routing';
 import { getCourse, getEvent } from '../../../../lib/api';
+import { metadataFor } from '../../../../lib/page-metadata';
+import { siteUrl } from '../../../../lib/site';
+import { breadcrumbJsonLd, courseJsonLd } from '../../../../lib/structured-data';
 
 interface CourseProps {
   params: Promise<{ locale: string; courseId: RouterInputs['courses']['byId']['courseId'] }>;
+}
+
+export async function generateMetadata({ params }: CourseProps): Promise<Metadata> {
+  const { locale, courseId } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const course = await getCourse(courseId);
+  return metadataFor({
+    locale,
+    path: `/courses/${encodeURIComponent(course.id)}`,
+    title: pickLocalized(course.title, locale),
+    description: pickLocalized(course.description, locale),
+  });
 }
 
 export default async function CoursePage({ params }: CourseProps) {
@@ -23,6 +40,14 @@ export default async function CoursePage({ params }: CourseProps) {
 
   return (
     <>
+      <JsonLd data={courseJsonLd({ course, event, locale, base: siteUrl() })} />
+      <JsonLd
+        data={breadcrumbJsonLd([
+          { name: t('nav.home'), url: `${siteUrl()}/${locale}` },
+          { name: t('nav.courses'), url: `${siteUrl()}/${locale}/courses` },
+          { name: title, url: `${siteUrl()}/${locale}/courses/${encodeURIComponent(course.id)}` },
+        ])}
+      />
       <div className="mx-auto max-w-5xl px-4 py-2">
         <Breadcrumbs
           label={t('nav.breadcrumb')}

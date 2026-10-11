@@ -86,7 +86,7 @@ describe('the home page', () => {
 
   it('streams the course cards and the key dates, each behind its own loading skeleton', async () => {
     const tree = await homeTree();
-    const boundaries = suspended(tree);
+    const boundaries = suspended(tree).filter((b) => b.props.fallback !== null);
     expect(boundaries.map(fallbackLabel)).toEqual(['Loading courses', 'Loading key dates']);
     expect(named(tree, 'CourseCards')[0]?.props.locale).toBe('en');
     expect(named(tree, 'KeyDatesSection')[0]?.props.locale).toBe('en');
@@ -202,8 +202,9 @@ const jsonLdOf = (tree: FoundElement[]) =>
   named(tree, 'JsonLd').map((e) => e.props.data as Record<string, unknown>);
 
 describe('page titles and metadata', () => {
-  const params = (locale: string, courseId?: string) => ({
-    params: Promise.resolve(courseId === undefined ? { locale } : { locale, courseId }),
+  const params = (locale: string) => ({ params: Promise.resolve({ locale }) });
+  const courseParams = (locale: string, courseId: string) => ({
+    params: Promise.resolve({ locale, courseId }),
   });
 
   it.each([
@@ -226,14 +227,14 @@ describe('page titles and metadata', () => {
     ['tr', '1,5 km yüzme', 'Lagün boyunca bir tur.'],
   ])('titles a course page with the course name in %s', async (locale, title, description) => {
     api.getCourse.mockResolvedValue(courseFinished);
-    const meta = await courseMetadata(params(locale, '1500m'));
+    const meta = await courseMetadata(courseParams(locale, '1500m'));
     expect(meta.title).toBe(title);
     expect(meta.description).toBe(description);
   });
 
   it('builds canonical and alternate addresses from SITE_URL, not from the request', async () => {
     api.getCourse.mockResolvedValue(courseFinished);
-    const meta = await courseMetadata(params('tr', '1500m'));
+    const meta = await courseMetadata(courseParams('tr', '1500m'));
     expect(meta.alternates?.canonical).toBe('https://lagoon.example/tr/courses/1500m');
     expect(meta.alternates?.languages).toEqual({
       tr: 'https://lagoon.example/tr/courses/1500m',
@@ -266,7 +267,7 @@ describe('page titles and metadata', () => {
   it('answers 404 for an unsupported locale or an unknown course', async () => {
     await expect(scheduleMetadata(params('de'))).rejects.toBe(notFoundSignal);
     api.getCourse.mockRejectedValue(notFoundSignal);
-    await expect(courseMetadata(params('en', 'nope'))).rejects.toBe(notFoundSignal);
+    await expect(courseMetadata(courseParams('en', 'nope'))).rejects.toBe(notFoundSignal);
   });
 });
 
