@@ -66,5 +66,5 @@ A workflow file cannot be unit tested, so it is verified by running it.
 
 ## Related diagrams and decisions
 
-- [Decision records](decisions) for the other tooling choices (test runner, formatter and linter).
+- [0006: CI checks, Node versions and action pinning](decisions/0006-ci-checks-and-action-pinning.md), and the other tooling decisions in [decision records](decisions).
 - No diagram covers the CI workflow.
