@@ -3,7 +3,9 @@ import { zonedInstant } from './schedule-time';
 
 describe('zonedInstant', () => {
   it('attaches the offset of the zone to a local date and time', () => {
-    expect(zonedInstant('2027-06-05', '08:30', 'Europe/Istanbul')).toBe('2027-06-05T08:30:00+03:00');
+    expect(zonedInstant('2027-06-05', '08:30', 'Europe/Istanbul')).toBe(
+      '2027-06-05T08:30:00+03:00',
+    );
   });
 
   it('uses the offset in force on that date', () => {

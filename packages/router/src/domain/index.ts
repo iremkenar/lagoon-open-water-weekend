@@ -7,3 +7,7 @@ export * from './ranking';
 export * from './non-finishers';
 export * from './classification';
 export * from './shared-ranks';
+export * from './localized';
+export * from './event';
+export * from './schedule-time';
+export * from './course-status';
