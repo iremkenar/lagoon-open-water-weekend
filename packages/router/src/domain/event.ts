@@ -41,8 +41,9 @@ export const eventSchema = z
   )
   .refine(
     ({ keyDates, days, timeZone }) =>
+      !isKnownTimeZone(timeZone) ||
       Date.parse(keyDates.startListsPublished) <
-      Date.parse(zonedInstant(days.friday, '00:00', timeZone)),
+        Date.parse(zonedInstant(days.friday, '00:00', timeZone)),
     { message: 'Key dates must come before the race weekend', path: ['keyDates'] },
   );
 export type EventInfo = z.infer<typeof eventSchema>;
