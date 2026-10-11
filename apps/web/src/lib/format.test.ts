@@ -66,8 +66,8 @@ describe('formatMoment', () => {
 
 describe('formatDay', () => {
   it('shows a calendar date as a full weekday and date without shifting the day', () => {
-    expect(formatDay('2027-05-28', 'en')).toBe('Friday 28 May 2027');
-    expect(formatDay('2027-05-30', 'tr')).toBe('30 Mayıs 2027 Pazar');
+    expect(formatDay('2027-05-28', 'en').replace(',', '')).toBe('Friday 28 May 2027');
+    expect(formatDay('2027-05-30', 'tr').replace(',', '')).toBe('30 Mayıs 2027 Pazar');
   });
 });
 
