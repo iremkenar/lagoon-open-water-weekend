@@ -23,6 +23,7 @@ See [docs/architecture.md](docs/architecture.md). More documentation:
 
 - [tRPC in this project](docs/trpc.md)
 - [Comparison of tRPC, GraphQL and gRPC](docs/api-styles.md)
+- [Continuous integration](docs/ci.md)
 - [Diagrams](docs/diagrams/README.md) and [decision records](docs/decisions)
 
 ## Getting started
