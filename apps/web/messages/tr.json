@@ -5,7 +5,8 @@
   },
   "home": {
     "description": "Ölüdeniz'de bir açık su yüzme hafta sonu. Bu geçici sayfa tasarım temelini gösterir.",
-    "intro": "Geçici ana sayfa. Parkurlar, program ve sonuçlar sonraki adımlarda gelecek."
+    "intro": "Geçici ana sayfa. Parkurlar, program ve sonuçlar sonraki adımlarda gelecek.",
+    "eyebrow": "Ölüdeniz açık su demosu"
   },
   "notFound": {
     "title": "Sayfa bulunamadı",

@@ -1,3 +1,4 @@
+import './globals.css';
 import en from '../../messages/en.json';
 import tr from '../../messages/tr.json';
 import { localeLabels } from '../i18n/locales';
@@ -10,8 +11,8 @@ const versions = [
 export default function GlobalNotFound() {
   return (
     <html lang="en">
-      <body>
-        <main>
+      <body className="min-h-screen">
+        <main className="mx-auto max-w-3xl space-y-8 px-4 py-10">
           {versions.map(({ lang, messages }) => (
             <section key={lang} lang={lang}>
               <h1>{messages.title}</h1>

@@ -1,0 +1,6 @@
+@import 'tailwindcss';
+@import '@lagoon/ui/tokens.css';
+@import '@lagoon/ui/theme.css';
+@import '@lagoon/ui/fonts.css';
+
+@source '../../../../packages/ui/src';

@@ -4,6 +4,7 @@ import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { routing } from '../../i18n/routing';
+import '../globals.css';
 
 interface LocaleParams {
   params: Promise<{ locale: string }>;
@@ -30,7 +31,7 @@ export default async function LocaleLayout({
 
   return (
     <html lang={locale}>
-      <body>
+      <body className="min-h-screen antialiased">
         <main>{children}</main>
       </body>
     </html>
