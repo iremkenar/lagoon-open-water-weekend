@@ -6,7 +6,8 @@ vi.mock('next-intl/server', () => ({
 }));
 
 import LocaleLayout from './app/[locale]/layout';
-import GlobalNotFound from './app/global-not-found';
+import GlobalNotFound, { metadata } from './app/global-not-found';
+import { elementsOf } from './element-tree.test-helper';
 import en from '../messages/en.json';
 import tr from '../messages/tr.json';
 
@@ -78,5 +79,21 @@ describe('global not-found page', () => {
   it('links to both language home pages', () => {
     expect(markup).toContain('"href":"/en"');
     expect(markup).toContain('"href":"/tr"');
+  });
+});
+
+describe('global not-found document structure', () => {
+  const element = GlobalNotFound();
+
+  it('has a title naming the error in both languages', () => {
+    expect(String(metadata.title)).toContain(en.notFound.title);
+    expect(String(metadata.title)).toContain(tr.notFound.title);
+  });
+
+  it('has exactly one h1, in the document language, and the Turkish heading is an h2', () => {
+    const headings = elementsOf(element).filter((e) => /^h[1-6]$/.test(String(e.type)));
+    expect(headings.map((h) => h.type)).toEqual(['h1', 'h2']);
+    expect(headings[0]?.props.children).toBe(en.notFound.title);
+    expect(headings[1]?.props.children).toBe(tr.notFound.title);
   });
 });

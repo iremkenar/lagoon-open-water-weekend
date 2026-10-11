@@ -4,6 +4,7 @@ import { tokenNames } from './tokens/tokens';
 
 const blocks = parseCssBlocks(readCss('theme.css'));
 const themeBlock = blocks.find((b) => b.selector === '@theme inline');
+const resetBlock = blocks.find((b) => b.selector === '@theme');
 const base = (selector: string) => findBlock(blocks, selector, '@layer base').declarations;
 
 const utilityName: Record<string, string> = {
@@ -34,6 +35,22 @@ describe('Tailwind theme mapping', () => {
   it('exposes the heading and body fonts', () => {
     expect(themeBlock?.declarations['--font-heading']).toBe('var(--lg-font-heading)');
     expect(themeBlock?.declarations['--font-body']).toBe('var(--lg-font-body)');
+  });
+});
+
+describe('Tailwind defaults', () => {
+  it('removes the default colour palette so only tokens can be used as colours', () => {
+    expect(resetBlock?.declarations['--color-*']).toBe('initial');
+  });
+
+  it('replaces the default text sizes with the type tokens', () => {
+    expect(resetBlock?.declarations['--text-*']).toBe('initial');
+    expect(themeBlock?.declarations).toMatchObject({
+      '--text-base': 'var(--lg-text-base)',
+      '--text-lg': 'var(--lg-text-lg)',
+      '--text-xl': 'var(--lg-text-xl)',
+      '--text-display': 'var(--lg-text-display)',
+    });
   });
 });
 
