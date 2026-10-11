@@ -6,10 +6,10 @@ const text = (en: string, tr = `${en} (tr)`) => ({ en, tr });
 export const testEvent: EventInfo = {
   name: 'Test weekend',
   timeZone: 'Europe/Istanbul',
-  days: { friday: '2027-06-04', saturday: '2027-06-05', sunday: '2027-06-06' },
+  days: { friday: '2027-05-28', saturday: '2027-05-29', sunday: '2027-05-30' },
   keyDates: {
-    registrationCloses: '2027-06-01T12:00:00+03:00',
-    startListsPublished: '2027-06-01T18:00:00+03:00',
+    registrationCloses: '2027-05-24T17:00:00+03:00',
+    startListsPublished: '2027-05-26T12:00:00+03:00',
   },
 };
 

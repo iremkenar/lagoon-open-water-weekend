@@ -1,13 +1,13 @@
 import { describe, expect, it } from 'vitest';
 import { courseStatus, courseStatusSchema, untimedWindowSeconds } from './course-status';
 
-const startsAt = '2027-06-05T08:30:00+03:00';
+const startsAt = '2027-05-29T08:30:00+03:00';
 const timeLimitSeconds = 4500;
 const at = (iso: string) => new Date(iso);
 
 describe('courseStatus', () => {
   it('is upcoming before the start', () => {
-    expect(courseStatus({ startsAt, timeLimitSeconds }, at('2027-06-05T08:29:59+03:00'))).toBe(
+    expect(courseStatus({ startsAt, timeLimitSeconds }, at('2027-05-29T08:29:59+03:00'))).toBe(
       'upcoming',
     );
   });
@@ -17,13 +17,13 @@ describe('courseStatus', () => {
   });
 
   it('is in progress until the time limit has passed', () => {
-    expect(courseStatus({ startsAt, timeLimitSeconds }, at('2027-06-05T09:44:59+03:00'))).toBe(
+    expect(courseStatus({ startsAt, timeLimitSeconds }, at('2027-05-29T09:44:59+03:00'))).toBe(
       'in-progress',
     );
   });
 
   it('is finished once the time limit has passed', () => {
-    expect(courseStatus({ startsAt, timeLimitSeconds }, at('2027-06-05T09:45:00+03:00'))).toBe(
+    expect(courseStatus({ startsAt, timeLimitSeconds }, at('2027-05-29T09:45:00+03:00'))).toBe(
       'finished',
     );
   });

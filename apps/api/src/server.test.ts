@@ -83,18 +83,18 @@ describe('api server clock and delay', () => {
     });
 
   it('computes the course status from the configured clock in all three states', async () => {
-    expect(await statusAt('2027-06-05T08:00:00+03:00')).toBe('upcoming');
-    expect(await statusAt('2027-06-05T09:00:00+03:00')).toBe('in-progress');
-    expect(await statusAt('2027-06-05T12:00:00+03:00')).toBe('finished');
+    expect(await statusAt('2027-05-29T08:00:00+03:00')).toBe('upcoming');
+    expect(await statusAt('2027-05-29T09:00:00+03:00')).toBe('in-progress');
+    expect(await statusAt('2027-05-29T12:00:00+03:00')).toBe('finished');
   });
 
   it('ignores a clock sent by the caller', async () => {
-    const status = await withServer({ now: new Date('2027-06-05T08:00:00+03:00') }, async (url) => {
+    const status = await withServer({ now: new Date('2027-05-29T08:00:00+03:00') }, async (url) => {
       const input = encodeURIComponent(
-        JSON.stringify({ courseId: '1500m', now: '2027-06-06T00:00:00Z' }),
+        JSON.stringify({ courseId: '1500m', now: '2027-05-30T00:00:00Z' }),
       );
       const response = await fetch(`${url}/courses.byId?input=${input}`, {
-        headers: { 'x-now': '2027-06-06T00:00:00Z' },
+        headers: { 'x-now': '2027-05-30T00:00:00Z' },
       });
       return ((await response.json()) as { result: { data: { status: string } } }).result.data
         .status;

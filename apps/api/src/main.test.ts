@@ -32,7 +32,7 @@ describe('start-up with an invalid setting', () => {
     const result = start({ NOW: 'tomorrow' });
     expect(result.status).toBe(1);
     expect(result.stderr.trimEnd().split('\n')).toEqual([
-      'api: Invalid NOW "tomorrow": expected a date and time with a UTC offset, such as 2027-06-05T09:00:00+03:00',
+      'api: Invalid NOW "tomorrow": expected a date and time with a UTC offset, such as 2027-05-29T09:00:00+03:00',
     ]);
   });
 

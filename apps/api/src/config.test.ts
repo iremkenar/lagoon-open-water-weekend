@@ -66,18 +66,18 @@ describe('parseNow', () => {
   });
 
   it('accepts a moment with a UTC offset', () => {
-    expect(parseNow('2027-06-05T09:00:00+03:00')?.toISOString()).toBe('2027-06-05T06:00:00.000Z');
-    expect(parseNow('2027-06-05T06:00:00Z')?.toISOString()).toBe('2027-06-05T06:00:00.000Z');
+    expect(parseNow('2027-05-29T09:00:00+03:00')?.toISOString()).toBe('2027-05-29T06:00:00.000Z');
+    expect(parseNow('2027-05-29T06:00:00Z')?.toISOString()).toBe('2027-05-29T06:00:00.000Z');
   });
 
   it.each([
     'tomorrow',
-    '2027-06-05',
-    '2027-06-05T09:00:00',
+    '2027-05-29',
+    '2027-05-29T09:00:00',
     '2027-13-45T00:00:00Z',
     '2027-02-30T00:00:00Z',
-    '2027-06-05T24:00:00Z',
-    '2027-06-05T12:60:00Z',
+    '2027-05-29T24:00:00Z',
+    '2027-05-29T12:60:00Z',
   ])('rejects "%s"', (value) => {
     expect(() => parseNow(value)).toThrow('Invalid NOW');
   });
@@ -101,8 +101,8 @@ describe('parseDelayMs', () => {
 
 describe('readConfig test settings', () => {
   it('reads the clock and the delay from the environment', () => {
-    const config = readConfig({ NOW: '2027-06-05T09:00:00+03:00', TEST_API_DELAY_MS: '300' });
-    expect(config.now?.toISOString()).toBe('2027-06-05T06:00:00.000Z');
+    const config = readConfig({ NOW: '2027-05-29T09:00:00+03:00', TEST_API_DELAY_MS: '300' });
+    expect(config.now?.toISOString()).toBe('2027-05-29T06:00:00.000Z');
     expect(config.delayMs).toBe(300);
   });
 

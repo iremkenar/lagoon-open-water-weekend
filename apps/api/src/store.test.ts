@@ -39,9 +39,9 @@ describe('createStore', () => {
     const event = store.getEvent();
     expect(eventSchema.safeParse(event).success).toBe(true);
     expect(event.timeZone).toBe('Europe/Istanbul');
-    expect(raceWeekend(event)).toEqual({ first: '2027-06-04', last: '2027-06-06' });
-    expect(event.keyDates.registrationCloses.slice(0, 10)).toBe('2027-06-01');
-    expect(event.keyDates.startListsPublished.slice(0, 10)).toBe('2027-06-01');
+    expect(raceWeekend(event)).toEqual({ first: '2027-05-28', last: '2027-05-30' });
+    expect(event.keyDates.registrationCloses.slice(0, 10)).toBe('2027-05-24');
+    expect(event.keyDates.startListsPublished.slice(0, 10)).toBe('2027-05-26');
   });
 
   it('returns courses that match the shared schema, in both languages', () => {

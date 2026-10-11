@@ -36,7 +36,7 @@ export function parseNow(value: string | undefined): Date | undefined {
   const moment = new Date(value);
   if (match === null || !isCalendarMoment(match) || Number.isNaN(moment.getTime())) {
     throw new Error(
-      `Invalid NOW "${value}": expected a date and time with a UTC offset, such as 2027-06-05T09:00:00+03:00`,
+      `Invalid NOW "${value}": expected a date and time with a UTC offset, such as 2027-05-29T09:00:00+03:00`,
     );
   }
   return moment;
