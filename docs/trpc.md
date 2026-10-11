@@ -2,7 +2,7 @@
 
 ## Overview
 
-The project has two Next.js apps (a public site and a CMS) that read the same data. They share one typed API built with [tRPC](https://trpc.io/docs): the procedures are defined once in the `@lagoon/router` package, a small Node server (`apps/api`) hosts them over HTTP, and both apps call that server with a client typed by the router. Input and output types are inferred from the router, so no API types are written by hand, and the result status is a typed union (`finished`, `DNF`, `DNS`, `DSQ`, `OTL`) that the compiler checks wherever the exhaustive helpers are used. No page uses `matchResultStatus` at the moment: both home pages are placeholders that do not call the API.
+The project has two Next.js apps (a public site and a CMS) that read the same data. They share one typed API built with [tRPC](https://trpc.io/docs): the procedures are defined once in the `@lagoon/router` package, a small Node server (`apps/api`) hosts them over HTTP, and both apps call that server with a client typed by the router. Input and output types are inferred from the router, so no API types are written by hand, and the result status is a typed union (`finished`, `DNF`, `DNS`, `DSQ`, `OTL`) that the compiler checks wherever the exhaustive helpers are used. The public site's pages now call the API ([public pages](public-pages.md)). No page uses `matchResultStatus` yet, because the results pages come in the next slice; the course status union is handled by a typed record in `CourseStatusBadge`.
 
 The data is synthetic and kept in memory. This is a demonstration of the API structure, not a timing or safety system.
 
@@ -12,15 +12,15 @@ Three layers, from the data upward ([diagram](diagrams/three-tier-request-flow.m
 
 1. **The router package** ([`packages/router`](../packages/router/src)) defines procedures and validation but owns no data.
    - [`trpc.ts`](../packages/router/src/trpc.ts) initialises tRPC with a `Context` type and exports `router`, `publicProcedure` and `createCallerFactory`.
-   - [`context.ts`](../packages/router/src/context.ts) declares the `Store` interface the router reads through. Whoever hosts the router supplies the store per request.
-   - [`routers/schedule.ts`](../packages/router/src/routers/schedule.ts) and [`routers/results.ts`](../packages/router/src/routers/results.ts) define `schedule.list` and `results.list`. Each has a Zod `.input()` and `.output()`, so bad requests and bad responses are rejected.
+   - [`context.ts`](../packages/router/src/context.ts) declares the `Store` interface the router reads through. Whoever hosts the router supplies the store and a clock (`now`) per request.
+   - [`routers/event.ts`](../packages/router/src/routers/event.ts), [`courses.ts`](../packages/router/src/routers/courses.ts), [`schedule.ts`](../packages/router/src/routers/schedule.ts) and [`results.ts`](../packages/router/src/routers/results.ts) define `event.get`, `courses.list`, `courses.byId`, `schedule.list`, `results.list` and `results.standings`. Each has a Zod `.input()` and `.output()`, so bad requests and bad responses are rejected. An unknown course id answers `NOT_FOUND`.
    - [`router.ts`](../packages/router/src/router.ts) combines them into `appRouter` and exports `AppRouter`, plus `RouterInputs` and `RouterOutputs` inferred from it.
    - [`status.ts`](../packages/router/src/status.ts) defines `ResultStatus` from one Zod enum, with `assertNever`, `matchResultStatus` and `isRanked`. `matchResultStatus` takes an object with one handler per status, so adding a status is a compile error until it is handled.
 
 2. **The API server** ([`apps/api`](../apps/api/src)) hosts the router and owns the data.
    - [`server.ts`](../apps/api/src/server.ts) wraps `appRouter` in tRPC's standalone HTTP adapter and passes the store in through `createContext`.
-   - [`store.ts`](../apps/api/src/store.ts) holds the synthetic schedule and results.
-   - [`main.ts`](../apps/api/src/main.ts) starts the server on `PORT` (default 4000).
+   - [`store.ts`](../apps/api/src/store.ts) holds the synthetic event, courses, schedule and results, and checks every session time against the event zone when it is built.
+   - [`main.ts`](../apps/api/src/main.ts) starts the server on `PORT` (default 4000). [`config.ts`](../apps/api/src/config.ts) reads the settings.
 
 3. **The apps** ([`apps/web`](../apps/web/src), [`apps/cms`](../apps/cms/src)) call the server with `createTRPCClient<AppRouter>` and `httpBatchLink` in `src/lib/trpc.ts`, and take row types from `RouterOutputs`, for example `RouterOutputs['schedule']['list'][number]`. They import `AppRouter` as a type only, so no router code reaches a browser bundle.
 
@@ -52,7 +52,7 @@ curl 'http://localhost:4000/schedule.list?input=%7B%22day%22%3A%22sunday%22%7D'
 curl 'http://localhost:4000/results.list?input=%7B%22courseId%22%3A%223km%22%2C%22status%22%3A%22DNS%22%7D'
 ```
 
-The first returns the Sunday sessions and the second returns one 3 km result with status `DNS`. An invalid status, for example `"LOST"`, returns HTTP 400.
+The first returns the Sunday sessions and the second returns one 3 km result with status `DNS`. `curl http://localhost:4000/event.get` returns the event with its key dates. An invalid status, for example `"LOST"`, returns HTTP 400.
 
 ### Configuring the API
 
@@ -61,8 +61,13 @@ The first returns the Sunday sessions and the second returns one 3 km result wit
 | `HOST` | `apps/api` | `127.0.0.1` | Address to listen on. The API has no authentication, so it accepts connections from the local machine only. `HOST=0.0.0.0` listens on all IPv4 interfaces and makes it reachable from other machines. |
 | `PORT` | `apps/api` | `4000` | Port to listen on. Must be a whole number from 0 to 65535. |
 | `API_URL` | `apps/web`, `apps/cms` | `http://localhost:4000` | Where the Next.js servers send their API calls. |
+| `TEST_CONTROLS` | `apps/api` | unset | Set to `1` to allow `NOW` and `TEST_API_DELAY_MS`. Any other value except `0` or empty is an error ([decision 0017](decisions/0017-test-controls-behind-test-controls-1.md)). |
+| `NOW` | `apps/api` | the real clock | A date and time with a UTC offset, such as `2027-05-30T09:30:00+03:00`. Fixes the clock that the course status uses. Needs `TEST_CONTROLS=1`. |
+| `TEST_API_DELAY_MS` | `apps/api` | `0` | Delays every response by up to 10 000 ms, to see loading states. Needs `TEST_CONTROLS=1`. |
+| `SITE_URL` | `apps/web` | `http://localhost:3000` | The public address used for canonical addresses and the sitemap. |
+| `ALLOW_INDEXING` | `apps/web` | off | `1` allows search engines and needs `SITE_URL` ([decision 0018](decisions/0018-indexing-flag-and-site-url.md)). |
 
-An invalid `PORT` or `HOST` makes `apps/api` print one line, for example `api: Invalid PORT "abc": expected a whole number`, and exit with code 1. The default `API_URL` uses `localhost`, which resolves to both `::1` and `127.0.0.1`. With the default `HOST`, the Next.js servers reached the API in a manual run (Node 24 on macOS), because the connection falls back to the IPv4 address. If `HOST` is set to a different address, set `API_URL` to match.
+An invalid `PORT`, `HOST`, `NOW`, `TEST_API_DELAY_MS` or `TEST_CONTROLS`, or `NOW` or the delay without `TEST_CONTROLS=1`, makes `apps/api` print one line, for example `api: Invalid PORT "abc": expected a whole number`, and exit with code 1. The default `API_URL` uses `localhost`, which resolves to both `::1` and `127.0.0.1`. With the default `HOST`, the Next.js servers reached the API in a manual run (Node 24 on macOS), because the connection falls back to the IPv4 address. If `HOST` is set to a different address, set `API_URL` to match.
 
 ## How it is tested and what was measured
 
@@ -83,28 +88,31 @@ What the tests cover:
 - **Configuration tests** ([`config.test.ts`](../apps/api/src/config.test.ts), [`server.test.ts`](../apps/api/src/server.test.ts)) check the defaults (`127.0.0.1`, port 4000), the `HOST` and `PORT` overrides, and that the smoke-test server listens on `127.0.0.1`.
 - **Architecture checks** ([`tests/architecture.test.ts`](../tests/architecture.test.ts)) scan the app sources: they must not import `apps/api` or a store, must import `AppRouter` as a type only, and must not declare API-shaped types by hand. The last check is a secondary text scan; the type tests are the main proof. The scanners are text scans, not a parser: they cover static, multi-line, side-effect and dynamic imports and `require` calls, and they are tested on known-bad samples.
 
+Further tests added with the public pages: the router tests cover `event.get`, `courses.list` and `courses.byId` (including `NOT_FOUND` and the three course states for a fixed clock), the API tests start the server with a fixed clock and a delay and check that a clock sent by the caller is ignored, and the settings tests check every `NOW`, delay and `TEST_CONTROLS` message.
+
 Measured results (2026-10-11, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
-- 44 test files, 465 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 45 files): statements 86.97% (227/261), branches 87.96% (117/133), functions 91.3% (84/92), lines 87.01% (201/231).
-- Files at 0%: `apps/api/src/main.ts` (started by tests in a child process, which the coverage counters do not see), the `lib/trpc.ts` file of each app (no page calls the API yet), the two home pages, `apps/web/src/sample-results.ts` and `apps/web/src/i18n/request.ts`. Only the browser tests render the pages. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks that an invalid `PORT` or `HOST` prints one line and exits with code 1.
-- The router package, `server.ts`, `seed.ts` and `store.ts` are at 100% except `status.ts` at 85.71% and `domain/non-finishers.ts` at 80%: the uncovered lines are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch, which is never reached because finished results are filtered out first.
+- 84 test files, 968 tests, all passing, no type errors.
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 99 files): statements 94.97% (662/697), branches 92.12% (386/419), functions 96.66% (232/240), lines 95.49% (594/622).
+- Files with no covered lines: `apps/api/src/main.ts` (started by tests in a child process, which the coverage counters do not see), the two `lib/trpc.ts` files, `apps/cms/src/app/page.tsx`, `apps/web/src/i18n/request.ts`, `EventStructuredData.tsx` and the four `error.tsx` files. Only the browser tests exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
+- The remaining gaps in the domain code are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch in `non-finishers.ts`, which is never reached because finished results are filtered out first.
 
 ## Limitations and known gaps
 
-- Only three read procedures exist (`schedule.list`, `results.list`, `results.standings`). There are no mutations.
+- Six read procedures exist (`event.get`, `courses.list`, `courses.byId`, `schedule.list`, `results.list`, `results.standings`). There are no mutations.
 - There is no authentication, role check or rate limiting. Every procedure is public.
 - The store is in memory and resets when the API restarts. The data model is a small subset of the planned one.
-- The placeholder pages do not call the API, so no test renders a page that uses the typed client. The browser tests cover the pages, but not the API calls, and their coverage is not counted.
+- The pages are covered by browser tests that start the API, and by component tests that replace the API helpers. Only the browser tests exercise the page entry files and the typed client files, so the coverage counters show them at 0%.
 - That `httpBatchLink` batches concurrent calls is verified in the smoke test by counting `fetch` calls, not by inspecting browser traffic.
 - The router package ships TypeScript source. Production builds of both apps succeeded with Next.js 16.4.0 and its default bundler; other bundler configurations were not tested.
 - TypeScript is pinned to 6.0.3 because `typescript-eslint` 8.71.1 does not yet support 7.x (see [decision 0002](decisions/0002-formatter-and-linter.md)).
-- The pages depend on `apps/api`. If it is not running, each page request fails with the default Next.js error page. There is no custom error handling yet.
+- The pages depend on `apps/api`. If it is not running, each route shows a bilingual error page with a retry button, and the course page answers 500 (see the [data flow](diagrams/public-pages-data-flow.md)).
 - `apps/api` has no authentication, so it listens on `127.0.0.1` only by default (see [Configuring the API](#configuring-the-api)). Setting `HOST` to another address exposes it to that network. Use it only with the synthetic demo data.
 - Real-time updates are not built.
 
 ## Related diagrams and decisions
 
-- Diagram: [three-tier request flow](diagrams/three-tier-request-flow.md)
+- Diagrams: [three-tier request flow](diagrams/three-tier-request-flow.md), [public pages data flow](diagrams/public-pages-data-flow.md)
+- [Public data pages](public-pages.md)
 - Comparison with other API styles: [api-styles.md](api-styles.md)
 - Decisions: [0001 test runner](decisions/0001-test-runner.md), [0002 formatter and linter](decisions/0002-formatter-and-linter.md), [0003 router consumption](decisions/0003-router-consumption.md), [0004 API app topology](decisions/0004-api-app-topology.md), [0005 API style](decisions/0005-api-style.md)

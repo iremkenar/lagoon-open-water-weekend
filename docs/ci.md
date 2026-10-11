@@ -22,7 +22,7 @@ The workflow is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
   1. `npm ci`, then `npm run build -w @lagoon/web -w @lagoon/cms`, because the tests run against production builds.
   2. A step reads the installed Playwright version, and `actions/cache` restores `~/.cache/ms-playwright` under the key `playwright-<os>-<version>`.
   3. On a cache miss, `npx playwright install --with-deps chromium` downloads the browser and its system packages. On a hit, `npx playwright install-deps chromium` installs only the system packages, which the cache does not hold.
-  4. `npx playwright test` starts the web app (port 3200) and the CMS (port 3201) from their builds, with retries off and `forbidOnly` set, and runs Chromium.
+  4. `npx playwright test` starts five servers from the config: the API with a fixed clock (port 3202, `TEST_CONTROLS=1`), the web app (3200), a second web app instance with no API behind it for the error-page tests (3203), the CMS (3201), and on demand an extra API (3299) that the tests start and stop. Retries are off and `forbidOnly` is set, and it runs Chromium. The step sets `TEST_CONTROLS=1`.
   5. If any step failed, the HTML report in `playwright-report` is uploaded as an artifact for 7 days.
   The job has its own 15-minute limit and the same read-only permissions. [`tests/ci-workflow.test.ts`](../tests/ci-workflow.test.ts) parses the workflow and checks this job: its steps, their order, the cache and install conditions, the upload condition, the Node version and the pinned actions.
 - **No coverage threshold.** Coverage is reported, not enforced.
@@ -64,9 +64,9 @@ Requiring the checks before merging is a repository setting, not part of the wor
 A workflow file cannot be unit tested, so it is verified by running it.
 
 - **Local run of the same commands.** On Node 24, on 2026-10-11, `format:check`, `lint`, `typecheck`, `test:coverage`, `build` and `test:e2e:full` exited with status 0.
-- **Coverage from that run.** 44 test files and 465 tests passed. Statements 86.97% (227/261), branches 87.96% (117/133), functions 91.3% (84/92), lines 87.01% (201/231), over the 45 `src` files matched by the `coverage.include` patterns, including files no test imports. The README lists the files at 0%.
-- **Browser tests.** 39 Playwright tests passed in Chromium in 8.5 s (7.5 to 10.4 s across runs), against production builds.
-- **Timing of the end-to-end steps.** Measured locally in a clean clone with a warm npm cache: `npm ci` 9 s, the web build 3.9 s, the browser tests 5.7 s in that run, and a cold browser download 35 s. For comparison, the `checks` steps took 1.6 s (format), 6.3 s (lint), 3.0 s (type check), 12.9 s (tests with coverage) and 9.0 s (build). These are laptop numbers. The job has not run on GitHub yet, so its duration on a hosted runner is unmeasured; it runs in parallel with the `checks` jobs.
+- **Coverage from that run.** 84 test files and 968 tests pass with no type errors. Statements 94.97% (662/697), branches 92.12% (386/419), functions 96.66% (232/240), lines 95.49% (594/622), over the 99 `src` files matched by the `coverage.include` patterns, including files no test imports. The README lists the files at 0%.
+- **Browser tests.** 140 Playwright tests passed in Chromium (115 for the site, 15 with no API behind the site, 10 for the CMS) against production builds. Two runs took 42.5 s and 36.5 s after the builds.
+- **Timing of the end-to-end steps.** Measured locally in a clean clone with a warm npm cache: `npm ci` 9 s, the web build 3.9 s, the browser tests 5.7 s in that run (when the suite had 39 tests), and a cold browser download 35 s. For comparison, the `checks` steps took 1.6 s (format), 6.3 s (lint), 3.0 s (type check), 12.9 s (tests with coverage) and 9.0 s (build). These are laptop numbers. The job has not run on GitHub yet, so its duration on a hosted runner is unmeasured; it runs in parallel with the `checks` jobs.
 - **Workflow structure.** The workflow test parses the YAML. Swapping the cache-hit conditions, or removing the failure condition from the upload step, each made it fail, and both changes were reverted.
 - **Not measured locally.** The Node 22 leg and the whole workflow on GitHub's runners: they first run on GitHub.
 
@@ -74,7 +74,7 @@ A workflow file cannot be unit tested, so it is verified by running it.
 
 - The build step only confirms that the two Next.js apps compile. It does not start them, and the API has no build step because it runs from source with `tsx`.
 - Both apps render their pages on demand, because the layouts read the theme cookie. A page that fetched from the API at build time would make the build depend on a running API.
-- It does not audit dependencies or run automated accessibility checks. These are planned with later parts of the project. Browser tests run in Chromium only.
+- It does not audit dependencies; that is planned with a later part of the project. Accessibility scans with axe run as part of the browser tests, which run in Chromium only.
 - No coverage threshold is enforced. The page files and the API entry point are exercised by browser tests and a child process, which the coverage counters do not see (see the README).
 - No workflow linter is configured, so the workflow's syntax is first validated by GitHub when a run starts.
 - Required status checks depend on a repository setting that is not stored in the repository.

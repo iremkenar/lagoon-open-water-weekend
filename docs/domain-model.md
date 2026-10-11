@@ -27,13 +27,21 @@ curl 'http://localhost:4000/results.standings?input=%7B%22courseId%22%3A%223km%2
 
 The response lists the 3 km finishers with rank, seconds behind, age group, age-group rank, medal and plaque, then the non-finishers with their status. Without the servers, the domain functions can be called directly through `createCaller` as the tests do.
 
+## Event, bilingual text and course status
+
+The public pages added three parts to the domain, all in [`packages/router/src/domain`](../packages/router/src/domain):
+
+- **Bilingual text.** [`localized.ts`](../packages/router/src/domain/localized.ts) defines `{ tr, en }` with both languages required. Courses and sessions use it for titles, descriptions and places ([decision 0015](decisions/0015-bilingual-content-as-a-tr-en-object.md)).
+- **The event.** [`event.ts`](../packages/router/src/domain/event.ts), [`schedule-time.ts`](../packages/router/src/domain/schedule-time.ts) and [`session-times.ts`](../packages/router/src/domain/session-times.ts) define the event zone, the race days, the two key dates, the conversion of a local date and time into an instant, and the check that every session time exists in the zone ([decision 0016](decisions/0016-event-record-with-key-dates-and-zoned-times.md)).
+- **Course status.** [`course-status.ts`](../packages/router/src/domain/course-status.ts) and [`course-view.ts`](../packages/router/src/domain/course-view.ts) derive `upcoming`, `in-progress` or `finished` from the start, the time limit and a clock ([decision 0021](decisions/0021-course-status-from-a-server-side-clock.md)).
+
 ## How it is tested and what was measured
 
-Tests are written first: each unit has a commit with failing tests followed by a commit that makes them pass (see `git log`). Measured on 2026-10-11 with `npm run test:coverage` (Vitest 5.0.3, `v8` provider, coverage over every `src` file of `apps` and `packages`, 45 files):
+Tests are written first: each unit has a commit with failing tests followed by a commit that makes them pass (see `git log`). Measured on 2026-10-11 with `npm run test:coverage` (Vitest 5.0.3, `v8` provider, coverage over every `src` file of `apps` and `packages`, 99 files):
 
-- 44 test files and 465 tests pass, with no type errors.
-- Statements 86.97% (227/261), branches 87.96% (117/133), functions 91.3% (84/92), lines 87.01% (201/231).
-- Seven files are at 0%, none of them domain code (the list is in the [README](../README.md#testing)). Below 100% in the domain code: `status.ts` (85.71%, the `assertNever` call that cannot run while the union is complete) and `non-finishers.ts` (80%, an `assertNever` call and the `finished` case of the priority switch, which finished results never reach).
+- 84 test files and 968 tests pass with no type errors.
+- Statements 94.97% (662/697), branches 92.12% (386/419), functions 96.66% (232/240), lines 95.49% (594/622).
+- Ten files have no covered lines, none of them domain code (the list is in the [README](../README.md#testing)). Below 100% in the domain code: `status.ts` (the `assertNever` call that cannot run while the union is complete) and `non-finishers.ts` (an `assertNever` call and the `finished` case of the priority switch, which finished results never reach).
 - `npm run typecheck`, `npm run lint` and `npm run format:check` pass.
 
 What the tests check:
@@ -48,7 +56,7 @@ What the tests check:
 - The relay and the kids' swim have no results. A finished result must have a finish time, so an untimed finisher list and four-leg team results are not modelled ([decision 0007](decisions/0007-domain-model-entrants-statuses-and-ranking.md)).
 - `statusForFinish` is not called by the API; stored results already carry their status.
 - Relay bands by the sum of ages and finisher certificates are not built.
-- Course rules are in the seed and tested, but no procedure returns them yet.
+- Course rules are returned by `courses.list` and `courses.byId` and shown on the course pages, but `statusForFinish` is still not called by the API.
 - Classification throws when a finisher has no entrant or a bib is repeated, and the API reports that as an internal error.
 - With equal times at third place, more than three medals can be awarded in an age group and more than three plaques overall.
 - Entrants are not checked against a course when results are stored; eligibility is checked in tests only.
@@ -57,4 +65,5 @@ What the tests check:
 
 - [Result statuses](diagrams/result-statuses.md), [classification flow](diagrams/classification-flow.md)
 - [Decision 0007: entrants, the OTL status and tie ranking](decisions/0007-domain-model-entrants-statuses-and-ranking.md)
-- [tRPC in this project](trpc.md)
+- [Decisions 0015, 0016 and 0021](decisions/0015-bilingual-content-as-a-tr-en-object.md): bilingual text, the event record and the course status
+- [tRPC in this project](trpc.md), [public data pages](public-pages.md)
