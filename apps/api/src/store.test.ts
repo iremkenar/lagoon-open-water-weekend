@@ -73,7 +73,22 @@ describe('createStore', () => {
   it('starts the 6 km at Kelebekler Vadisi and finishes it at the beach', () => {
     const sixKm = store.listCourses().find((c) => c.id === '6km');
     expect(sixKm?.startLocation.en).toBe('Kelebekler Vadisi');
-    expect(sixKm?.finishLocation.en).toBe('Beach No. 1');
+    expect(sixKm?.finishLocation.en).toBe('Beach No.\u00a01');
+  });
+});
+
+describe('English texts with a numbered place', () => {
+  const store = createStore();
+  const englishTexts = [
+    ...store
+      .listCourses()
+      .flatMap((c) => [c.title, c.description, c.startLocation, c.finishLocation]),
+    ...store.listSessions().flatMap((s) => [s.title, s.location]),
+  ].map((text) => text.en);
+
+  it('joins "No." and the number with a non-breaking space, so they never split across lines', () => {
+    expect(englishTexts.filter((text) => /No\. \d/.test(text))).toEqual([]);
+    expect(englishTexts.filter((text) => /No\.\u00a0\d/.test(text)).length).toBeGreaterThan(0);
   });
 });
 
