@@ -43,7 +43,7 @@ describe('results.list', () => {
     expect(await caller.results.list({ courseId: 'nope' })).toEqual([]);
   });
 
-  it.each(['finished', 'DNF', 'DNS', 'DSQ'] as const)('accepts status %s', async (status) => {
+  it.each(['finished', 'DNF', 'DNS', 'DSQ', 'OTL'] as const)('accepts status %s', async (status) => {
     await expect(caller.results.list({ courseId: 'c1', status })).resolves.toBeInstanceOf(Array);
   });
 
