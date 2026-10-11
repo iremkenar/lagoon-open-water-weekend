@@ -1,4 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
+import { eventClock } from './e2e/helpers';
 
 const webPort = 3200;
 const cmsPort = 3201;
@@ -17,7 +18,7 @@ export default defineConfig({
   projects: [
     {
       name: 'web',
-      testMatch: /(locale|theme|layout)\.spec\.ts$/,
+      testMatch: /(locale|theme|layout|pages)\.spec\.ts$/,
       use: { ...devices['Desktop Chrome'], baseURL: webUrl },
     },
     {
@@ -30,13 +31,14 @@ export default defineConfig({
     {
       command: 'npm run start -w @lagoon/api',
       url: `${apiUrl}/event.get`,
-      env: { PORT: String(apiPort), TEST_CONTROLS: '1' },
+      env: { PORT: String(apiPort), TEST_CONTROLS: '1', NOW: eventClock },
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
     },
     {
       command: `npx next start -p ${webPort}`,
       cwd: 'apps/web',
+      env: { API_URL: apiUrl },
       url: `${webUrl}/en`,
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
