@@ -100,4 +100,16 @@ describe('classifyStandings', () => {
   it('throws when a finisher has no entrant', () => {
     expect(() => classifyStandings([], [finished(5, 1800)])).toThrow('No entrant with bib 5');
   });
+
+  it('throws when two entrants share a bib', () => {
+    expect(() =>
+      classifyStandings([entrant(3, 'men', 30), entrant(3, 'women', 40)], [finished(3, 1800)]),
+    ).toThrow('Duplicate entrant bib 3');
+  });
+
+  it('throws when two results share a bib', () => {
+    expect(() =>
+      classifyStandings([entrant(3, 'men', 30)], [finished(3, 1800), finished(3, 1900)]),
+    ).toThrow('Duplicate result bib 3');
+  });
 });
