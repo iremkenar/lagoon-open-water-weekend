@@ -73,7 +73,7 @@ export function ResultsTable({
       tabIndex={0}
       className="border-border-strong relative max-h-[70vh] overflow-auto rounded-(--lg-radius) border"
     >
-      <table className="w-full border-separate border-spacing-0 text-left">
+      <table className="w-full border-separate border-spacing-0 text-left [&>tbody>tr:last-child>*]:border-b-0">
         <caption id={captionId} className="px-3 py-2 text-left font-bold">
           {caption}
         </caption>
