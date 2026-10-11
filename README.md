@@ -10,7 +10,7 @@ A demonstration of a fictional open-water swim race weekend at Ölüdeniz, built
 - A Node API server that owns the in-memory data, called by both Next.js apps from the server side
 - A UI foundation shared by both apps: Tailwind CSS with design tokens, light, dark and high-contrast themes, self-hosted Oswald and Roboto, Turkish and English routes with the locale in the URL, and a component package (button, cards, badges, key dates, schedule day, skeleton, error panel, an icon theme switch, a text language switch, skip link and a results table) ([UI foundation](docs/ui-foundation.md))
 - Public data pages in Turkish and English: a home page, a schedule, a course list and a page for each course, with data from the API, streaming with loading skeletons, a bilingual error page with retry, per-page titles, canonical and alternate addresses, structured data, a sitemap and a `robots.txt` that disallows everything unless indexing is switched on ([public pages](docs/public-pages.md)). The CMS shows a placeholder home page, and both apps keep a typed API client.
-- Tests for the router, the server, the types, the app structure, the contrast of every colour pair, the components, and 140 browser tests that include an accessibility scan of every page
+- Tests for the router, the server, the types, the app structure, the contrast of every colour pair, the components, and 141 browser tests that include an accessibility scan of every page
 
 ## Tech stack
 
@@ -68,7 +68,7 @@ Latest measured results, on 2026-10-11 on Node 24, from one run of the final tre
 
 - `npm run test:coverage` (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 99 files): 84 test files and 968 tests pass with no type errors, in 18 s. Statements 94.97% (662/697), branches 92.12% (386/419), functions 96.66% (232/240), lines 95.49% (594/622).
 - Ten files have no covered lines: `apps/api/src/main.ts` (started by tests in a child process, which the coverage counters do not see), the two `lib/trpc.ts` files, `apps/cms/src/app/page.tsx`, `apps/web/src/i18n/request.ts`, `EventStructuredData.tsx` and the four `error.tsx` files. Only the browser tests exercise them.
-- `npm run test:e2e:full`: 140 Playwright tests pass in Chromium against production builds (115 for the site, 15 against a site instance with no API behind it, 10 for the CMS). Two runs took 42.5 s and 36.5 s after the builds.
+- `npm run test:e2e:full`: 141 Playwright tests pass in Chromium against production builds (115 for the site, 16 against a site instance with no API behind it, 10 for the CMS). Two runs took 38.0 s and 38.3 s after the builds.
 - `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run build` pass.
 
 ## Screenshots

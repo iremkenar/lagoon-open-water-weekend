@@ -52,6 +52,17 @@ test.describe('with the API stopped', () => {
     );
   });
 
+  test('answers 500 for a course page, which waits for its data, and keeps 200 for the pages that stream', async ({
+    page,
+  }) => {
+    const course = await page.goto('/en/courses/3km');
+    expect(course?.status()).toBe(500);
+    for (const path of ['/en', '/en/schedule', '/en/courses']) {
+      const response = await page.goto(path);
+      expect(response?.status(), path).toBe(200);
+    }
+  });
+
   test('never shows the technical error to the visitor', async ({ page }) => {
     await page.goto('/en/courses');
     await expect(

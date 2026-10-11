@@ -7,13 +7,13 @@
 The pages embed schema.org data as JSON-LD in a `script` element. The data includes names and descriptions that come from the API and that organizers will edit later, so the text cannot be trusted not to contain `</script>`.
 
 ## Options considered
-1. Serialize with `JSON.stringify`, then replace every `<` with `<`, and the line and paragraph separators with their escapes. Chosen: the parsed value is unchanged and the text can never close the element.
+1. Serialize with `JSON.stringify`, then replace every `<` with `\u003c`, and the line and paragraph separators (U+2028 and U+2029) with `\u2028` and `\u2029`. Chosen: the parsed value is unchanged and the text can never close the element.
 2. `JSON.stringify` alone. Rejected: a `</script>` in a value ends the element and lets the rest run as markup.
 3. Pass the JSON as React children. Rejected: React escapes the text as HTML, which makes the JSON invalid for crawlers.
 4. Sanitize or strip the text. Rejected: it changes the data instead of encoding it.
 
 ## Decision
-`serializeJsonLd` returns `JSON.stringify(data)` with `<` written as `<`, U+2028 as ` ` and U+2029 as ` `. `JsonLd` writes the result with `dangerouslySetInnerHTML` into one `script` of type `application/ld+json`. This is the only use of `dangerouslySetInnerHTML` in the apps.
+`serializeJsonLd` returns `JSON.stringify(data)` with `<` written as `\u003c`, U+2028 as `\u2028` and U+2029 as `\u2029`. `JsonLd` writes the result with `dangerouslySetInnerHTML` into one `script` of type `application/ld+json`. This is the only use of `dangerouslySetInnerHTML` in the apps.
 
 ## Consequences
 - Good: parsing the output gives back the original data, including text such as `</script><img onerror=...>`.

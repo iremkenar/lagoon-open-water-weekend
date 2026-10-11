@@ -4,9 +4,9 @@
 flowchart LR
     env["SITE_URL and ALLOW_INDEXING"] --> site["readSite (lib/site.ts)"]
     msgs["Message files: titles and descriptions"] --> meta
-    api["API: event.get, courses.list, courses.byId"] --> meta
-    api --> sitemap
-    api --> ld["Structured data builders"]
+    api["API: event.get, courses.list, courses.byId"] -->|"course title and description (courses.byId)"| meta
+    api -->|"course ids (courses.list)"| sitemap
+    api -->|"event and courses"| ld["Structured data builders"]
     site --> meta["pageMetadata: title, canonical, hreflang, Open Graph, robots meta"]
     site --> robots["robots.txt"]
     site --> sitemap["sitemap.xml"]

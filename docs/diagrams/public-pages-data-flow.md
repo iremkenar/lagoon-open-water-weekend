@@ -22,7 +22,7 @@ sequenceDiagram
             A-->>W: sessions
             W-->>B: streamed sessions replace the skeleton
         else the call fails after the shell was sent
-            W-->>B: route error page replaces the section, status stays 200
+            W-->>B: route error page replaces the page content under the header, status stays 200
         end
     end
     B->>W: Try again (router.refresh)
