@@ -4,7 +4,7 @@
 - Date: 2026-10-11
 
 ## Context
-Pull requests need automatic lint, type, test and coverage checks. The repository requires Node 22.13 or newer (`engines` in `package.json`), development uses Node 24, and all checks already exist as npm scripts. Third-party actions run with access to the job, so how they are referenced matters. The workflow is described in [ci.md](../ci.md).
+Pull requests need automatic format, lint, type, test, coverage and build checks. The repository requires Node 22.13 or newer (`engines` in `package.json`), development uses Node 24, and all checks already exist as npm scripts. Third-party actions run with access to the job, so how they are referenced matters. The workflow is described in [ci.md](../ci.md).
 
 ## Options considered
 1. One sequential job, run as a matrix of Node 22 and Node 24 with `fail-fast: false`. Chosen: one install per Node version, simple status checks, and a failure on one version does not hide the other.
