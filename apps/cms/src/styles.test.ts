@@ -1,6 +1,8 @@
 import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import nextConfig from '../next.config';
+import { postcssPlugins } from '../../../tests/postcss-config.test-helper';
 
 const cmsRoot = join(import.meta.dirname, '..');
 const globalCss = readFileSync(join(import.meta.dirname, 'app', 'globals.css'), 'utf8');
@@ -22,14 +24,16 @@ describe('CMS global stylesheet', () => {
       join(cmsRoot, '..', '..', 'packages', 'ui', 'src'),
     );
   });
+});
 
-  it('has a PostCSS config that enables Tailwind', () => {
-    expect(readFileSync(join(cmsRoot, 'postcss.config.mjs'), 'utf8')).toContain(
+describe('CMS build configuration', () => {
+  it('enables only the Tailwind plugin in the PostCSS config', async () => {
+    expect(await postcssPlugins(join(cmsRoot, 'postcss.config.mjs'))).toEqual([
       '@tailwindcss/postcss',
-    );
+    ]);
   });
 
   it('transpiles the shared UI package, which ships TypeScript source', () => {
-    expect(readFileSync(join(cmsRoot, 'next.config.ts'), 'utf8')).toContain("'@lagoon/ui'");
+    expect(nextConfig.transpilePackages).toEqual(['@lagoon/ui']);
   });
 });

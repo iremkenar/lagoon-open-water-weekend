@@ -1,6 +1,6 @@
 import { expect, test } from '@playwright/test';
+import { fontsLoaded, foreignRequests, resultsCaption, setThemeCookie, themes } from './helpers';
 
-const themes = ['light', 'dark', 'high-contrast'] as const;
 const locales = ['en', 'tr'] as const;
 
 test.describe('at 360 px wide', () => {
@@ -13,21 +13,29 @@ test.describe('at 360 px wide', () => {
         context,
         baseURL,
       }) => {
-        await context.addCookies([{ name: 'lagoon-theme', value: theme, url: baseURL ?? '' }]);
+        await setThemeCookie(context, theme, baseURL ?? '');
         await page.goto(`/${locale}`);
         await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
 
-        const widths = await page.evaluate(() => ({
-          page: [document.documentElement.scrollWidth, document.documentElement.clientWidth],
-          table: (() => {
-            const region = document.querySelector('[role="region"]');
-            return region ? [region.scrollWidth, region.clientWidth] : null;
-          })(),
-        }));
-        expect(widths.page[0]).toBeLessThanOrEqual(widths.page[1] ?? 0);
-        expect(widths.table?.[0]).toBeGreaterThan(widths.table?.[1] ?? Infinity);
+        const [scrollWidth, clientWidth] = await page.evaluate(() => [
+          document.documentElement.scrollWidth,
+          document.documentElement.clientWidth,
+        ]);
+        expect(scrollWidth).toBeLessThanOrEqual(clientWidth ?? 0);
       });
     }
+
+    test(`/${locale} keeps the wide results table inside its own scroll region`, async ({
+      page,
+    }) => {
+      await page.goto(`/${locale}`);
+      const region = page.getByRole('region', { name: resultsCaption(locale) });
+      const [scrollWidth, clientWidth] = await region.evaluate((el) => [
+        el.scrollWidth,
+        el.clientWidth,
+      ]);
+      expect(scrollWidth).toBeGreaterThan(clientWidth ?? Infinity);
+    });
   }
 });
 
@@ -37,12 +45,13 @@ test('requests nothing from a third-party host, fonts included', async ({ page, 
   page.on('request', (request) => requested.push(request.url()));
 
   for (const locale of locales) {
-    await page.goto(`/${locale}`, { waitUntil: 'networkidle' });
-    await page.evaluate(() => document.fonts.ready);
+    await page.goto(`/${locale}`);
+    await expect
+      .poll(() => fontsLoaded(page))
+      .toEqual(expect.arrayContaining(['Oswald', 'Roboto']));
   }
 
-  const foreign = requested.filter((url) => !url.startsWith(origin) && !/^(data|blob):/.test(url));
-  expect(foreign).toEqual([]);
+  expect(foreignRequests(requested, origin)).toEqual([]);
   expect(
     requested.some(
       (url) => url.startsWith(`${origin}/_next/static/media/`) && url.endsWith('.woff2'),
@@ -50,17 +59,15 @@ test('requests nothing from a third-party host, fonts included', async ({ page, 
   ).toBe(true);
 });
 
-test('shows headings in Oswald and text in Roboto, loaded from this site', async ({ page }) => {
-  await page.goto('/tr', { waitUntil: 'networkidle' });
-  await page.evaluate(() => document.fonts.ready);
-  const fonts = await page.evaluate(() => ({
+test('shows headings in Oswald and text in Roboto', async ({ page }) => {
+  await page.goto('/tr');
+  await expect.poll(() => fontsLoaded(page)).toEqual(expect.arrayContaining(['Oswald', 'Roboto']));
+  const families = await page.evaluate(() => ({
     heading: getComputedStyle(document.querySelector('h1') as Element).fontFamily,
     body: getComputedStyle(document.body).fontFamily,
-    loaded: [...document.fonts].filter((f) => f.status === 'loaded').map((f) => f.family),
   }));
-  expect(fonts.heading).toMatch(/^Oswald/);
-  expect(fonts.body).toMatch(/^Roboto/);
-  expect(fonts.loaded).toEqual(expect.arrayContaining(['Oswald', 'Roboto']));
+  expect(families.heading).toMatch(/^Oswald/);
+  expect(families.body).toMatch(/^Roboto/);
 });
 
 test('the skip link appears on the first Tab without moving the page, and jumps to the main content', async ({
@@ -86,12 +93,27 @@ test('the skip link appears on the first Tab without moving the page, and jumps 
   await expect(main).toBeFocused();
 });
 
+test('the last table row does not double the outer border of the region', async ({ page }) => {
+  await page.goto('/en');
+  const region = page.getByRole('region', { name: resultsCaption('en') });
+  const widths = await region.evaluate((el) => {
+    const cell = el.querySelector('tbody tr:last-child th') as Element;
+    const previous = el.querySelector('tbody tr:nth-last-child(2) th') as Element;
+    return {
+      region: getComputedStyle(el).borderBottomWidth,
+      last: getComputedStyle(cell).borderBottomWidth,
+      previous: getComputedStyle(previous).borderBottomWidth,
+    };
+  });
+  expect(widths).toEqual({ region: '1px', last: '0px', previous: '1px' });
+});
+
 test('the results table is a labelled region that scrolls by keyboard and keeps its header', async ({
   page,
 }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto('/en');
-  const region = page.getByRole('region', { name: 'Sample results (synthetic data)' });
+  const region = page.getByRole('region', { name: resultsCaption('en') });
   await region.focus();
   await expect(region).toBeFocused();
   await page.keyboard.press('ArrowRight');

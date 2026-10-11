@@ -1,10 +1,5 @@
 import { expect, test } from '@playwright/test';
-
-const cookieName = 'lagoon-theme';
-
-async function themeCookie(context: import('@playwright/test').BrowserContext) {
-  return (await context.cookies()).find((cookie) => cookie.name === cookieName);
-}
+import { pageAndTokenColour, themeCookie, themeCookieName } from './helpers';
 
 test('stores nothing until the visitor uses the theme switch', async ({ page, context }) => {
   await page.goto('/en');
@@ -18,17 +13,18 @@ test('the theme switch applies the theme, stores it, and keeps it after a reload
   context,
 }) => {
   await page.goto('/en');
-  await page.locator('label', { hasText: 'Dark' }).click();
+  const light = await pageAndTokenColour(page, '--lg-color-surface');
 
+  await page.locator('label', { hasText: 'Dark' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   expect((await themeCookie(context))?.value).toBe('dark');
 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
   await expect(page.getByRole('radio', { name: 'Dark' })).toBeChecked();
-  expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
-    'rgb(28, 31, 35)',
-  );
+  const dark = await pageAndTokenColour(page, '--lg-color-surface');
+  expect(dark.body).toBe(dark.resolved);
+  expect(dark.body).not.toBe(light.body);
 
   await page.goto('/tr');
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
@@ -66,14 +62,17 @@ test('the theme switch works with the keyboard alone', async ({ page, context })
 test('the server renders the stored theme, so there is no flash on first paint', async ({
   request,
 }) => {
-  const html = await (
-    await request.get('/en', { headers: { cookie: `${cookieName}=high-contrast` } })
-  ).text();
-  expect(html).toContain('<html lang="en" data-theme="high-contrast">');
-  const ignored = await (
-    await request.get('/en', { headers: { cookie: `${cookieName}=purple` } })
-  ).text();
-  expect(ignored).toContain('<html lang="en">');
+  const stored = await request.get('/en', {
+    headers: { cookie: `${themeCookieName}=high-contrast` },
+  });
+  const html = await stored.text();
+  const root = /<html\b[^>]*>/.exec(html)?.[0] ?? '';
+  expect(root).toMatch(/\bdata-theme="high-contrast"/);
+  expect(root).toMatch(/\blang="en"/);
+
+  const ignored = await request.get('/en', { headers: { cookie: `${themeCookieName}=purple` } });
+  const ignoredRoot = /<html\b[^>]*>/.exec(await ignored.text())?.[0] ?? '';
+  expect(ignoredRoot).not.toMatch(/data-theme/);
 });
 
 test.describe('with a system preference and no stored choice', () => {
@@ -81,8 +80,8 @@ test.describe('with a system preference and no stored choice', () => {
 
   test('follows the browser dark setting', async ({ page }) => {
     await page.goto('/en');
-    expect(await page.evaluate(() => getComputedStyle(document.body).backgroundColor)).toBe(
-      'rgb(28, 31, 35)',
-    );
+    const colours = await pageAndTokenColour(page, '--lg-color-surface');
+    expect(colours.body).toBe(colours.resolved);
+    expect(colours.body).not.toBe('rgb(255, 255, 255)');
   });
 });

@@ -193,6 +193,15 @@ describe('ResultsTable header', () => {
   });
 });
 
+describe('ResultsTable last row', () => {
+  it('has no bottom border of its own, because the scroll region already draws the outer edge', () => {
+    renderTable();
+    expect(screen.getByRole('table').className.split(/\s+/)).toContain(
+      '[&>tbody>tr:last-child>*]:border-b-0',
+    );
+  });
+});
+
 describe('ResultsTable content', () => {
   function rowFor(name: string): HTMLElement {
     return screen.getByRole('rowheader', { name }).closest('tr') as HTMLElement;

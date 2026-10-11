@@ -1,6 +1,8 @@
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
+import nextConfig from '../next.config';
+import { postcssPlugins } from '../../../tests/postcss-config.test-helper';
 
 const webRoot = join(import.meta.dirname, '..');
 const globalCss = readFileSync(join(import.meta.dirname, 'app', 'globals.css'), 'utf8');
@@ -32,10 +34,21 @@ describe('global stylesheet', () => {
       join(webRoot, '..', '..', 'packages', 'ui', 'src'),
     );
   });
+});
 
-  it('has a PostCSS config that enables Tailwind', () => {
-    const config = readFileSync(join(webRoot, 'postcss.config.mjs'), 'utf8');
-    expect(config).toContain('@tailwindcss/postcss');
+describe('web build configuration', () => {
+  it('enables only the Tailwind plugin in the PostCSS config', async () => {
+    expect(await postcssPlugins(join(webRoot, 'postcss.config.mjs'))).toEqual([
+      '@tailwindcss/postcss',
+    ]);
+  });
+
+  it('transpiles the shared UI package, which ships TypeScript source', () => {
+    expect(nextConfig.transpilePackages).toEqual(['@lagoon/ui']);
+  });
+
+  it('uses the global not-found page, so unknown paths get a document with a lang attribute', () => {
+    expect(nextConfig.experimental?.globalNotFound).toBe(true);
   });
 });
 
