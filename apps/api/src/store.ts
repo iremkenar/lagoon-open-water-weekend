@@ -1,4 +1,4 @@
-import type { EventInfo, Session, Store } from '@lagoon/router';
+import { assertSessionsFitEvent, type EventInfo, type Session, type Store } from '@lagoon/router';
 import { courses, entrants, results } from './seed';
 
 const beach = { tr: '1 No’lu Plaj', en: 'Beach No. 1' };
@@ -92,6 +92,7 @@ const sessions: Session[] = [
 ];
 
 export function createStore(): Store {
+  assertSessionsFitEvent(event, sessions);
   return {
     getEvent: () => event,
     listSessions: () => sessions,

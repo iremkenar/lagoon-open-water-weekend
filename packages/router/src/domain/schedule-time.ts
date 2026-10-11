@@ -28,7 +28,24 @@ function formatOffset(minutes: number): string {
 
 const dayMillis = 24 * 60 * 60 * 1000;
 
+function assertCalendarDate(date: string): void {
+  const matches = /^(\d{4})-(\d{2})-(\d{2})$/.exec(date);
+  const [year, month, day] = (matches?.slice(1) ?? []).map(Number);
+  const real =
+    matches !== null &&
+    new Date(Date.UTC(year ?? 0, (month ?? 1) - 1, day)).toISOString().slice(0, 10) === date;
+  if (!real) throw new RangeError(`${JSON.stringify(date)} is not a calendar date`);
+}
+
+function assertClockTime(time: string): void {
+  if (!/^([01]\d|2[0-3]):[0-5]\d$/.test(time)) {
+    throw new RangeError(`${JSON.stringify(time)} is not a time between 00:00 and 23:59`);
+  }
+}
+
 export function zonedInstant(date: string, time: string, timeZone: string): string {
+  assertCalendarDate(date);
+  assertClockTime(time);
   const [year, month, day] = date.split('-').map(Number);
   const [hour, minute] = time.split(':').map(Number);
   const localAsUtc = Date.UTC(year ?? 0, (month ?? 1) - 1, day, hour, minute);

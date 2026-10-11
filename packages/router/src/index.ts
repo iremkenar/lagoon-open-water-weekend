@@ -4,6 +4,7 @@ export type { Context, Store } from './context';
 export {
   ageBands,
   ageGroupFor,
+  assertSessionsFitEvent,
   classifyStandings,
   courseSchema,
   courseStatus,
