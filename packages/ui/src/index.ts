@@ -16,3 +16,7 @@ export { CourseStatusBadge } from './components/CourseStatusBadge';
 export type { CourseStatusBadgeProps } from './components/CourseStatusBadge';
 export { StatusAbbr } from './components/StatusAbbr';
 export type { StatusAbbrProps } from './components/StatusAbbr';
+export { Card } from './components/Card';
+export type { CardProps, HeadingLevel } from './components/Card';
+export { EntryTile } from './components/EntryTile';
+export type { EntryTileProps } from './components/EntryTile';
