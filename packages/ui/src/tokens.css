@@ -22,6 +22,7 @@
   --lg-color-on-accent: #1c1f23;
   --lg-color-accent-on-dark: #f2b705;
   --lg-color-border-strong: #6b7280;
+  --lg-color-button-border: #1c1f23;
   --lg-color-focus-ring: #1c1f23;
   --lg-color-focus-ring-inverse: #f2b705;
 }
@@ -38,6 +39,7 @@
   --lg-color-on-accent: #1c1f23;
   --lg-color-accent-on-dark: #f2b705;
   --lg-color-border-strong: #8a919b;
+  --lg-color-button-border: #f2b705;
   --lg-color-focus-ring: #f2b705;
   --lg-color-focus-ring-inverse: #f2b705;
 }
@@ -54,6 +56,7 @@
   --lg-color-on-accent: #000000;
   --lg-color-accent-on-dark: #f2b705;
   --lg-color-border-strong: #ffffff;
+  --lg-color-button-border: #ffffff;
   --lg-color-focus-ring: #f2b705;
   --lg-color-focus-ring-inverse: #f2b705;
 }
@@ -71,6 +74,7 @@
     --lg-color-on-accent: #1c1f23;
     --lg-color-accent-on-dark: #f2b705;
     --lg-color-border-strong: #8a919b;
+    --lg-color-button-border: #f2b705;
     --lg-color-focus-ring: #f2b705;
     --lg-color-focus-ring-inverse: #f2b705;
   }
@@ -89,6 +93,7 @@
     --lg-color-on-accent: #000000;
     --lg-color-accent-on-dark: #f2b705;
     --lg-color-border-strong: #ffffff;
+    --lg-color-button-border: #ffffff;
     --lg-color-focus-ring: #f2b705;
     --lg-color-focus-ring-inverse: #f2b705;
   }

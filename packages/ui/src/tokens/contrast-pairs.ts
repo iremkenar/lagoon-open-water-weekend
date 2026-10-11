@@ -22,6 +22,8 @@ export const contrastPairs: readonly ContrastPair[] = [
   { foreground: '--lg-color-on-accent', background: '--lg-color-accent', kind: 'text' },
   { foreground: '--lg-color-border-strong', background: '--lg-color-surface', kind: 'ui' },
   { foreground: '--lg-color-border-strong', background: '--lg-color-surface-subtle', kind: 'ui' },
+  { foreground: '--lg-color-button-border', background: '--lg-color-surface', kind: 'ui' },
+  { foreground: '--lg-color-button-border', background: '--lg-color-surface-subtle', kind: 'ui' },
   { foreground: '--lg-color-focus-ring', background: '--lg-color-surface', kind: 'ui' },
   { foreground: '--lg-color-focus-ring', background: '--lg-color-surface-subtle', kind: 'ui' },
   {
