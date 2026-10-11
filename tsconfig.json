@@ -4,5 +4,12 @@
     "lib": ["ES2022", "DOM", "DOM.Iterable"],
     "jsx": "react-jsx"
   },
-  "include": ["apps/*/src", "packages/*/src", "tests", "vitest.config.ts"]
+  "include": [
+    "apps/*/src",
+    "packages/*/src",
+    "tests",
+    "e2e",
+    "vitest.config.ts",
+    "playwright.config.ts"
+  ]
 }
