@@ -64,10 +64,10 @@ export function formatDateRange(first: string, last: string, locale: SiteLocale)
   const from = dateParts(first, locale);
   const to = dateParts(last, locale);
   if (first === last) return `${from.day} ${from.month} ${from.year}`;
-  if (from.year === to.year && from.month === to.month) {
+  if (first.slice(0, 7) === last.slice(0, 7)) {
     return `${from.day}${rangeDash}${to.day} ${from.month} ${from.year}`;
   }
-  if (from.year === to.year) {
+  if (first.slice(0, 4) === last.slice(0, 4)) {
     return `${from.day} ${from.month} ${rangeDash} ${to.day} ${to.month} ${to.year}`;
   }
   return `${from.day} ${from.month} ${from.year} ${rangeDash} ${to.day} ${to.month} ${to.year}`;

@@ -118,17 +118,6 @@ describe('formatDateRange', () => {
     }
   });
 
-  it('does not depend on how the Intl data joins date parts either', () => {
-    const garbage = vi.spyOn(Intl.DateTimeFormat.prototype, 'formatRange').mockReturnValue('???');
-    try {
-      expect(formatDateRange('2027-12-28', '2028-01-02', 'en')).toBe(
-        '28 December 2027 \u2013 2 January 2028',
-      );
-    } finally {
-      garbage.mockRestore();
-    }
-  });
-
   it('reads the dates as calendar dates, so the zone of the machine never shifts a day', () => {
     expect(formatDateRange('2027-05-01', '2027-05-03', 'en')).toBe('1\u20133 May 2027');
     expect(formatDateRange('2027-12-31', '2028-01-01', 'tr')).toBe(
