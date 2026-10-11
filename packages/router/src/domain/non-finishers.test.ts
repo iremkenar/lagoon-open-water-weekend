@@ -40,4 +40,9 @@ describe('orderNonFinishers', () => {
       { bib: 7, name: 'Test 7', status: 'DSQ' },
     ]);
   });
+
+  it('gives the same order for any input order', () => {
+    const results = [result(5, 'DNS'), result(2, 'DNF'), result(8, 'OTL'), result(1, 'DNS')];
+    expect(orderNonFinishers([...results].reverse())).toEqual(orderNonFinishers(results));
+  });
 });

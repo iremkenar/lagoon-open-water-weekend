@@ -73,4 +73,19 @@ describe('rankFinishers', () => {
     rankFinishers(input);
     expect(input.map((r) => r.bib)).toEqual([1, 2]);
   });
+
+  it('gives the same ranking for any input order', () => {
+    const results = [
+      finished(5, 1750),
+      finished(1, 1700),
+      finished(3, 1800),
+      finished(2, 1800),
+      finished(4, 1900),
+    ];
+    const expected = rankFinishers(results);
+    const reversed = rankFinishers([...results].reverse());
+    const rotated = rankFinishers([...results.slice(2), ...results.slice(0, 2)]);
+    expect(reversed).toEqual(expected);
+    expect(rotated).toEqual(expected);
+  });
 });

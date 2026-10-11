@@ -112,4 +112,49 @@ describe('classifyStandings', () => {
       classifyStandings([entrant(3, 'men', 30)], [finished(3, 1800), finished(3, 1900)]),
     ).toThrow('Duplicate result bib 3');
   });
+
+  it('gives the same standings for any input order', () => {
+    const entrants = [1, 2, 3, 4, 5].map((bib) =>
+      entrant(bib, bib % 2 ? 'men' : 'women', 30 + bib),
+    );
+    const results = [finished(1, 1900), finished(2, 1700), finished(3, 1800), finished(4, 1800)];
+    const expected = classifyStandings(entrants, results);
+    expect(classifyStandings([...entrants].reverse(), [...results].reverse())).toEqual(expected);
+  });
+
+  it('awards more than three medals when a tie shares third place in an age group', () => {
+    const entrants = [1, 2, 3, 4, 5].map((bib) => entrant(bib, 'men', 40));
+    const standings = classifyStandings(entrants, [
+      finished(1, 1700),
+      finished(2, 1800),
+      finished(3, 1900),
+      finished(4, 1900),
+      finished(5, 2000),
+    ]);
+    expect(standings.map((s) => [s.ageGroupRank, s.medal])).toEqual([
+      [1, true],
+      [2, true],
+      [3, true],
+      [3, true],
+      [5, false],
+    ]);
+  });
+
+  it('awards more than three plaques when a tie shares third place overall', () => {
+    const entrants = [
+      entrant(1, 'men', 20),
+      entrant(2, 'women', 30),
+      entrant(3, 'men', 40),
+      entrant(4, 'women', 50),
+      entrant(5, 'men', 60),
+    ];
+    const standings = classifyStandings(entrants, [
+      finished(1, 1700),
+      finished(2, 1800),
+      finished(3, 1900),
+      finished(4, 1900),
+      finished(5, 2000),
+    ]);
+    expect(standings.map((s) => s.plaque)).toEqual([true, true, true, true, false]);
+  });
 });

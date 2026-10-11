@@ -50,3 +50,23 @@ describe('statusForFinish', () => {
     expect(statusForFinish(999999, { ...course, timeLimitSeconds: null })).toBe('finished');
   });
 });
+
+describe('courseSchema refinements', () => {
+  it('reports the maximum age when it is below the minimum age', () => {
+    const result = courseSchema.safeParse({ ...course, maximumAge: 10 });
+    expect(result.error?.issues.map((i) => i.path)).toEqual([['maximumAge']]);
+  });
+
+  it('reports the time limit when an untimed course has one', () => {
+    const result = courseSchema.safeParse({ ...course, timed: false });
+    expect(result.error?.issues.map((i) => i.path)).toEqual([['timeLimitSeconds']]);
+  });
+
+  it('reports both when both rules are broken', () => {
+    const result = courseSchema.safeParse({ ...course, timed: false, maximumAge: 10 });
+    expect(result.error?.issues.map((i) => i.path).sort()).toEqual([
+      ['maximumAge'],
+      ['timeLimitSeconds'],
+    ]);
+  });
+});
