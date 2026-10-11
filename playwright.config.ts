@@ -21,7 +21,7 @@ export default defineConfig({
   projects: [
     {
       name: 'web',
-      testMatch: /(locale|theme|layout|pages|seo)\.spec\.ts$/,
+      testMatch: /(locale|theme|layout|pages|seo|header)\.spec\.ts$/,
       use: { ...devices['Desktop Chrome'], baseURL: webUrl },
     },
     {

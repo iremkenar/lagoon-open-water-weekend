@@ -49,16 +49,17 @@ test('the server renders the stored theme in the first response', async ({ reque
   expect(root).toMatch(/\blang="en"/);
 });
 
-test('choosing the system setting again removes the attribute and the cookie', async ({
+test('pressing the pressed theme button again removes the attribute and the cookie', async ({
   page,
   context,
 }) => {
   await page.goto('/');
-  await page.locator('label', { hasText: 'Dark' }).click();
+  await page.getByRole('button', { name: 'Dark' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  await expect(page.getByRole('button', { name: 'Dark' })).toHaveAttribute('aria-pressed', 'true');
   expect((await themeCookie(context))?.value).toBe('dark');
 
-  await page.locator('label', { hasText: 'System' }).click();
+  await page.getByRole('button', { name: 'Dark' }).click();
   await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
   expect(await themeCookie(context)).toBeUndefined();
 });
@@ -74,13 +75,16 @@ test('the theme switch applies, stores and keeps the theme after a reload', asyn
   context,
 }) => {
   await page.goto('/');
-  await page.locator('label', { hasText: 'High contrast' }).click();
+  await page.getByRole('button', { name: 'High contrast' }).click();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'high-contrast');
   expect((await themeCookie(context))?.value).toBe('high-contrast');
 
   await page.reload();
   await expect(page.locator('html')).toHaveAttribute('data-theme', 'high-contrast');
-  await expect(page.getByRole('radio', { name: 'High contrast' })).toBeChecked();
+  await expect(page.getByRole('button', { name: 'High contrast' })).toHaveAttribute(
+    'aria-pressed',
+    'true',
+  );
 });
 
 test('the skip link appears on the first Tab and moves focus to the main content', async ({

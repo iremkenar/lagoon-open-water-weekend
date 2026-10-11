@@ -206,7 +206,7 @@ test('can be used with the keyboard alone: skip link, navigation, then a course 
   await expect(page).toHaveURL(/\/en\/courses\/1500m$/);
 });
 
-for (const theme of ['dark', 'high-contrast'] as const) {
+for (const theme of ['light', 'dark', 'high-contrast'] as const) {
   test.describe(`in the ${theme} theme`, () => {
     for (const path of ['/en', '/tr/schedule', '/en/courses', '/tr/courses/6km']) {
       test(`${path} has no accessibility violations`, async ({ page, context, baseURL }) => {
