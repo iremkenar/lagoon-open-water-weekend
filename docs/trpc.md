@@ -36,7 +36,7 @@ Both client files import `server-only`, so importing them from client code fails
 
 ## How to run and try it
 
-Requires Node 22.12 or newer. From the repository root:
+Requires Node 22.13 or newer. From the repository root:
 
 ```bash
 npm install

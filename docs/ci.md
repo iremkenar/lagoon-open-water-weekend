@@ -9,7 +9,7 @@ Every pull request runs the same checks a contributor runs locally: formatting, 
 The workflow is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
 
 - **Triggers.** It runs on every `pull_request` and on every push to `main`. The push run gives a baseline for the default branch.
-- **One job, two Node versions.** The `checks` job is a matrix over Node 22 and Node 24, with `fail-fast: false` so a failure on one version does not hide the result on the other. The repository requires Node 22.12 or newer (`engines` in [`package.json`](../package.json)), and Node 24 is the version used for local development.
+- **One job, two Node versions.** The `checks` job is a matrix over Node 22 and Node 24, with `fail-fast: false` so a failure on one version does not hide the result on the other. The repository requires Node 22.13 or newer (`engines` in [`package.json`](../package.json)), and Node 24 is the version used for local development.
 - **Steps, in order.** Each step stops the job if it fails:
   1. `npm ci` installs the exact versions in `package-lock.json`. `actions/setup-node` caches the npm download cache.
   2. `npm run format:check` verifies Prettier formatting.

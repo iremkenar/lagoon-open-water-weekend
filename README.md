@@ -12,7 +12,7 @@ A demonstration of a fictional open-water swim race weekend at Ölüdeniz, built
 
 ## Tech stack
 
-- TypeScript 6.0 with npm workspaces (Node 22.12 or newer)
+- TypeScript 6.0 with npm workspaces (Node 22.13 or newer)
 - tRPC 11 and Zod 4
 - Next.js 16 and React 19
 - Vitest 5 for tests and coverage; Prettier and ESLint for style

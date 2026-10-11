@@ -18,7 +18,7 @@ Use Vitest 5.0.3 with `@vitest/coverage-v8` 5.0.3, both pinned to the same exact
 - Good: one runner for runtime tests and type tests; `coverage.include` makes the coverage figure cover every source file, and untested files appear at 0%.
 - Good: the `createCaller` helper lets router tests run without HTTP, and the same suite also starts the real server on an ephemeral port.
 - Bad: Vitest's type-test mode is described as experimental and prints a warning on every run, so the version is pinned.
-- Bad: Vitest 5.0.3 requires Node `^22.12.0 || ^24.0.0 || >=26.0.0`, which sets the minimum Node version for the repository (`engines` in the root `package.json` says `>=22.12.0`).
+- Bad: Vitest 5.0.3 requires Node `^22.12.0 || ^24.0.0 || >=26.0.0`, which sets the minimum Node version for the repository (`engines` in the root `package.json` now says `>=22.13.0` because ESLint 10 requires `^22.13.0` on Node 22).
 - Bad: Coverage reports lines executed, not the quality of assertions. The browser-facing pages are at 0% until a page-level test exists.
 
 ## Links
