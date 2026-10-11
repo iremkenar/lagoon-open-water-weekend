@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { contrastRatio, relativeLuminance } from '../contrast';
 import { findBlock, parseCssBlocks, readTokensCss } from './css-blocks.test-helper';
 import { contrastPairs, requiredRatio } from './contrast-pairs';
-import { themeNames, type ThemeName } from './tokens';
+import { themeNames, tokenNames, type ThemeName } from './tokens';
 
 const blocks = parseCssBlocks(readTokensCss());
 
@@ -47,6 +47,19 @@ describe('token contrast', () => {
     ]) {
       expect(textForegrounds.has(token), token).toBe(true);
     }
+  });
+});
+
+describe('manifest coverage', () => {
+  it('uses every colour token in at least one pair', () => {
+    const used = new Set<string>(contrastPairs.flatMap((p) => [p.foreground, p.background]));
+    const unused = tokenNames.filter((token) => !used.has(token));
+    expect(unused).toEqual([]);
+  });
+
+  it('lists each pair only once', () => {
+    const keys = contrastPairs.map((p) => `${p.foreground}|${p.background}`);
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });
 

@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
-import { proxy } from './proxy';
+import { config, proxy } from './proxy';
 
 function request(path: string, headers: Record<string, string> = {}): NextRequest {
   return new NextRequest(`http://localhost:3000${path}`, { headers });
@@ -66,5 +66,43 @@ describe('cookies', () => {
 
   it('sets no cookie on a localized page', () => {
     expect(proxy(request('/tr')).headers.get('set-cookie')).toBeNull();
+  });
+});
+
+describe('unsupported locales', () => {
+  it('treats /de as an ordinary path under the default locale', () => {
+    const response = proxy(request('/de', { 'accept-language': 'de-DE,de;q=0.9' }));
+    expect(redirectPath(response)).toBe('/en/de');
+  });
+
+  it('keeps the unknown segment when the visitor prefers Turkish', () => {
+    const response = proxy(request('/de/results', { 'accept-language': 'tr' }));
+    expect(redirectPath(response)).toBe('/tr/de/results');
+  });
+});
+
+describe('cookies on a path that already has a locale', () => {
+  it('does not redirect or set a cookie when a stale locale cookie disagrees', () => {
+    const response = proxy(request('/en/results', { cookie: 'NEXT_LOCALE=tr' }));
+    expect(response.headers.get('location')).toBeNull();
+    expect(response.headers.get('set-cookie')).toBeNull();
+  });
+});
+
+describe('proxy matcher', () => {
+  const matcher = new RegExp(`^${config.matcher}$`);
+
+  it.each(['/', '/en', '/tr/results', '/en/course/1500m'])('runs for the page %s', (path) => {
+    expect(matcher.test(path)).toBe(true);
+  });
+
+  it.each([
+    '/_next/static/chunks/app.js',
+    '/_next/image',
+    '/favicon.ico',
+    '/en/map.svg',
+    '/api/health',
+  ])('skips %s', (path) => {
+    expect(matcher.test(path)).toBe(false);
   });
 });
