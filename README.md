@@ -66,9 +66,9 @@ Open http://localhost:3000 for the public site (it redirects to `/tr` or `/en` f
 
 Latest measured results, on 2026-10-11 on Node 24, from one run of the final tree:
 
-- `npm run test:coverage` (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 99 files): 84 test files and 968 tests pass with no type errors, in 18 s. Statements 94.97% (662/697), branches 92.12% (386/419), functions 96.66% (232/240), lines 95.49% (594/622).
+- `npm run test:coverage` (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 99 files): 84 test files and 975 tests pass with no type errors, in 11.7 s. Statements 95.07% (675/710), branches 92.27% (394/427), functions 96.69% (234/242), lines 95.58% (606/634).
 - Ten files have no covered lines: `apps/api/src/main.ts` (started by tests in a child process, which the coverage counters do not see), the two `lib/trpc.ts` files, `apps/cms/src/app/page.tsx`, `apps/web/src/i18n/request.ts`, `EventStructuredData.tsx` and the four `error.tsx` files. Only the browser tests exercise them.
-- `npm run test:e2e:full`: 141 Playwright tests pass in Chromium against production builds (115 for the site, 16 against a site instance with no API behind it, 10 for the CMS). Two runs took 38.0 s and 38.3 s after the builds.
+- `npm run test:e2e:full`: 141 Playwright tests pass in Chromium against production builds (115 for the site, 16 against a site instance with no API behind it, 10 for the CMS). Two runs took 37.7 s and 36.9 s after the builds.
 - `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run build` pass.
 
 ## Screenshots

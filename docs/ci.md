@@ -64,8 +64,8 @@ Requiring the checks before merging is a repository setting, not part of the wor
 A workflow file cannot be unit tested, so it is verified by running it.
 
 - **Local run of the same commands.** On Node 24, on 2026-10-11, `format:check`, `lint`, `typecheck`, `test:coverage`, `build` and `test:e2e:full` exited with status 0.
-- **Coverage from that run.** 84 test files and 968 tests pass with no type errors. Statements 94.97% (662/697), branches 92.12% (386/419), functions 96.66% (232/240), lines 95.49% (594/622), over the 99 `src` files matched by the `coverage.include` patterns, including files no test imports. The README lists the files at 0%.
-- **Browser tests.** 141 Playwright tests passed in Chromium (115 for the site, 16 with no API behind the site, 10 for the CMS) against production builds. Two runs took 38.0 s and 38.3 s after the builds.
+- **Coverage from that run.** 84 test files and 975 tests pass with no type errors. Statements 95.07% (675/710), branches 92.27% (394/427), functions 96.69% (234/242), lines 95.58% (606/634), over the 99 `src` files matched by the `coverage.include` patterns, including files no test imports. The README lists the files at 0%.
+- **Browser tests.** 141 Playwright tests passed in Chromium (115 for the site, 16 with no API behind the site, 10 for the CMS) against production builds. Two runs took 37.7 s and 36.9 s after the builds.
 - **Timing of the end-to-end steps.** Measured locally in a clean clone with a warm npm cache: `npm ci` 9 s, the web build 3.9 s, and a cold browser download 35 s. For comparison, the `checks` steps took 1.6 s (format), 6.3 s (lint), 3.0 s (type check), 12.9 s (tests with coverage) and 9.0 s (build). These are laptop numbers. The job has not run on GitHub yet, so its duration on a hosted runner is unmeasured; it runs in parallel with the `checks` jobs.
 - **Workflow structure.** The workflow test parses the YAML. Swapping the cache-hit conditions, or removing the failure condition from the upload step, each made it fail, and both changes were reverted.
 - **Not measured locally.** The Node 22 leg and the whole workflow on GitHub's runners: they first run on GitHub.

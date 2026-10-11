@@ -39,8 +39,8 @@ The public pages added three parts to the domain, all in [`packages/router/src/d
 
 Tests are written first: each unit has a commit with failing tests followed by a commit that makes them pass (see `git log`). Measured on 2026-10-11 with `npm run test:coverage` (Vitest 5.0.3, `v8` provider, coverage over every `src` file of `apps` and `packages`, 99 files):
 
-- 84 test files and 968 tests pass with no type errors.
-- Statements 94.97% (662/697), branches 92.12% (386/419), functions 96.66% (232/240), lines 95.49% (594/622).
+- 84 test files and 975 tests pass with no type errors.
+- Statements 95.07% (675/710), branches 92.27% (394/427), functions 96.69% (234/242), lines 95.58% (606/634).
 - Ten files have no covered lines, none of them domain code (the list is in the [README](../README.md#testing)). Below 100% in the domain code: `status.ts` (the `assertNever` call that cannot run while the union is complete) and `non-finishers.ts` (an `assertNever` call and the `finished` case of the priority switch, which finished results never reach).
 - `npm run typecheck`, `npm run lint` and `npm run format:check` pass.
 
