@@ -12,6 +12,7 @@ vi.mock('next/headers', () => ({
 vi.mock('next-intl/server', () => ({
   setRequestLocale: vi.fn(),
   getTranslations: vi.fn(async () => (key: string) => key),
+  getMessages: vi.fn(async () => ({ error: { title: 'T' }, home: { eyebrow: 'E' }, nav: {} })),
 }));
 
 import LocaleLayout from './app/[locale]/layout';
@@ -157,11 +158,31 @@ describe('locale layout chrome', () => {
     const { found } = await tree('tr');
     const named = (name: string) =>
       found.find((e) => typeof e.type === 'function' && e.type.name === name);
-    expect(named('LanguageSwitch')?.props.current).toBe('tr');
-    expect(named('LanguageSwitch')?.props.languages).toEqual([
-      { code: 'tr', label: 'Türkçe', href: '/tr' },
-      { code: 'en', label: 'English', href: '/en' },
+    expect(named('PathLanguageSwitch')?.props.current).toBe('tr');
+    expect(named('PathLanguageSwitch')?.props.languages).toEqual([
+      { code: 'tr', label: 'Türkçe' },
+      { code: 'en', label: 'English' },
     ]);
     expect(named('ThemeSwitch')?.props.initial).toBe('dark');
+  });
+
+  it('offers the site navigation with links to the home, courses and schedule pages of the locale', async () => {
+    const { found } = await tree('tr');
+    const nav = found.find((e) => typeof e.type === 'function' && e.type.name === 'SiteNav');
+    expect(nav?.props.label).toBe('nav.label');
+    expect(nav?.props.links).toEqual([
+      { href: '/tr', label: 'nav.home' },
+      { href: '/tr/courses', label: 'nav.courses' },
+      { href: '/tr/schedule', label: 'nav.schedule' },
+    ]);
+  });
+
+  it('gives client components only the error messages, not the whole message file', async () => {
+    const { found } = await tree('en');
+    const provider = found.find(
+      (e) => typeof e.type === 'function' && e.type.name === 'NextIntlClientProvider',
+    );
+    expect(provider?.props.locale).toBe('en');
+    expect(provider?.props.messages).toEqual({ error: { title: 'T' } });
   });
 });
