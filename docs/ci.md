@@ -24,19 +24,19 @@ The workflow is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
   3. On a cache miss, `npx playwright install --with-deps chromium` downloads the browser and its system packages. On a hit, `npx playwright install-deps chromium` installs only the system packages, which the cache does not hold.
   4. `npx playwright test` starts the web app (port 3200) and the CMS (port 3201) from their builds, with retries off and `forbidOnly` set, and runs Chromium.
   5. If any step failed, the HTML report in `playwright-report` is uploaded as an artifact for 7 days.
-     The job has its own 15-minute limit and the same read-only permissions. [`tests/ci-workflow.test.ts`](../tests/ci-workflow.test.ts) parses the workflow and checks this job: its steps, their order, the cache and install conditions, the upload condition, the Node version and the pinned actions.
+  The job has its own 15-minute limit and the same read-only permissions. [`tests/ci-workflow.test.ts`](../tests/ci-workflow.test.ts) parses the workflow and checks this job: its steps, their order, the cache and install conditions, the upload condition, the Node version and the pinned actions.
 - **No coverage threshold.** Coverage is reported, not enforced.
 - **Least privilege.** The workflow requests `contents: read` only, and the checkout step does not keep the token in the git configuration.
 - **Concurrency.** A newer run for the same branch or pull request cancels an older one still in progress. Runs on `main` are never cancelled, so each push keeps its own baseline result.
 - **Timeout.** The job is limited to 15 minutes.
 - **Pinned actions.** Each third-party action is referenced by full commit SHA, with the release version in a trailing comment:
 
-  | Action                    | Version |
-  | ------------------------- | ------- |
-  | `actions/checkout`        | v7.0.1  |
-  | `actions/setup-node`      | v7.1.0  |
-  | `actions/upload-artifact` | v7.0.2  |
-  | `actions/cache`           | v6.1.0  |
+  | Action | Version |
+  | --- | --- |
+  | `actions/checkout` | v7.0.1 |
+  | `actions/setup-node` | v7.1.0 |
+  | `actions/upload-artifact` | v7.0.2 |
+  | `actions/cache` | v6.1.0 |
 
   The versions were the latest releases when the workflow was written; the commit SHAs were read from each action's tag in its repository, and on 2026-10-11 all four were compared with the tags again using `git ls-remote`.
 

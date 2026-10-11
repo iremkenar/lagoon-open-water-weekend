@@ -25,7 +25,10 @@ The first theme switch was a group of four radio buttons with a visible "Theme" 
 - Good: the contrast of the unpressed, pressed and focused states is listed in `iconButtonStates` and checked in every theme, at 3:1 and at 7:1 in high contrast.
 - Bad: a visitor cannot choose "system" explicitly. The only way back to the device setting is to press the pressed button again, which is less discoverable than a labelled option.
 - Bad: with no choice stored, no button is pressed, so the page gives no sign of which theme the device setting selected.
-- Bad: icon-only buttons rely on the icons being recognised. The names are available to screen readers and as the accessible name, but there is no tooltip.
+- Bad: icon-only buttons rely on the icons being recognised. The names reach screen readers as the accessible name, but sighted mouse users get no visible text and no tooltip.
+- Bad: the pressed state is shown by the fill colour alone, plus `aria-pressed` for assistive technology. There is no shape change such as a check mark. In the light theme the yellow fill is only about 1.7:1 against the white page, so the dark border is what makes a pressed button visible there; `iconButtonStates` checks that border, not the fill.
+- Bad: the buttons sit 4 px apart, so the 2 px focus ring with its 2 px gap reaches the border of the neighbouring button. The ring is still visible, but there is no free space between adjacent controls.
+- Bad: the contrast manifest lists the tokens of each state but is not tied to the class names of the component. A class change is caught by the component test, not by the contrast test.
 
 ## Links
 

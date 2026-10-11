@@ -214,6 +214,9 @@ describe('locale layout chrome', () => {
     const rightNames = elementsOf(right).map((e) =>
       typeof e.type === 'function' ? e.type.name : '',
     );
+    expect(
+      String((right as { props: { className?: string } }).props.className).split(/\s+/),
+    ).toContain('ml-auto');
     expect(rightNames.indexOf('PathLanguageSwitch')).toBeGreaterThan(-1);
     expect(rightNames.indexOf('ThemeSwitch')).toBeGreaterThan(
       rightNames.indexOf('PathLanguageSwitch'),

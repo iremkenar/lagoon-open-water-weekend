@@ -16,13 +16,13 @@ Both apps show a placeholder home page that proves the foundation. No data pages
 
 ## How it works
 
-| Area              | Files                                                                                                                              |
-| ----------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Area | Files |
+| --- | --- |
 | Tokens and themes | [`tokens.css`](../packages/ui/src/tokens.css), [`theme.css`](../packages/ui/src/theme.css), [`tokens/`](../packages/ui/src/tokens) |
-| Fonts             | [`fonts.css`](../packages/ui/src/fonts.css)                                                                                        |
-| Components        | [`components/`](../packages/ui/src/components), [`theme-preference.ts`](../packages/ui/src/theme-preference.ts)                    |
-| Locale routing    | [`proxy.ts`](../apps/web/src/proxy.ts), [`i18n/`](../apps/web/src/i18n), [`messages/`](../apps/web/messages)                       |
-| Layouts and pages | [`apps/web/src/app/`](../apps/web/src/app), [`apps/cms/src/app/`](../apps/cms/src/app)                                             |
+| Fonts | [`fonts.css`](../packages/ui/src/fonts.css) |
+| Components | [`components/`](../packages/ui/src/components), [`theme-preference.ts`](../packages/ui/src/theme-preference.ts) |
+| Locale routing | [`proxy.ts`](../apps/web/src/proxy.ts), [`i18n/`](../apps/web/src/i18n), [`messages/`](../apps/web/messages) |
+| Layouts and pages | [`apps/web/src/app/`](../apps/web/src/app), [`apps/cms/src/app/`](../apps/cms/src/app) |
 
 ### Tokens and themes
 
@@ -42,10 +42,10 @@ The layout in [`app/[locale]/layout.tsx`](../apps/web/src/app/%5Blocale%5D/layou
 
 ### Preference cookie
 
-| Cookie         | Set when                           | Holds                              | Purpose                                               |
-| -------------- | ---------------------------------- | ---------------------------------- | ----------------------------------------------------- |
+| Cookie | Set when | Holds | Purpose |
+| --- | --- | --- | --- |
 | `lagoon-theme` | The visitor presses a theme button | `light`, `dark` or `high-contrast` | Render the chosen theme on the server without a flash |
-| Locale cookie  | Never                              | Nothing                            | The language is read from the URL only                |
+| Locale cookie | Never | Nothing | The language is read from the URL only |
 
 The theme cookie has `Path=/`, a one-year `Max-Age`, `SameSite=Lax`, and `Secure` on https. It is not `HttpOnly`, because client code writes it. Pressing the pressed theme button again removes the attribute and expires the cookie, which returns the page to the device setting ([decision 0014](decisions/0014-theme-icon-toggles-without-a-system-option.md)). The layouts accept only the three allowed values. No tracking or analytics cookies exist. Reading the cookie on the server makes the pages render per request ([decision 0009](decisions/0009-theme-preference-cookie-and-dynamic-rendering.md)).
 
@@ -67,10 +67,10 @@ npm run dev -w @lagoon/cms      # http://localhost:3001
 
 Open `/` and the browser's language decides between `/tr` and `/en`. To try it by keyboard, press Tab: the skip link appears first, then the three navigation links, the two language links (TR, EN) and the three theme buttons (press Enter or Space; press the pressed one again to go back to the device setting), then the page content. To switch themes by hand without the switch, run `document.documentElement.dataset.theme = 'dark'` (or `'light'`, `'high-contrast'`) in the browser console, or emulate `prefers-color-scheme` and `prefers-contrast` in the browser's rendering tools with no `data-theme` set.
 
-|               | 360 px                                                                              | 1280 px                                                                               |
-| ------------- | ----------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
-| Light         | ![Home page at 360 px in the light theme](media/home-360-light.png)                 | ![Home page at 1280 px in the light theme](media/home-1280-light.png)                 |
-| Dark          | ![Home page at 360 px in the dark theme](media/home-360-dark.png)                   | ![Home page at 1280 px in the dark theme](media/home-1280-dark.png)                   |
+| | 360 px | 1280 px |
+| --- | --- | --- |
+| Light | ![Home page at 360 px in the light theme](media/home-360-light.png) | ![Home page at 1280 px in the light theme](media/home-1280-light.png) |
+| Dark | ![Home page at 360 px in the dark theme](media/home-360-dark.png) | ![Home page at 1280 px in the dark theme](media/home-1280-dark.png) |
 | High contrast | ![Home page at 360 px in the high-contrast theme](media/home-360-high-contrast.png) | ![Home page at 1280 px in the high-contrast theme](media/home-1280-high-contrast.png) |
 
 To capture the images again: `npm run capture:home` (builds the web app, starts the API on port 3302 with a fixed clock and the web app on port 3300, and writes six PNGs to `docs/media/`).
