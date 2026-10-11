@@ -41,6 +41,17 @@ test.describe('with the API stopped', () => {
     });
   }
 
+  test('keeps the error page indexable-state consistent with the flag', async ({ page }) => {
+    await page.goto('/en/courses');
+    await expect(
+      page.getByRole('heading', { level: 1, name: 'Something went wrong' }),
+    ).toBeVisible();
+    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
+      'content',
+      'index, follow',
+    );
+  });
+
   test('never shows the technical error to the visitor', async ({ page }) => {
     await page.goto('/en/courses');
     await expect(
@@ -54,8 +65,8 @@ test.describe('with the API stopped', () => {
 test.describe('retry', () => {
   let api: RunningApi | undefined;
 
-  test.afterEach(() => {
-    api?.stop();
+  test.afterEach(async () => {
+    await api?.stop();
     api = undefined;
   });
 
@@ -88,8 +99,8 @@ test.describe('retry', () => {
 test.describe('loading states', () => {
   let api: RunningApi | undefined;
 
-  test.afterEach(() => {
-    api?.stop();
+  test.afterEach(async () => {
+    await api?.stop();
     api = undefined;
   });
 

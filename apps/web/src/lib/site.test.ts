@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { defaultSiteUrl, pageUrl, readIndexing, readSiteUrl } from './site';
+import { defaultSiteUrl, pageUrl, readIndexing, readSite, readSiteUrl } from './site';
 
 describe('readSiteUrl', () => {
   it('uses the local address when SITE_URL is missing or empty', () => {
@@ -57,5 +57,34 @@ describe('pageUrl', () => {
     expect(pageUrl('https://lagoon.example', 'en', '/courses')).toBe(
       'https://lagoon.example/en/courses',
     );
+  });
+});
+
+describe('readSite', () => {
+  it('uses the local address and no indexing when nothing is set', () => {
+    expect(readSite({})).toEqual({ siteUrl: defaultSiteUrl, indexing: false });
+  });
+
+  it('reads both settings', () => {
+    expect(readSite({ SITE_URL: 'https://lagoon.example/', ALLOW_INDEXING: '1' })).toEqual({
+      siteUrl: 'https://lagoon.example',
+      indexing: true,
+    });
+  });
+
+  it('refuses to allow indexing without a SITE_URL, so no public page points at localhost', () => {
+    expect(() => readSite({ ALLOW_INDEXING: '1' })).toThrow('ALLOW_INDEXING=1 needs SITE_URL');
+    expect(() => readSite({ ALLOW_INDEXING: '1', SITE_URL: '' })).toThrow(
+      'ALLOW_INDEXING=1 needs SITE_URL',
+    );
+  });
+
+  it('allows the local address while indexing is off', () => {
+    expect(readSite({ ALLOW_INDEXING: '0' }).siteUrl).toBe(defaultSiteUrl);
+  });
+
+  it('still rejects an invalid value of either setting', () => {
+    expect(() => readSite({ SITE_URL: 'nope' })).toThrow('Invalid SITE_URL');
+    expect(() => readSite({ ALLOW_INDEXING: 'yes' })).toThrow('Invalid ALLOW_INDEXING');
   });
 });

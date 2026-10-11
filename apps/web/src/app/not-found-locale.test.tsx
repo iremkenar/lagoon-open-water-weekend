@@ -9,7 +9,7 @@ vi.mock('next-intl/server', async () => {
 
 const state = { locale: 'en' as 'en' | 'tr' };
 
-import LocaleNotFound from './[locale]/not-found';
+import LocaleNotFound, { generateMetadata } from './[locale]/not-found';
 
 describe('the page-not-found page inside a locale', () => {
   it('speaks English with a link to the English home page', async () => {
@@ -41,11 +41,9 @@ describe('the page-not-found page inside a locale', () => {
     expect(tree.filter((e) => e.type === 'h1')).toHaveLength(1);
   });
 
-  it('titles the page, in the page language, with the site name', async () => {
+  it('sets the title through metadata, in the page language, and renders no title element of its own', async () => {
     state.locale = 'tr';
-    const tree = elementsOf(await LocaleNotFound());
-    expect(tree.find((e) => e.type === 'title')?.props.children).toBe(
-      'Sayfa bulunamadı | Lagoon Open Water Weekend',
-    );
+    expect((await generateMetadata()).title).toBe('Sayfa bulunamadı');
+    expect(elementsOf(await LocaleNotFound()).some((e) => e.type === 'title')).toBe(false);
   });
 });

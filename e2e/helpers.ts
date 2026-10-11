@@ -57,10 +57,33 @@ export async function expectNoAccessibilityViolations(page: Page) {
 }
 
 export interface RunningApi {
-  stop: () => void;
+  stop: () => Promise<void>;
+}
+
+const apiUrl = `http://127.0.0.1:${ports.apiOnDemand}/event.get`;
+
+async function answers(): Promise<boolean> {
+  try {
+    await fetch(apiUrl, { signal: AbortSignal.timeout(1000) });
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+async function waitFor(condition: () => Promise<boolean>, what: string, timeoutMs = 30_000) {
+  const deadline = Date.now() + timeoutMs;
+  while (Date.now() < deadline) {
+    if (await condition()) return;
+    await new Promise((resolve) => setTimeout(resolve, 200));
+  }
+  throw new Error(`Timed out waiting for ${what}`);
 }
 
 export async function startApi(options: { delayMs?: number } = {}): Promise<RunningApi> {
+  if (await answers()) {
+    throw new Error(`Port ${ports.apiOnDemand} already answers: a leftover API is running`);
+  }
   const child = spawn('npm', ['run', 'start', '-w', '@lagoon/api'], {
     cwd: join(import.meta.dirname, '..'),
     env: {
@@ -73,7 +96,11 @@ export async function startApi(options: { delayMs?: number } = {}): Promise<Runn
     detached: true,
     stdio: 'ignore',
   });
-  const stop = () => {
+  let failure: Error | undefined;
+  child.on('error', (error) => {
+    failure = error;
+  });
+  const stop = async () => {
     if (child.pid !== undefined) {
       try {
         process.kill(-child.pid);
@@ -81,16 +108,14 @@ export async function startApi(options: { delayMs?: number } = {}): Promise<Runn
         return;
       }
     }
+    await waitFor(async () => !(await answers()), 'the API to stop', 10_000);
   };
-  const url = `http://127.0.0.1:${ports.apiOnDemand}/event.get`;
-  const deadline = Date.now() + 30_000;
-  while (Date.now() < deadline) {
-    try {
-      if ((await fetch(url)).ok) return { stop };
-    } catch {
-      await new Promise((resolve) => setTimeout(resolve, 200));
-    }
+  try {
+    await waitFor(async () => failure !== undefined || (await answers()), 'the API to start');
+    if (failure) throw failure;
+  } catch (error) {
+    await stop();
+    throw error;
   }
-  stop();
-  throw new Error('The API did not start in time');
+  return { stop };
 }

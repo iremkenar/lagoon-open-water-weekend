@@ -23,6 +23,21 @@ for (const [path, title] of titles) {
   });
 }
 
+test('the not-found page has exactly one title', async ({ page }) => {
+  await page.goto('/en/courses/nope');
+  await expect(page.locator('head title')).toHaveCount(1);
+});
+
+test('the not-found page asks search engines to stay away while indexing is off', async ({
+  page,
+}) => {
+  await page.goto('/en/courses/nope');
+  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
+    'content',
+    'noindex, nofollow',
+  );
+});
+
 async function metaContent(page: Page, selector: string): Promise<string | null> {
   return page.locator(selector).first().getAttribute('content');
 }

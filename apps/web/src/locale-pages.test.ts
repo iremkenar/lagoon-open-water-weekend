@@ -15,7 +15,7 @@ vi.mock('next-intl/server', () => ({
   getMessages: vi.fn(async () => ({ error: { title: 'T' }, home: { eyebrow: 'E' }, nav: {} })),
 }));
 
-import LocaleLayout from './app/[locale]/layout';
+import LocaleLayout, { generateMetadata as layoutMetadata } from './app/[locale]/layout';
 import GlobalNotFound, { metadata } from './app/global-not-found';
 import { elementsOf } from './element-tree.test-helper';
 import en from '../messages/en.json';
@@ -108,6 +108,19 @@ describe('global not-found document structure', () => {
     expect(headings.map((h) => h.type)).toEqual(['h1', 'h2']);
     expect(headings[0]?.props.children).toBe(en.notFound.title);
     expect(headings[1]?.props.children).toBe(tr.notFound.title);
+  });
+});
+
+describe('locale layout metadata', () => {
+  it('keeps every page, including the not-found and error pages, out of search engines unless indexing is on', async () => {
+    delete process.env.ALLOW_INDEXING;
+    const off = await layoutMetadata({ params: Promise.resolve({ locale: 'en' }) });
+    expect(off.robots).toEqual({ index: false, follow: false });
+    process.env.ALLOW_INDEXING = '1';
+    process.env.SITE_URL = 'https://lagoon.example';
+    const on = await layoutMetadata({ params: Promise.resolve({ locale: 'en' }) });
+    expect(on.robots).toEqual({ index: true, follow: true });
+    delete process.env.ALLOW_INDEXING;
   });
 });
 
