@@ -74,7 +74,8 @@
     "loadingSessions": "Etkinlikler yükleniyor",
     "details": "Parkur ayrıntıları",
     "startTimeTbd": "Başlangıç saati daha sonra duyurulacak",
-    "startsAt": "Başlangıç: {moment}"
+    "startsAt": "Başlangıç: {moment}",
+    "timeLimitLine": "Süre sınırı: {limit}"
   },
   "courseStatus": {
     "upcoming": "Yaklaşıyor",

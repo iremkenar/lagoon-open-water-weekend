@@ -1,7 +1,7 @@
-import type { ReactElement } from 'react';
+import type { ReactNode } from 'react';
 import { renderToStaticMarkup } from 'react-dom/server';
 
-export async function markupOf(element: Promise<ReactElement> | ReactElement): Promise<string> {
+export async function markupOf(element: Promise<ReactNode> | ReactNode): Promise<string> {
   return renderToStaticMarkup(await element);
 }
 

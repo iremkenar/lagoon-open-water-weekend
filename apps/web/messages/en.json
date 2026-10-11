@@ -74,7 +74,8 @@
     "loadingSessions": "Loading the sessions",
     "details": "Course details",
     "startTimeTbd": "Start time to be announced",
-    "startsAt": "Start: {moment}"
+    "startsAt": "Start: {moment}",
+    "timeLimitLine": "Time limit: {limit}"
   },
   "courseStatus": {
     "upcoming": "Upcoming",
