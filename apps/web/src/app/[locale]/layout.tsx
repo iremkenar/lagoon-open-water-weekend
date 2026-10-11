@@ -51,7 +51,7 @@ export default async function LocaleLayout({
         <NextIntlClientProvider locale={locale} messages={{ error: messages.error }}>
           <NavStateProvider>
             <header className="border-border-strong border-b">
-              <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-1 px-4 py-2 sm:flex-nowrap">
+              <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:flex-nowrap">
                 <SiteNav
                   label={t('nav.label')}
                   links={[
