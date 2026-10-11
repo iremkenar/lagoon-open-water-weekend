@@ -20,9 +20,7 @@ export default async function HomePage({ params }: HomeProps) {
           <p className="text-accent-on-dark text-lg font-bold tracking-widest uppercase">
             {t('home.eyebrow')}
           </p>
-          <h1 className="mt-2 text-(length:--lg-text-display) font-bold uppercase">
-            {t('site.name')}
-          </h1>
+          <h1 className="mt-2 text-display font-bold uppercase">{t('site.name')}</h1>
         </div>
         <div aria-hidden="true" className="bg-accent h-2" />
       </div>

@@ -1,3 +1,8 @@
+@theme {
+  --color-*: initial;
+  --text-*: initial;
+}
+
 @theme inline {
   --color-surface: var(--lg-color-surface);
   --color-surface-subtle: var(--lg-color-surface-subtle);
@@ -11,6 +16,10 @@
   --color-border-strong: var(--lg-color-border-strong);
   --color-focus-ring: var(--lg-color-focus-ring);
   --color-focus-ring-inverse: var(--lg-color-focus-ring-inverse);
+  --text-base: var(--lg-text-base);
+  --text-lg: var(--lg-text-lg);
+  --text-xl: var(--lg-text-xl);
+  --text-display: var(--lg-text-display);
   --font-heading: var(--lg-font-heading);
   --font-body: var(--lg-font-body);
 }
