@@ -1,5 +1,14 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+const cookieJar: { theme?: string } = {};
+
+vi.mock('next/headers', () => ({
+  cookies: async () => ({
+    get: (name: string) =>
+      name === 'lagoon-theme' && cookieJar.theme ? { name, value: cookieJar.theme } : undefined,
+  }),
+}));
+
 vi.mock('next-intl/server', () => ({
   setRequestLocale: vi.fn(),
   getTranslations: vi.fn(async () => (key: string) => key),
@@ -42,7 +51,10 @@ function isNotFound(error: unknown): boolean {
   );
 }
 
-beforeEach(() => vi.clearAllMocks());
+beforeEach(() => {
+  vi.clearAllMocks();
+  delete cookieJar.theme;
+});
 
 describe('locale layout', () => {
   it.each(['tr', 'en'])('sets lang="%s" on the html element', async (locale) => {
@@ -95,5 +107,61 @@ describe('global not-found document structure', () => {
     expect(headings.map((h) => h.type)).toEqual(['h1', 'h2']);
     expect(headings[0]?.props.children).toBe(en.notFound.title);
     expect(headings[1]?.props.children).toBe(tr.notFound.title);
+  });
+});
+
+describe('locale layout chrome', () => {
+  async function tree(locale = 'tr') {
+    const element = await LocaleLayout({
+      children: 'content',
+      params: Promise.resolve({ locale }),
+    });
+    return {
+      element: element as unknown as { props: Record<string, unknown> },
+      found: elementsOf(element),
+    };
+  }
+
+  it('renders no theme attribute without a stored choice, so the system setting applies', async () => {
+    const { element } = await tree();
+    expect(element.props['data-theme']).toBeUndefined();
+  });
+
+  it.each(['light', 'dark', 'high-contrast'])(
+    'renders data-theme="%s" from the cookie',
+    async (theme) => {
+      cookieJar.theme = theme;
+      const { element } = await tree();
+      expect(element.props['data-theme']).toBe(theme);
+    },
+  );
+
+  it('ignores a cookie value that is not a theme', async () => {
+    cookieJar.theme = 'purple';
+    const { element } = await tree();
+    expect(element.props['data-theme']).toBeUndefined();
+  });
+
+  it('puts the skip link first in the body, pointing at the main landmark', async () => {
+    const { found } = await tree();
+    const body = found.find((e) => e.type === 'body');
+    const [first] = elementsOf(body?.props.children);
+    expect(typeof first?.type === 'function' && first.type.name).toBe('SkipLink');
+    const main = found.find((e) => e.type === 'main');
+    expect(main?.props.id).toBe('main-content');
+    expect(main?.props.tabIndex).toBe(-1);
+  });
+
+  it('offers the language and theme switches in the header, with the current locale and theme', async () => {
+    cookieJar.theme = 'dark';
+    const { found } = await tree('tr');
+    const named = (name: string) =>
+      found.find((e) => typeof e.type === 'function' && e.type.name === name);
+    expect(named('LanguageSwitch')?.props.current).toBe('tr');
+    expect(named('LanguageSwitch')?.props.languages).toEqual([
+      { code: 'tr', label: 'Türkçe', href: '/tr' },
+      { code: 'en', label: 'English', href: '/en' },
+    ]);
+    expect(named('ThemeSwitch')?.props.initial).toBe('dark');
   });
 });
