@@ -53,6 +53,12 @@ describe('ScheduleSection', () => {
     expect(link?.textContent).toBe('1.5 km swim');
   });
 
+  it('encodes the course id in the link', async () => {
+    api.getSessions.mockResolvedValue([{ ...sessions[1], courseId: 'a b/c' }]);
+    const page = await render('en');
+    expect(page.querySelector('li a')?.getAttribute('href')).toBe('/en/courses/a%20b%2Fc');
+  });
+
   it('says a session without a fixed time is to be announced, without a time element', async () => {
     const page = await render('en');
     expect(page.body.textContent).toContain('Time to be announced');

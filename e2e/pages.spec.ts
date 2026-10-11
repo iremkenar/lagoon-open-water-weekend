@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoAccessibilityViolations } from './helpers';
+import { expectNoAccessibilityViolations, setThemeCookie, themes } from './helpers';
 
 const locales = ['en', 'tr'] as const;
 
@@ -205,3 +205,18 @@ test('can be used with the keyboard alone: skip link, navigation, then a course 
   await page.keyboard.press('Enter');
   await expect(page).toHaveURL(/\/en\/courses\/1500m$/);
 });
+
+for (const theme of ['dark', 'high-contrast'] as const) {
+  test.describe(`in the ${theme} theme`, () => {
+    for (const path of ['/en', '/tr/schedule', '/en/courses', '/tr/courses/6km']) {
+      test(`${path} has no accessibility violations`, async ({ page, context, baseURL }) => {
+        expect(themes).toContain(theme);
+        await setThemeCookie(context, theme, baseURL ?? '');
+        await page.goto(path);
+        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+        await expect(page.locator('main').getByRole('listitem').first()).toBeVisible();
+        await expectNoAccessibilityViolations(page);
+      });
+    }
+  });
+}

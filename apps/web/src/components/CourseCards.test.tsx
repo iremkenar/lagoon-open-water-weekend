@@ -49,6 +49,12 @@ describe('CourseCards', () => {
     expect(page.querySelector('li a')?.getAttribute('href')).toBe('/tr/courses/1500m');
   });
 
+  it('encodes the course id in the link', async () => {
+    api.getCourses.mockResolvedValue([{ ...courseFinished, id: 'a b/c' }]);
+    const page = await render('en');
+    expect(page.querySelector('li a')?.getAttribute('href')).toBe('/en/courses/a%20b%2Fc');
+  });
+
   it('shows the distance as a badge with the right decimal separator', async () => {
     expect((await render('en')).body.textContent).toContain('1.5 km');
     expect((await render('tr')).body.textContent).toContain('1,5 km');
@@ -62,7 +68,7 @@ describe('CourseCards', () => {
     const turkish = (await render('tr')).body.textContent ?? '';
     expect(turkish).toContain('Tamamlandı');
     expect(turkish).toContain('Devam ediyor');
-    expect(turkish).toContain('Yaklaşıyor');
+    expect(turkish).toContain('Yaklaşan');
   });
 
   it('shows the start in the event zone and names the zone from the message file', async () => {

@@ -29,6 +29,23 @@ test.describe('at 360 px wide', () => {
   }
 });
 
+test.describe('the data pages at 360 px wide', () => {
+  test.use({ viewport: { width: 360, height: 740 } });
+
+  for (const path of ['/en/schedule', '/tr/schedule', '/en/courses', '/tr/courses/6km']) {
+    test(`${path} has no horizontal scroll`, async ({ page }) => {
+      await page.goto(path);
+      await expect(page.locator('main').getByRole('listitem').first()).toBeVisible();
+      await expect(page.locator('main').getByRole('listitem').last()).toBeVisible();
+      const [scrollWidth, clientWidth] = await page.evaluate(() => [
+        document.documentElement.scrollWidth,
+        document.documentElement.clientWidth,
+      ]);
+      expect(scrollWidth).toBeLessThanOrEqual(clientWidth ?? 0);
+    });
+  }
+});
+
 test('requests nothing from a third-party host, fonts included', async ({ page, baseURL }) => {
   const origin = new URL(baseURL ?? '').origin;
   const requested: string[] = [];

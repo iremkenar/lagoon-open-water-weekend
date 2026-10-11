@@ -51,3 +51,16 @@ describe('message files', () => {
     }
   });
 });
+
+describe('copy that the data owns', () => {
+  it.each(['home.description', 'home.lead'])(
+    '%s states no counts that the schedule could change',
+    (key) => {
+      for (const locale of locales) {
+        expect(flat[locale]?.[key] ?? '', `${locale}: ${key}`).not.toMatch(
+          /\b(one|two|three|four|five|six|bir|iki|üç|dört|beş|altı|\d+)\b/i,
+        );
+      }
+    },
+  );
+});
