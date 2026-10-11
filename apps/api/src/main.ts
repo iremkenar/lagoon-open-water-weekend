@@ -12,6 +12,6 @@ try {
 
 const { host, port } = config;
 
-createApiServer(createStore()).listen(port, host, () => {
+createApiServer(createStore(), { ...config }).listen(port, host, () => {
   console.log(`api listening on http://${host}:${port}`);
 });

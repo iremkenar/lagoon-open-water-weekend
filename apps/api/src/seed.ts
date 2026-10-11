@@ -1,9 +1,18 @@
 import type { Course, Entrant, Result, ResultStatus, Sex } from '@lagoon/router';
 
+const beach = { tr: '1 No’lu Plaj', en: 'Beach No. 1' };
+const valley = { tr: 'Kelebekler Vadisi', en: 'Kelebekler Vadisi' };
+
 export const courses: Course[] = [
   {
     id: '1500m',
-    title: '1.5 km swim',
+    title: { tr: '1,5 km yüzme', en: '1.5 km swim' },
+    description: {
+      tr: '1 No’lu Plaj’dan başlayıp aynı plajda biten, lagün boyunca tek turluk bir parkur.',
+      en: 'A single loop along the lagoon that starts and finishes at Beach No. 1.',
+    },
+    startLocation: beach,
+    finishLocation: beach,
     distanceMeters: 1500,
     timeLimitSeconds: 4500,
     minimumAge: 14,
@@ -13,7 +22,13 @@ export const courses: Course[] = [
   },
   {
     id: '3km',
-    title: '3 km swim',
+    title: { tr: '3 km yüzme', en: '3 km swim' },
+    description: {
+      tr: '1 No’lu Plaj’dan başlayıp aynı plajda biten, açık suya uzanan bir tur. Yüzme şamandırası zorunludur.',
+      en: 'A loop out into open water that starts and finishes at Beach No. 1. A swim buoy is mandatory.',
+    },
+    startLocation: beach,
+    finishLocation: beach,
     distanceMeters: 3000,
     timeLimitSeconds: 9000,
     minimumAge: 16,
@@ -23,7 +38,13 @@ export const courses: Course[] = [
   },
   {
     id: '6km',
-    title: '6 km swim',
+    title: { tr: '6 km yüzme', en: '6 km swim' },
+    description: {
+      tr: 'Kelebekler Vadisi’nde başlayıp 1 No’lu Plaj’da biten noktadan noktaya parkur. Yüzme şamandırası zorunludur.',
+      en: 'A point-to-point course that starts at Kelebekler Vadisi and finishes at Beach No. 1. A swim buoy is mandatory.',
+    },
+    startLocation: valley,
+    finishLocation: beach,
     distanceMeters: 6000,
     timeLimitSeconds: 14400,
     minimumAge: 18,
@@ -33,7 +54,13 @@ export const courses: Course[] = [
   },
   {
     id: 'relay',
-    title: '4x500 m relay',
+    title: { tr: '4x500 m bayrak', en: '4x500 m relay' },
+    description: {
+      tr: 'Dört kişilik takımlar, her biri 500 m yüzer. Devir teslim plajda yapılır ve her etap devir teslimden itibaren ölçülür.',
+      en: 'Teams of four, each swimming 500 m. The changeover is on the beach and each leg is timed from the changeover.',
+    },
+    startLocation: beach,
+    finishLocation: beach,
     distanceMeters: 2000,
     timeLimitSeconds: null,
     minimumAge: 16,
@@ -43,7 +70,13 @@ export const courses: Course[] = [
   },
   {
     id: 'kids',
-    title: "Kids' fun swim",
+    title: { tr: 'Çocuk eğlence yüzmesi', en: "Kids' fun swim" },
+    description: {
+      tr: '500 m’lik süresiz bir eğlence yüzmesi. Yalnızca bitirenlerin listesi yayımlanır.',
+      en: 'An untimed 500 m fun swim. Only a list of finishers is published.',
+    },
+    startLocation: beach,
+    finishLocation: beach,
     distanceMeters: 500,
     timeLimitSeconds: null,
     minimumAge: 6,

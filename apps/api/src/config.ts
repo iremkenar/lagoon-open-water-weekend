@@ -16,11 +16,46 @@ export function parseHost(value: string | undefined): string {
   return value;
 }
 
+export function parseNow(value: string | undefined): Date | undefined {
+  if (value === undefined || value === '') return undefined;
+  const withOffset = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/.test(
+    value,
+  );
+  const moment = new Date(value);
+  if (!withOffset || Number.isNaN(moment.getTime())) {
+    throw new Error(
+      `Invalid NOW "${value}": expected a date and time with a UTC offset, such as 2027-06-05T09:00:00+03:00`,
+    );
+  }
+  return moment;
+}
+
+export const maxDelayMs = 10_000;
+
+export function parseDelayMs(value: string | undefined): number {
+  if (value === undefined || value === '') return 0;
+  const delay = /^\d+$/.test(value) ? Number(value) : Number.NaN;
+  if (!(delay <= maxDelayMs)) {
+    throw new Error(
+      `Invalid TEST_API_DELAY_MS "${value}": expected a whole number of milliseconds from 0 to ${maxDelayMs}`,
+    );
+  }
+  return delay;
+}
+
 export interface ListenConfig {
   host: string;
   port: number;
+  now?: Date;
+  delayMs: number;
 }
 
 export function readConfig(env: Record<string, string | undefined>): ListenConfig {
-  return { host: parseHost(env.HOST), port: parsePort(env.PORT) };
+  const now = parseNow(env.NOW);
+  return {
+    host: parseHost(env.HOST),
+    port: parsePort(env.PORT),
+    ...(now === undefined ? {} : { now }),
+    delayMs: parseDelayMs(env.TEST_API_DELAY_MS),
+  };
 }
