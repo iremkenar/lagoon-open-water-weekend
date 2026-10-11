@@ -2,7 +2,7 @@
 
 ## Overview
 
-The project has two Next.js apps (a public site and a CMS) that read the same data. They share one typed API built with [tRPC](https://trpc.io/docs): the procedures are defined once in the `@lagoon/router` package, a small Node server (`apps/api`) hosts them over HTTP, and both apps call that server with a client typed by the router. Input and output types are inferred from the router, so no API types are written by hand, and the result status is a typed union (`finished`, `DNF`, `DNS`, `DSQ`) that the compiler checks wherever the exhaustive helpers are used. The public site page uses `matchResultStatus`; the CMS page does not show statuses yet.
+The project has two Next.js apps (a public site and a CMS) that read the same data. They share one typed API built with [tRPC](https://trpc.io/docs): the procedures are defined once in the `@lagoon/router` package, a small Node server (`apps/api`) hosts them over HTTP, and both apps call that server with a client typed by the router. Input and output types are inferred from the router, so no API types are written by hand, and the result status is a typed union (`finished`, `DNF`, `DNS`, `DSQ`, `OTL`) that the compiler checks wherever the exhaustive helpers are used. The public site page uses `matchResultStatus`; the CMS page does not show statuses yet.
 
 The data is synthetic and kept in memory. This is a demonstration of the API structure, not a timing or safety system.
 
@@ -77,7 +77,7 @@ Commands, run from the repository root:
 
 What the tests cover:
 
-- **Router integration tests** ([`router.test.ts`](../packages/router/src/router.test.ts)) call the router in process with `createCaller` and a test store: valid input, filters, Zod rejecting an unknown day or status and a missing `courseId` (`BAD_REQUEST`), and a store that returns invalid data, including a finished result without a finish time (`INTERNAL_SERVER_ERROR`). The rule itself is tested in [`domain.test.ts`](../packages/router/src/domain.test.ts): a finished result needs a finish time and the other statuses must not have one.
+- **Router integration tests** ([`router.test.ts`](../packages/router/src/router.test.ts)) call the router in process with `createCaller` and a test store: valid input, filters, Zod rejecting an unknown day or status and a missing `courseId` (`BAD_REQUEST`), and a store that returns invalid data, including a finished result without a finish time (`INTERNAL_SERVER_ERROR`). The rule itself is tested in [`schemas.test.ts`](../packages/router/src/domain/schemas.test.ts): a finished result needs a finish time and the other statuses must not have one.
 - **Type tests** (`*.test-d.ts`) check the inferred inputs and outputs with `expectTypeOf`, that each app's client signatures equal `RouterInputs` and `RouterOutputs`, and that a handler for the status union fails to compile when a status is missing or a fifth is added. The fifth-status case is simulated with a local union, since a test cannot change the real enum; changing the real enum was checked by hand and failed in `tsc` as expected.
 - **Server smoke test** ([`server.test.ts`](../apps/api/src/server.test.ts)) starts the real server and store on port 0 (a free port chosen by the operating system) and calls it with the typed client. It also checks HTTP 400 for bad input, 404 for an unknown procedure, and that three concurrent calls make one HTTP request.
 - **Configuration tests** ([`config.test.ts`](../apps/api/src/config.test.ts), [`server.test.ts`](../apps/api/src/server.test.ts)) check the defaults (`127.0.0.1`, port 4000), the `HOST` and `PORT` overrides, and that the smoke-test server listens on `127.0.0.1`.
@@ -92,7 +92,7 @@ Measured results (2026-10-09, `npm run test:coverage`, Vitest 5.0.3, `v8` provid
 
 ## Limitations and known gaps
 
-- Only two read procedures exist (`schedule.list`, `results.list`). There are no mutations.
+- Only three read procedures exist (`schedule.list`, `results.list`, `results.standings`). There are no mutations.
 - There is no authentication, role check or rate limiting. Every procedure is public.
 - The store is in memory and resets when the API restarts. The data model is a small subset of the planned one.
 - The pages are checked by types, architecture scans and manual requests, not by a test that renders them. They show 0% coverage, and no browser-level tests exist yet.

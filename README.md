@@ -5,7 +5,8 @@ A demonstration of a fictional open-water swim race weekend at Ölüdeniz, built
 ## Features
 
 - A shared tRPC router whose input and output types are inferred, with no hand-written API types
-- Result status as a typed union (`finished`, `DNF`, `DNS`, `DSQ`) with helpers that turn an unhandled status into a compile error. The public site page uses one of them; the CMS page does not show statuses yet.
+- Result status as a typed union (`finished`, `DNF`, `DNS`, `DSQ`, `OTL`) with helpers that turn an unhandled status into a compile error. The public site page uses one of them; the CMS page does not show statuses yet.
+- Course rules, age groups for women and men, ranking with shared ranks, and a `results.standings` procedure with medals and plaques ([domain model](docs/domain-model.md))
 - A Node API server that owns the in-memory data, called by both Next.js apps from the server side
 - A public site page with the schedule and results, and a CMS page with the schedule and result counts
 - Tests for the router, the server, the types and the app structure
@@ -22,6 +23,7 @@ A demonstration of a fictional open-water swim race weekend at Ölüdeniz, built
 See [docs/architecture.md](docs/architecture.md). More documentation:
 
 - [tRPC in this project](docs/trpc.md)
+- [Domain model](docs/domain-model.md)
 - [Comparison of tRPC, GraphQL and gRPC](docs/api-styles.md)
 - [Continuous integration](docs/ci.md)
 - [Diagrams](docs/diagrams/README.md) and [decision records](docs/decisions)
@@ -53,10 +55,10 @@ Open http://localhost:3000 for the public site and http://localhost:3001 for the
 | `npm run format:check` | Checks formatting of code and config files |
 | `npm run build` | Builds both Next.js apps |
 
-Latest measured result, from `npm run test:coverage` on 2026-10-09 (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 18 files):
+Latest measured result, from `npm run test:coverage` on 2026-10-11 (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 27 files):
 
-- 12 test files and 77 tests pass, with no type errors.
-- Statements 54.02% (47/87), branches 62.85% (22/35), functions 47.22% (17/36), lines 50.61% (41/81).
+- 21 test files and 165 tests pass, with no type errors.
+- Statements 75.56% (133/176), branches 80.76% (63/78), functions 71.01% (49/69), lines 72.95% (116/159).
 - Seven files are at 0%: `apps/api/src/main.ts`, and the `layout.tsx`, `page.tsx` and `lib/trpc.ts` files of both Next.js apps. No test renders the pages. `main.ts` is started by tests in a child process, which the coverage counters do not see.
 
 ## Project structure
@@ -74,7 +76,7 @@ docs/         Architecture, tRPC notes, API style comparison, diagrams, decision
 
 ## Limitations
 
-- Only two read procedures exist. There are no mutations, authentication or roles.
+- Only three read procedures exist. There are no mutations, authentication or roles.
 - The data is in memory and resets when the API restarts.
 - The pages need the API to be running. Without it, a page request fails with the default Next.js error page.
 - The API has no authentication. It listens on `127.0.0.1` only by default; set `HOST` (for example `HOST=0.0.0.0`) to listen on other interfaces, which makes it reachable from other machines.
