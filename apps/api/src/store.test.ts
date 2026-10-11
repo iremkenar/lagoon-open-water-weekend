@@ -1,5 +1,6 @@
 import {
   courseSchema,
+  type Session,
   eventSchema,
   raceWeekend,
   resultSchema,
@@ -73,5 +74,30 @@ describe('createStore', () => {
     const sixKm = store.listCourses().find((c) => c.id === '6km');
     expect(sixKm?.startLocation.en).toBe('Kelebekler Vadisi');
     expect(sixKm?.finishLocation.en).toBe('Beach No. 1');
+  });
+});
+
+describe('createStore with sessions that do not fit the event', () => {
+  const [first] = createStore().listSessions();
+  const withTime = (time: string) => [{ ...(first as Session), time }];
+
+  it.each(['25:61', '24:00', '12:60'])('refuses to build with a session time of %s', (time) => {
+    expect(() => createStore({ sessions: withTime(time) })).toThrow(
+      `Session ${first?.id}: "${time}" is not a time between 00:00 and 23:59`,
+    );
+  });
+
+  it('refuses a session time that does not exist in the event zone', () => {
+    const event = {
+      ...createStore().getEvent(),
+      timeZone: 'Europe/Berlin',
+      days: { friday: '2027-03-26', saturday: '2027-03-27', sunday: '2027-03-28' },
+    };
+    const sunday = { ...(first as Session), day: 'sunday' as const, time: '02:30' };
+    expect(() => createStore({ event, sessions: [sunday] })).toThrow('does not exist');
+  });
+
+  it('builds with valid sessions', () => {
+    expect(createStore({ sessions: withTime('09:15') }).listSessions()).toHaveLength(1);
   });
 });

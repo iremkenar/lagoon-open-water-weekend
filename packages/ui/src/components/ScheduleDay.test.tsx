@@ -64,6 +64,18 @@ describe('ScheduleDay', () => {
     expect(screen.getAllByText('Beach No. 1')).toHaveLength(2);
   });
 
+  it('shows the given message instead of an empty list when the day has no sessions', () => {
+    render(<ScheduleDay heading="Friday" emptyLabel="No sessions on this day" items={[]} />);
+    expect(screen.getByText('No sessions on this day')).toBeTruthy();
+    expect(screen.queryByRole('list')).toBeNull();
+    expect(screen.getByRole('region', { name: 'Friday' })).toBeTruthy();
+  });
+
+  it('does not show the message when the day has sessions', () => {
+    render(<ScheduleDay heading="Friday" emptyLabel="No sessions on this day" items={items} />);
+    expect(screen.queryByText('No sessions on this day')).toBeNull();
+  });
+
   it('uses the given heading level', () => {
     render(<ScheduleDay heading="Saturday" headingLevel={3} items={items} />);
     expect(screen.getByRole('heading', { level: 3 })).toBeTruthy();
