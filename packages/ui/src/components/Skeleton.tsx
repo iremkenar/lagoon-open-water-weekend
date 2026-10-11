@@ -15,7 +15,7 @@ const variants = {
 export function Skeleton({ label, lines = 3, variant = 'lines' }: SkeletonProps) {
   const { container, line } = variants[variant];
   return (
-    <div role="status" aria-busy="true" className={container}>
+    <div role="status" className={container}>
       <span className="sr-only">{label}</span>
       {Array.from({ length: lines }, (_, index) => (
         <div key={index} data-skeleton-line="" aria-hidden="true" className={line} />

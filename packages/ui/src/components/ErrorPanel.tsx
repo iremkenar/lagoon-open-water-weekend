@@ -9,7 +9,6 @@ export interface ErrorPanelProps {
   onRetry: () => void;
   lang?: string;
   reference?: string;
-  referenceLabel?: string;
 }
 
 export function ErrorPanel({
@@ -21,17 +20,14 @@ export function ErrorPanel({
   onRetry,
   lang,
   reference,
-  referenceLabel,
 }: ErrorPanelProps) {
   return (
-    <div role="alert" lang={lang} className="mx-auto max-w-5xl space-y-4 px-4 py-12">
+    <div lang={lang} className="mx-auto max-w-5xl space-y-4 px-4 py-12">
       <h1 className="text-display font-bold uppercase">{title}</h1>
-      <p className="max-w-prose text-lg">{message}</p>
-      {reference ? (
-        <p className="text-fg-muted">
-          {referenceLabel}: {reference}
-        </p>
-      ) : null}
+      <p role="alert" className="max-w-prose text-lg">
+        {message}
+      </p>
+      {reference ? <p className="text-fg-muted">{reference}</p> : null}
       <div className="flex flex-wrap gap-4">
         <Button onClick={onRetry}>{retryLabel}</Button>
         <a

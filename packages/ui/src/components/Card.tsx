@@ -14,7 +14,7 @@ export interface CardProps {
 }
 
 const cardClasses =
-  'relative flex flex-col gap-3 rounded-(--lg-radius) border-2 border-border-strong bg-surface p-4 text-fg';
+  'relative flex flex-col gap-3 rounded-(--lg-radius) border-2 border-border-strong bg-surface p-4 text-fg has-[a:focus-visible]:outline-2 has-[a:focus-visible]:outline-offset-2 has-[a:focus-visible]:outline-focus-ring';
 
 export function Card({
   heading,
@@ -32,7 +32,7 @@ export function Card({
   const classes = [cardClasses, className].filter(Boolean).join(' ');
   return (
     <Tag className={classes} aria-labelledby={headingId}>
-      {badges ? <div className="flex flex-wrap gap-2">{badges}</div> : null}
+      {badges ? <div className="relative z-10 flex flex-wrap gap-2">{badges}</div> : null}
       <Heading id={headingId} className="text-xl">
         {href ? (
           <a href={href} className="underline after:absolute after:inset-0 after:content-['']">
@@ -43,7 +43,7 @@ export function Card({
         )}
       </Heading>
       {children}
-      {footer ? <div className="mt-auto">{footer}</div> : null}
+      {footer ? <div className="relative z-10 mt-auto">{footer}</div> : null}
     </Tag>
   );
 }

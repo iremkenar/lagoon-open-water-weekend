@@ -37,7 +37,10 @@ export function ScheduleDay({ heading, headingLevel = 2, items }: ScheduleDayPro
             <span className="flex flex-col">
               <span className="text-lg font-bold">
                 {item.href ? (
-                  <a href={item.href} className="underline">
+                  <a
+                    href={item.href}
+                    className="inline-flex min-h-(--lg-space-touch) items-center underline"
+                  >
                     {item.title}
                   </a>
                 ) : (

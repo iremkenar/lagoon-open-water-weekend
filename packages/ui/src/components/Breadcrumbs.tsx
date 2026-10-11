@@ -14,7 +14,7 @@ export function Breadcrumbs({ label, items }: BreadcrumbsProps) {
     <nav aria-label={label}>
       <ol className="flex flex-wrap items-center gap-2">
         {items.map((item, index) => (
-          <li key={item.label} className="flex items-center gap-2">
+          <li key={index} className="flex items-center gap-2">
             {index === lastIndex || item.href === undefined ? (
               <span aria-current={index === lastIndex ? 'page' : undefined} className="font-bold">
                 {item.label}
