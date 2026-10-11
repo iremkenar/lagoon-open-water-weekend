@@ -61,3 +61,62 @@ describe('api server', () => {
     expect(response.status).toBe(404);
   });
 });
+
+describe('api server clock and delay', () => {
+  async function withServer<T>(
+    options: Parameters<typeof createApiServer>[1],
+    run: (url: string) => Promise<T>,
+  ): Promise<T> {
+    const instance = createApiServer(createStore(), options);
+    await new Promise<void>((resolve) => instance.listen(0, defaultHost, resolve));
+    try {
+      return await run(`http://${defaultHost}:${(instance.address() as AddressInfo).port}`);
+    } finally {
+      await new Promise<void>((resolve) => instance.close(() => resolve()));
+    }
+  }
+
+  const statusAt = (now: string) =>
+    withServer({ now: new Date(now) }, async (url) => {
+      const trpc = createTRPCClient<AppRouter>({ links: [httpBatchLink({ url })] });
+      return (await trpc.courses.byId.query({ courseId: '1500m' })).status;
+    });
+
+  it('computes the course status from the configured clock in all three states', async () => {
+    expect(await statusAt('2027-06-05T08:00:00+03:00')).toBe('upcoming');
+    expect(await statusAt('2027-06-05T09:00:00+03:00')).toBe('in-progress');
+    expect(await statusAt('2027-06-05T12:00:00+03:00')).toBe('finished');
+  });
+
+  it('ignores a clock sent by the caller', async () => {
+    const status = await withServer({ now: new Date('2027-06-05T08:00:00+03:00') }, async (url) => {
+      const input = encodeURIComponent(
+        JSON.stringify({ courseId: '1500m', now: '2027-06-06T00:00:00Z' }),
+      );
+      const response = await fetch(`${url}/courses.byId?input=${input}`, {
+        headers: { 'x-now': '2027-06-06T00:00:00Z' },
+      });
+      return ((await response.json()) as { result: { data: { status: string } } }).result.data
+        .status;
+    });
+    expect(status).toBe('upcoming');
+  });
+
+  it('answers without delay by default', async () => {
+    const elapsed = await withServer({}, async (url) => {
+      const started = performance.now();
+      await fetch(`${url}/event.get`);
+      return performance.now() - started;
+    });
+    expect(elapsed).toBeLessThan(200);
+  });
+
+  it('holds each response for the configured delay', async () => {
+    const elapsed = await withServer({ delayMs: 300 }, async (url) => {
+      const started = performance.now();
+      await fetch(`${url}/event.get`);
+      return performance.now() - started;
+    });
+    expect(elapsed).toBeGreaterThanOrEqual(290);
+  });
+});

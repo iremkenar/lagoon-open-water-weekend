@@ -1,4 +1,11 @@
-import { resultSchema, resultStatusSchema, sessionSchema } from '@lagoon/router';
+import {
+  courseSchema,
+  eventSchema,
+  raceWeekend,
+  resultSchema,
+  resultStatusSchema,
+  sessionSchema,
+} from '@lagoon/router';
 import { describe, expect, it } from 'vitest';
 import { createStore } from './store';
 
@@ -26,5 +33,45 @@ describe('createStore', () => {
         true,
       );
     }
+  });
+
+  it('describes the event in the Istanbul zone with the agreed weekend and key dates', () => {
+    const event = store.getEvent();
+    expect(eventSchema.safeParse(event).success).toBe(true);
+    expect(event.timeZone).toBe('Europe/Istanbul');
+    expect(raceWeekend(event)).toEqual({ first: '2027-06-04', last: '2027-06-06' });
+    expect(event.keyDates.registrationCloses.slice(0, 10)).toBe('2027-06-01');
+    expect(event.keyDates.startListsPublished.slice(0, 10)).toBe('2027-06-01');
+  });
+
+  it('returns courses that match the shared schema, in both languages', () => {
+    const courses = store.listCourses();
+    expect(courses.map((c) => c.id)).toEqual(['1500m', '3km', '6km', 'relay', 'kids']);
+    for (const c of courses) expect(courseSchema.safeParse(c).success).toBe(true);
+  });
+
+  it('translates every course description and keeps no text empty', () => {
+    for (const c of store.listCourses()) expect(c.description.tr).not.toBe(c.description.en);
+    const texts = [
+      ...store.listCourses().flatMap((c) => [c.title, c.startLocation, c.finishLocation]),
+      ...store.listSessions().flatMap((s) => [s.title, s.location]),
+    ];
+    for (const text of texts) {
+      expect(text.tr.trim()).not.toBe('');
+      expect(text.en.trim()).not.toBe('');
+    }
+  });
+
+  it('links every race session to a course and every course to a session', () => {
+    const courseIds = new Set(store.listCourses().map((c) => c.id));
+    const linked = store.listSessions().flatMap((s) => (s.courseId === null ? [] : [s.courseId]));
+    for (const id of linked) expect(courseIds.has(id), id).toBe(true);
+    for (const id of courseIds) expect(linked.includes(id), id).toBe(true);
+  });
+
+  it('starts the 6 km at Kelebekler Vadisi and finishes it at the beach', () => {
+    const sixKm = store.listCourses().find((c) => c.id === '6km');
+    expect(sixKm?.startLocation.en).toBe('Kelebekler Vadisi');
+    expect(sixKm?.finishLocation.en).toBe('Beach No. 1');
   });
 });
