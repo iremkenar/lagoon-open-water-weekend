@@ -1,3 +1,6 @@
+'use client';
+
+import { useEffect, useRef } from 'react';
 import { Button } from './Button';
 
 export interface ErrorPanelProps {
@@ -21,9 +24,16 @@ export function ErrorPanel({
   lang,
   reference,
 }: ErrorPanelProps) {
+  const headingRef = useRef<HTMLHeadingElement>(null);
+  useEffect(() => {
+    headingRef.current?.focus();
+  }, []);
+
   return (
     <div lang={lang} className="mx-auto max-w-5xl space-y-4 px-4 py-12">
-      <h1 className="text-display font-bold uppercase">{title}</h1>
+      <h1 ref={headingRef} tabIndex={-1} className="text-display font-bold uppercase">
+        {title}
+      </h1>
       <p role="alert" className="max-w-prose text-lg">
         {message}
       </p>

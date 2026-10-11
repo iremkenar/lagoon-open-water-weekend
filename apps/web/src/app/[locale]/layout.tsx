@@ -5,6 +5,7 @@ import { cookies } from 'next/headers';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
+import { NavStateProvider } from '../../components/NavState';
 import { PathLanguageSwitch } from '../../components/PathLanguageSwitch';
 import { SiteNav } from '../../components/SiteNav';
 import { localeLabels } from '../../i18n/locales';
@@ -47,38 +48,40 @@ export default async function LocaleLayout({
       <body className="min-h-screen antialiased">
         <SkipLink>{t('a11y.skipToContent')}</SkipLink>
         <NextIntlClientProvider locale={locale} messages={{ error: messages.error }}>
-          <header className="border-border-strong border-b">
-            <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-start sm:justify-between">
-              <div className="flex flex-col gap-2">
-                <SiteNav
-                  label={t('nav.label')}
-                  links={[
-                    { href: `/${locale}`, label: t('nav.home') },
-                    { href: `/${locale}/courses`, label: t('nav.courses') },
-                    { href: `/${locale}/schedule`, label: t('nav.schedule') },
-                  ]}
-                />
-                <PathLanguageSwitch
-                  label={t('language.label')}
-                  current={locale}
-                  languages={routing.locales.map((code) => ({ code, label: localeLabels[code] }))}
+          <NavStateProvider>
+            <header className="border-border-strong border-b">
+              <div className="mx-auto flex max-w-5xl flex-col gap-4 px-4 py-4 sm:flex-row sm:items-start sm:justify-between">
+                <div className="flex flex-col gap-2">
+                  <SiteNav
+                    label={t('nav.label')}
+                    links={[
+                      { href: `/${locale}`, label: t('nav.home') },
+                      { href: `/${locale}/courses`, label: t('nav.courses') },
+                      { href: `/${locale}/schedule`, label: t('nav.schedule') },
+                    ]}
+                  />
+                  <PathLanguageSwitch
+                    label={t('language.label')}
+                    current={locale}
+                    languages={routing.locales.map((code) => ({ code, label: localeLabels[code] }))}
+                  />
+                </div>
+                <ThemeSwitch
+                  legend={t('theme.legend')}
+                  initial={theme ?? 'system'}
+                  labels={{
+                    system: t('theme.system'),
+                    light: t('theme.light'),
+                    dark: t('theme.dark'),
+                    'high-contrast': t('theme.highContrast'),
+                  }}
                 />
               </div>
-              <ThemeSwitch
-                legend={t('theme.legend')}
-                initial={theme ?? 'system'}
-                labels={{
-                  system: t('theme.system'),
-                  light: t('theme.light'),
-                  dark: t('theme.dark'),
-                  'high-contrast': t('theme.highContrast'),
-                }}
-              />
-            </div>
-          </header>
-          <main id="main-content" tabIndex={-1}>
-            {children}
-          </main>
+            </header>
+            <main id="main-content" tabIndex={-1}>
+              {children}
+            </main>
+          </NavStateProvider>
         </NextIntlClientProvider>
       </body>
     </html>

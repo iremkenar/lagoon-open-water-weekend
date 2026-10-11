@@ -3,7 +3,7 @@
 import { ErrorPanel } from '@lagoon/ui';
 import { useLocale, useTranslations } from 'next-intl';
 import { useRouter } from 'next/navigation';
-import { startTransition } from 'react';
+import { startTransition, useEffect } from 'react';
 
 export interface RouteErrorProps {
   error: Error & { digest?: string };
@@ -14,6 +14,13 @@ export function RouteError({ error, reset }: RouteErrorProps) {
   const t = useTranslations();
   const locale = useLocale();
   const router = useRouter();
+
+  useEffect(
+    () => () => {
+      document.getElementById('main-content')?.focus();
+    },
+    [],
+  );
 
   const retry = () => {
     startTransition(() => {
