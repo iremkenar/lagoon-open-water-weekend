@@ -4,9 +4,17 @@
     "demoNotice": "Yalnızca demo. Bu bir zamanlama veya güvenlik sistemi değildir."
   },
   "home": {
-    "description": "Ölüdeniz'de bir açık su yüzme hafta sonu. Bu geçici sayfa tasarım temelini gösterir.",
-    "intro": "Geçici ana sayfa. Parkurlar, program ve sonuçlar sonraki adımlarda gelecek.",
-    "eyebrow": "Ölüdeniz açık su demosu"
+    "description": "Ölüdeniz'de dört zamanlı yarış, bir çocuk eğlence yüzmesi ve iki akşam etkinliği içeren bir açık su yüzme hafta sonu. Yalnızca demo.",
+    "eyebrow": "Ölüdeniz açık su demosu",
+    "lead": "Lagünde ve kıyı boyunca dört zamanlı yarış, ayrıca çocuklar için eğlence yüzmesi. Bir parkur seçin ya da programa göz atın.",
+    "coursesHeading": "Parkurlar",
+    "keyDatesHeading": "Önemli tarihler",
+    "tileCoursesTitle": "Parkurlar",
+    "tileCoursesText": "Mesafeler, kurallar ve başlangıç saatleri",
+    "tileScheduleTitle": "Program",
+    "tileScheduleText": "Cumadan pazara bir bakışta",
+    "loadingCourses": "Parkurlar yükleniyor",
+    "loadingKeyDates": "Önemli tarihler yükleniyor"
   },
   "notFound": {
     "title": "Sayfa bulunamadı",
@@ -26,25 +34,72 @@
   "language": {
     "label": "Dil"
   },
-  "components": {
-    "heading": "Temel bileşenler",
-    "primaryButton": "Birincil eylem",
-    "secondaryButton": "İkincil eylem"
+  "nav": {
+    "label": "Ana gezinme",
+    "home": "Ana sayfa",
+    "courses": "Parkurlar",
+    "schedule": "Program",
+    "breadcrumb": "Sayfa yolu"
   },
-  "results": {
-    "caption": "Örnek sonuçlar (yapay veri)",
-    "rank": "Sıra",
-    "bib": "Göğüs no",
-    "name": "Ad",
-    "ageGroup": "Yaş grubu",
-    "time": "Süre",
-    "timeBehind": "Fark",
-    "empty": "değer yok",
-    "status": {
-      "DNF": "Bitirmedi",
-      "DNS": "Başlamadı",
-      "DSQ": "Diskalifiye",
-      "OTL": "Süre sınırı aşıldı"
-    }
+  "schedule": {
+    "title": "Program",
+    "lead": "Cumadan pazara. Tüm saatler etkinliğin yerel saatidir: {zone}.",
+    "loading": "Program yükleniyor",
+    "timeTbd": "Saat daha sonra duyurulacak",
+    "noSessions": "Bu gün için etkinlik yok"
+  },
+  "courses": {
+    "title": "Parkurlar",
+    "lead": "Bir mesafe seçin. Her kartta yarışın güncel durumu görünür.",
+    "empty": "Henüz yayımlanmış parkur yok"
+  },
+  "course": {
+    "distance": "Mesafe",
+    "startLocation": "Başlangıç",
+    "finishLocation": "Bitiş",
+    "startTime": "Başlangıç saati",
+    "timeLimit": "Süre sınırı",
+    "noTimeLimit": "Süre sınırı yok",
+    "ages": "Yaş",
+    "agesFrom": "{min} yaş ve üzeri",
+    "agesBetween": "{min}–{max} yaş",
+    "buoy": "Yüzme şamandırası",
+    "buoyMandatory": "Zorunlu",
+    "buoyNotRequired": "Gerekmez",
+    "timing": "Zamanlama",
+    "timed": "Zamanlı",
+    "untimed": "Süresiz, yalnızca bitirenlerin listesi",
+    "otlNote": "{limit} süre sınırını aşan yüzücü sudan çıkarılır ve <otl>OTL</otl> olarak kaydedilir.",
+    "sessionsHeading": "Ne zaman ve nerede",
+    "loadingSessions": "Etkinlikler yükleniyor",
+    "details": "Parkur ayrıntıları",
+    "startTimeTbd": "Başlangıç saati daha sonra duyurulacak",
+    "startsAt": "Başlangıç: {moment}"
+  },
+  "courseStatus": {
+    "upcoming": "Yaklaşıyor",
+    "inProgress": "Devam ediyor",
+    "finished": "Tamamlandı"
+  },
+  "keyDates": {
+    "registrationCloses": "Kayıt kapanışı",
+    "startListsPublished": "Başlangıç listelerinin yayımı",
+    "raceWeekend": "Yarış hafta sonu"
+  },
+  "timeZones": {
+    "Europe/Istanbul": "Türkiye saati"
+  },
+  "time": {
+    "withZone": "{moment} ({zone})"
+  },
+  "error": {
+    "title": "Bir sorun oluştu",
+    "message": "Bu sayfa yüklenemedi. Bağlantınızı kontrol edip yeniden deneyin.",
+    "retry": "Yeniden dene",
+    "home": "Ana sayfaya dön",
+    "reference": "Referans: {code}"
+  },
+  "status": {
+    "OTL": "Süre sınırı aşıldı"
   }
 }

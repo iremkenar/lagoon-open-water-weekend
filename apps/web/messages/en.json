@@ -4,9 +4,17 @@
     "demoNotice": "Demo only. This is not a timing or safety system."
   },
   "home": {
-    "description": "An open-water swim weekend in Ölüdeniz. This placeholder page shows the design foundation.",
-    "intro": "Placeholder home page. Courses, schedule and results arrive in later slices.",
-    "eyebrow": "Ölüdeniz open water demo"
+    "description": "An open-water swim weekend in Ölüdeniz with four timed races, a kids' fun swim and two evening events. Demo only.",
+    "eyebrow": "Ölüdeniz open water demo",
+    "lead": "Four timed races in the lagoon and along the coast, plus a fun swim for kids. Pick a course or check the schedule.",
+    "coursesHeading": "Courses",
+    "keyDatesHeading": "Key dates",
+    "tileCoursesTitle": "Courses",
+    "tileCoursesText": "Distances, rules and start times",
+    "tileScheduleTitle": "Schedule",
+    "tileScheduleText": "Friday to Sunday at a glance",
+    "loadingCourses": "Loading courses",
+    "loadingKeyDates": "Loading key dates"
   },
   "notFound": {
     "title": "Page not found",
@@ -26,25 +34,72 @@
   "language": {
     "label": "Language"
   },
-  "components": {
-    "heading": "Foundation components",
-    "primaryButton": "Primary action",
-    "secondaryButton": "Secondary action"
+  "nav": {
+    "label": "Main",
+    "home": "Home",
+    "courses": "Courses",
+    "schedule": "Schedule",
+    "breadcrumb": "Breadcrumb"
   },
-  "results": {
-    "caption": "Sample results (synthetic data)",
-    "rank": "Rank",
-    "bib": "Bib",
-    "name": "Name",
-    "ageGroup": "Age group",
-    "time": "Time",
-    "timeBehind": "Behind",
-    "empty": "no value",
-    "status": {
-      "DNF": "Did not finish",
-      "DNS": "Did not start",
-      "DSQ": "Disqualified",
-      "OTL": "Over the time limit"
-    }
+  "schedule": {
+    "title": "Schedule",
+    "lead": "Friday to Sunday. All times are local event time: {zone}.",
+    "loading": "Loading the schedule",
+    "timeTbd": "Time to be announced",
+    "noSessions": "No sessions on this day"
+  },
+  "courses": {
+    "title": "Courses",
+    "lead": "Choose a distance. Each card shows the current state of the race.",
+    "empty": "No courses are published yet"
+  },
+  "course": {
+    "distance": "Distance",
+    "startLocation": "Start",
+    "finishLocation": "Finish",
+    "startTime": "Start time",
+    "timeLimit": "Time limit",
+    "noTimeLimit": "No time limit",
+    "ages": "Ages",
+    "agesFrom": "{min} years and over",
+    "agesBetween": "{min} to {max} years",
+    "buoy": "Swim buoy",
+    "buoyMandatory": "Mandatory",
+    "buoyNotRequired": "Not required",
+    "timing": "Timing",
+    "timed": "Timed",
+    "untimed": "Untimed, finisher list only",
+    "otlNote": "A swimmer who passes the time limit of {limit} is taken out of the water and recorded as <otl>OTL</otl>.",
+    "sessionsHeading": "When and where",
+    "loadingSessions": "Loading the sessions",
+    "details": "Course details",
+    "startTimeTbd": "Start time to be announced",
+    "startsAt": "Start: {moment}"
+  },
+  "courseStatus": {
+    "upcoming": "Upcoming",
+    "inProgress": "In progress",
+    "finished": "Finished"
+  },
+  "keyDates": {
+    "registrationCloses": "Registration closes",
+    "startListsPublished": "Start lists published",
+    "raceWeekend": "Race weekend"
+  },
+  "timeZones": {
+    "Europe/Istanbul": "Türkiye time"
+  },
+  "time": {
+    "withZone": "{moment} ({zone})"
+  },
+  "error": {
+    "title": "Something went wrong",
+    "message": "This page could not be loaded. Check your connection and try again.",
+    "retry": "Try again",
+    "home": "Back to the home page",
+    "reference": "Reference: {code}"
+  },
+  "status": {
+    "OTL": "Over the time limit"
   }
 }
