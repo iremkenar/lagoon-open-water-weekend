@@ -20,6 +20,11 @@ export function colourViolations(source: string): string[] {
   return [...new Set(problems)];
 }
 
+const yellowFillAsText = new RegExp(
+  '(?<![\\w-])(?:[\\w-]+:)*(?:text|fill|stroke|decoration)-' +
+    '(?:accent(?!-on-dark)(?![\\w-])|\\[(?:color:)?(?:var\\()?--(?:lg-)?color-accent\\)?\\]|\\((?:color:)?--(?:lg-)?color-accent\\))',
+);
+
 interface OpenTag {
   name: string;
   dark: boolean;
@@ -62,7 +67,7 @@ function yellowTextWithoutDarkWrapper(source: string): number {
     if (!name) continue;
     const end = tagEnd(source, match.index + match[0].length);
     const attributes = source.slice(match.index, end);
-    const dark = /bg-surface-inverse/.test(attributes);
+    const dark = /(?<![\w:-])bg-surface-inverse(?![\w-])/.test(attributes);
     const yellow = /text-accent-on-dark/.test(attributes);
     if (yellow && !dark && !stack.some((t) => t.dark)) violations += 1;
     if (source[end - 1] !== '/') stack.push({ name, dark });
@@ -73,7 +78,7 @@ function yellowTextWithoutDarkWrapper(source: string): number {
 
 export function yellowViolations(source: string): string[] {
   const problems: string[] = [];
-  if (/text-accent(?!-on-dark)/.test(source)) {
+  if (yellowFillAsText.test(source)) {
     problems.push('yellow fill used as a text colour');
   }
   if (/(?<![\w-])color:\s*var\(--(?:lg-)?color-accent\)/.test(source)) {

@@ -41,6 +41,7 @@ export default async function HomePage({ params }: HomeProps) {
           </div>
         </section>
         <ResultsTable
+          lang={locale}
           caption={t('results.caption')}
           headers={{
             rank: t('results.rank'),

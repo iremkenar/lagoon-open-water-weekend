@@ -21,7 +21,7 @@ export function ThemeSwitch({ legend, labels, initial }: ThemeSwitchProps) {
   const [selected, setSelected] = useState<ThemeChoice>(initial);
 
   return (
-    <fieldset role="radiogroup" className="min-w-0">
+    <fieldset className="min-w-0">
       <legend className="mb-2 font-bold">{legend}</legend>
       <div className="flex flex-wrap gap-2">
         {themeChoices.map((choice) => (

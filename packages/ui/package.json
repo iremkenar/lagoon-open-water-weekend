@@ -10,10 +10,12 @@
   },
   "dependencies": {
     "@fontsource/oswald": "5.3.0",
-    "@fontsource/roboto": "5.3.0",
-    "@lagoon/router": "*"
+    "@fontsource/roboto": "5.3.0"
   },
   "peerDependencies": {
     "react": "^19.0.0"
+  },
+  "devDependencies": {
+    "@lagoon/router": "*"
   }
 }

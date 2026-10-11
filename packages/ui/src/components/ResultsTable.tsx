@@ -15,6 +15,7 @@ export interface ResultsTableRow {
 }
 
 export interface ResultsTableProps {
+  lang: string;
   caption: string;
   headers: {
     rank: string;
@@ -34,6 +35,7 @@ const headerClasses =
 const cellClasses = 'px-3 py-2 border-b border-border-strong';
 
 export function ResultsTable({
+  lang,
   caption,
   headers,
   statusLabels,
@@ -48,7 +50,12 @@ export function ResultsTable({
     </>
   );
   const code = (status: StatusCode): ReactNode => (
-    <abbr title={statusLabels[status]}>{status}</abbr>
+    <>
+      <abbr title={statusLabels[status]} lang={lang === 'en' ? undefined : 'en'}>
+        {status}
+      </abbr>
+      <span className="sr-only"> ({statusLabels[status]})</span>
+    </>
   );
 
   const timeCell: { [K in ResultStatus]: (row: ResultsTableRow) => ReactNode } = {
@@ -66,7 +73,7 @@ export function ResultsTable({
       tabIndex={0}
       className="border-border-strong relative max-h-[70vh] overflow-auto rounded-(--lg-radius) border"
     >
-      <table className="w-full border-collapse text-left">
+      <table className="w-full border-separate border-spacing-0 text-left">
         <caption id={captionId} className="px-3 py-2 text-left font-bold">
           {caption}
         </caption>
