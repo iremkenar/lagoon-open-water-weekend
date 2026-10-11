@@ -16,13 +16,25 @@ export function parseHost(value: string | undefined): string {
   return value;
 }
 
+const nowPattern =
+  /^(\d{4})-(\d{2})-(\d{2})T(\d{2}):(\d{2})(?::(\d{2})(?:\.\d+)?)?(?:Z|[+-]\d{2}:\d{2})$/;
+
+function isCalendarMoment(match: RegExpExecArray): boolean {
+  const [year, month, day, hour, minute, second] = match.slice(1).map((part) => Number(part ?? 0));
+  const roundTrip = new Date(Date.UTC(year ?? 0, (month ?? 1) - 1, day, hour, minute, second));
+  return (
+    roundTrip.getUTCMonth() === (month ?? 1) - 1 &&
+    roundTrip.getUTCDate() === day &&
+    roundTrip.getUTCHours() === hour &&
+    roundTrip.getUTCMinutes() === minute
+  );
+}
+
 export function parseNow(value: string | undefined): Date | undefined {
   if (value === undefined || value === '') return undefined;
-  const withOffset = /^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/.test(
-    value,
-  );
+  const match = nowPattern.exec(value);
   const moment = new Date(value);
-  if (!withOffset || Number.isNaN(moment.getTime())) {
+  if (match === null || !isCalendarMoment(match) || Number.isNaN(moment.getTime())) {
     throw new Error(
       `Invalid NOW "${value}": expected a date and time with a UTC offset, such as 2027-06-05T09:00:00+03:00`,
     );
