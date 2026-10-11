@@ -32,7 +32,17 @@ function ageGroupRanks(group: RankedFinisher[]): Map<number, number> {
   return ranks;
 }
 
+function assertUniqueBibs(items: Array<{ bib: number }>, kind: string): void {
+  const seen = new Set<number>();
+  for (const { bib } of items) {
+    if (seen.has(bib)) throw new Error(`Duplicate ${kind} bib ${bib}`);
+    seen.add(bib);
+  }
+}
+
 export function classifyStandings(entrants: Entrant[], results: Result[]): Standing[] {
+  assertUniqueBibs(entrants, 'entrant');
+  assertUniqueBibs(results, 'result');
   const entrantByBib = new Map(entrants.map((e) => [e.bib, e]));
   const ranked = rankFinishers(results).map((finisher) => {
     const entrant = entrantByBib.get(finisher.bib);
