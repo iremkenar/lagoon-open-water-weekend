@@ -43,7 +43,7 @@ describe('sessionSchema', () => {
     expect(sessionSchema.safeParse({ ...session, courseId: null }).success).toBe(true);
   });
 
-  it.each(['24:00', '12:60', '99:99', '8:30'])('rejects the time "%s"', (time) => {
+  it.each(['24:00', '12:60', '25:61', '99:99', '8:30'])('rejects the time "%s"', (time) => {
     expect(sessionSchema.safeParse({ ...session, time }).success).toBe(false);
   });
 

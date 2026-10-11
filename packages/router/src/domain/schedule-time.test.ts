@@ -83,3 +83,42 @@ describe('zonedInstant around clock changes', () => {
     }
   });
 });
+
+describe('zonedInstant in a zone with a 30-minute clock change', () => {
+  const zone = 'Australia/Lord_Howe';
+
+  it('rejects a time inside the half-hour spring-forward gap', () => {
+    expect(() => zonedInstant('2027-10-03', '02:15', zone)).toThrow('does not exist');
+  });
+
+  it('accepts the minutes either side of the half-hour gap', () => {
+    expect(zonedInstant('2027-10-03', '01:59', zone)).toBe('2027-10-03T01:59:00+10:30');
+    expect(zonedInstant('2027-10-03', '02:30', zone)).toBe('2027-10-03T02:30:00+11:00');
+  });
+
+  it('rejects a time inside the repeated half hour', () => {
+    expect(() => zonedInstant('2027-04-04', '01:45', zone)).toThrow('is ambiguous');
+  });
+
+  it('accepts the minutes either side of the repeated half hour', () => {
+    expect(zonedInstant('2027-04-04', '01:29', zone)).toBe('2027-04-04T01:29:00+11:00');
+    expect(zonedInstant('2027-04-04', '02:00', zone)).toBe('2027-04-04T02:00:00+10:30');
+  });
+});
+
+describe('zonedInstant with malformed input', () => {
+  it.each(['2027-02-30', '2027-13-01', '2027-5-29', 'tomorrow', ''])(
+    'rejects the date "%s"',
+    (date) => {
+      expect(() => zonedInstant(date, '08:30', 'Europe/Istanbul')).toThrow(
+        'is not a calendar date',
+      );
+    },
+  );
+
+  it.each(['24:00', '25:61', '8:30', '08:60', 'noon', ''])('rejects the time "%s"', (time) => {
+    expect(() => zonedInstant('2027-05-29', time, 'Europe/Istanbul')).toThrow(
+      'is not a time between 00:00 and 23:59',
+    );
+  });
+});

@@ -160,3 +160,23 @@ describe('readConfig test settings', () => {
     });
   });
 });
+
+describe('start-up messages stay on one line', () => {
+  const hostile = '1\nsecond line\r\nthird';
+
+  it.each([
+    ['NOW', () => parseNow(hostile)],
+    ['TEST_API_DELAY_MS', () => parseDelayMs(hostile)],
+    ['TEST_CONTROLS', () => parseTestControls(hostile)],
+    ['the TEST_CONTROLS requirement', () => readConfig({ TEST_CONTROLS: hostile })],
+  ])('for an invalid value of %s', (_name, run) => {
+    let message = '';
+    try {
+      run();
+    } catch (error) {
+      message = (error as Error).message;
+    }
+    expect(message).not.toBe('');
+    expect(message).not.toMatch(/[\r\n]/);
+  });
+});
