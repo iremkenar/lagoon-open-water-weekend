@@ -1,0 +1,198 @@
+// @vitest-environment jsdom
+import { readFileSync } from 'node:fs';
+import { join } from 'node:path';
+import { Suspense } from 'react';
+import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { courseFinished } from './fixtures.test-helper';
+import { elementsOf, type FoundElement } from './element-tree.test-helper';
+
+vi.mock('server-only', () => ({}));
+vi.mock('next-intl/server', async () => (await import('./intl-server.test-helper')).intlServerMock);
+
+const notFoundSignal = Object.assign(new Error('NEXT_HTTP_ERROR_FALLBACK;404'), {
+  digest: 'NEXT_HTTP_ERROR_FALLBACK;404',
+});
+vi.mock('next/navigation', () => ({
+  notFound: () => {
+    throw notFoundSignal;
+  },
+}));
+
+const api = { getCourse: vi.fn(), getEvent: vi.fn() };
+vi.mock('./lib/api', () => ({
+  getCourse: (id: string) => api.getCourse(id),
+  getEvent: () => api.getEvent(),
+}));
+
+import CoursePage from './app/[locale]/courses/[courseId]/page';
+import CoursesPage from './app/[locale]/courses/page';
+import HomePage from './app/[locale]/page';
+import SchedulePage from './app/[locale]/schedule/page';
+
+const name = (e: FoundElement) => (typeof e.type === 'function' ? e.type.name : '');
+const named = (tree: FoundElement[], wanted: string) => tree.filter((e) => name(e) === wanted);
+const suspended = (tree: FoundElement[]) => tree.filter((e) => e.type === Suspense);
+
+async function homeTree(locale = 'en') {
+  return elementsOf(await HomePage({ params: Promise.resolve({ locale }) }));
+}
+async function coursesTree(locale = 'en') {
+  return elementsOf(await CoursesPage({ params: Promise.resolve({ locale }) }));
+}
+async function scheduleTree(locale = 'en') {
+  return elementsOf(await SchedulePage({ params: Promise.resolve({ locale }) }));
+}
+async function courseTree(courseId: string, locale = 'en') {
+  return elementsOf(await CoursePage({ params: Promise.resolve({ locale, courseId }) }));
+}
+
+function fallbackLabel(boundary: FoundElement): unknown {
+  const fallback = boundary.props.fallback as { props: { label: string } };
+  return fallback.props.label;
+}
+
+beforeEach(() => {
+  api.getCourse.mockReset();
+  api.getEvent.mockReset();
+  api.getEvent.mockResolvedValue({ timeZone: 'Europe/Istanbul' });
+});
+
+describe.each([
+  ['home', (locale: string) => HomePage({ params: Promise.resolve({ locale }) })],
+  ['courses', (locale: string) => CoursesPage({ params: Promise.resolve({ locale }) })],
+  ['schedule', (locale: string) => SchedulePage({ params: Promise.resolve({ locale }) })],
+])('the %s page', (_name, render) => {
+  it.each(['de', 'EN', ''])('answers 404 for the locale "%s"', async (locale) => {
+    await expect(render(locale)).rejects.toBe(notFoundSignal);
+  });
+});
+
+describe('the home page', () => {
+  it('has the event name as its one level-one heading, from the message file', async () => {
+    const heroes = named(await homeTree(), 'Hero');
+    expect(heroes).toHaveLength(1);
+    expect(heroes[0]?.props.title).toBe('Lagoon Open Water Weekend');
+  });
+
+  it('offers two large entry tiles, to the courses and the schedule in the same language', async () => {
+    const tiles = named(await homeTree('tr'), 'EntryTile');
+    expect(tiles.map((t) => t.props.href)).toEqual(['/tr/courses', '/tr/schedule']);
+    expect(tiles.map((t) => t.props.title)).toEqual(['Parkurlar', 'Program']);
+  });
+
+  it('streams the course cards and the key dates, each behind its own loading skeleton', async () => {
+    const tree = await homeTree();
+    const boundaries = suspended(tree);
+    expect(boundaries.map(fallbackLabel)).toEqual(['Loading courses', 'Loading key dates']);
+    for (const boundary of boundaries) {
+      expect(name(elementsOf(boundary.props.fallback)[0] as FoundElement)).toBe('Skeleton');
+    }
+    expect(named(tree, 'CourseCards')[0]?.props.locale).toBe('en');
+    expect(named(tree, 'KeyDatesSection')[0]?.props.locale).toBe('en');
+  });
+
+  it('shows the demo notice and no sample results', async () => {
+    const tree = await homeTree();
+    expect(named(tree, 'ResultsTable')).toHaveLength(0);
+    expect(JSON.stringify(tree.map((e) => e.props.children))).toContain(
+      'Demo only. This is not a timing or safety system.',
+    );
+  });
+});
+
+describe('the courses page', () => {
+  it('has a compact hero with the page title and a lead', async () => {
+    const [hero] = named(await coursesTree('tr'), 'Hero');
+    expect(hero?.props.title).toBe('Parkurlar');
+    expect(hero?.props.compact).toBe(true);
+    expect(hero?.props.lead).toBe('Bir mesafe seçin. Her kartta yarışın güncel durumu görünür.');
+  });
+
+  it('streams the course cards behind a skeleton, with card headings one level under the page title', async () => {
+    const tree = await coursesTree();
+    expect(suspended(tree).map(fallbackLabel)).toEqual(['Loading courses']);
+    const [cards] = named(tree, 'CourseCards');
+    expect(cards?.props.headingLevel).toBe(2);
+    expect(cards?.props.locale).toBe('en');
+  });
+});
+
+describe('the schedule page', () => {
+  it('has a compact hero titled Schedule', async () => {
+    const [hero] = named(await scheduleTree(), 'Hero');
+    expect(hero?.props.title).toBe('Schedule');
+    expect(hero?.props.compact).toBe(true);
+  });
+
+  it('streams the days behind a skeleton', async () => {
+    const tree = await scheduleTree('tr');
+    expect(suspended(tree).map(fallbackLabel)).toEqual(['Program yükleniyor']);
+    expect(named(tree, 'ScheduleSection')[0]?.props.locale).toBe('tr');
+  });
+});
+
+describe('the course page', () => {
+  beforeEach(() => {
+    api.getCourse.mockResolvedValue(courseFinished);
+  });
+
+  it('asks the API for the course in the address', async () => {
+    await courseTree('1500m');
+    expect(api.getCourse).toHaveBeenCalledWith('1500m');
+  });
+
+  it('answers 404 for an unknown course', async () => {
+    api.getCourse.mockRejectedValue(notFoundSignal);
+    await expect(courseTree('nope')).rejects.toBe(notFoundSignal);
+  });
+
+  it('answers 404 for an unsupported locale without asking the API', async () => {
+    await expect(courseTree('1500m', 'de')).rejects.toBe(notFoundSignal);
+    expect(api.getCourse).not.toHaveBeenCalled();
+  });
+
+  it('lets any other failure reach the error page', async () => {
+    api.getCourse.mockRejectedValue(new Error('down'));
+    await expect(courseTree('1500m')).rejects.toThrow('down');
+  });
+
+  it('titles the page with the course name in the page language', async () => {
+    expect(named(await courseTree('1500m'), 'Hero')[0]?.props.title).toBe('1.5 km swim');
+    expect(named(await courseTree('1500m', 'tr'), 'Hero')[0]?.props.title).toBe('1,5 km yüzme');
+  });
+
+  it('shows a breadcrumb trail from the home page through the courses', async () => {
+    const [crumbs] = named(await courseTree('1500m'), 'Breadcrumbs');
+    expect(crumbs?.props.label).toBe('Breadcrumb');
+    expect(crumbs?.props.items).toEqual([
+      { label: 'Home', href: '/en' },
+      { label: 'Courses', href: '/en/courses' },
+      { label: '1.5 km swim' },
+    ]);
+  });
+
+  it('shows the details, and streams the sessions behind a skeleton', async () => {
+    const tree = await courseTree('1500m');
+    expect(named(tree, 'CourseDetails')[0]?.props.course).toEqual(courseFinished);
+    expect(suspended(tree).map(fallbackLabel)).toEqual(['Loading the sessions']);
+    expect(named(tree, 'CourseSessions')[0]?.props).toMatchObject({
+      courseId: '1500m',
+      locale: 'en',
+    });
+  });
+});
+
+describe('the error pages', () => {
+  const routes = [
+    'app/[locale]/error.tsx',
+    'app/[locale]/schedule/error.tsx',
+    'app/[locale]/courses/error.tsx',
+    'app/[locale]/courses/[courseId]/error.tsx',
+  ];
+
+  it.each(routes)('%s is a client component that shows the shared error page', (route) => {
+    const source = readFileSync(join(import.meta.dirname, route), 'utf8');
+    expect(source.trimStart().startsWith("'use client'")).toBe(true);
+    expect(source).toMatch(/RouteError as default|export default function[\s\S]*RouteError/);
+  });
+});
