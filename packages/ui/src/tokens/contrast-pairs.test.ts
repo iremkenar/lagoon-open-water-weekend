@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contrastRatio, relativeLuminance } from '../contrast';
 import { findBlock, parseCssBlocks, readTokensCss } from './css-blocks.test-helper';
-import { contrastPairs, requiredRatio } from './contrast-pairs';
+import { contrastPairs, iconButtonStates, requiredRatio } from './contrast-pairs';
 import { themeNames, tokenNames, type ThemeName } from './tokens';
 
 const blocks = parseCssBlocks(readTokensCss());
@@ -111,5 +111,48 @@ describe('focus ring', () => {
   it('is checked as a non-text component at 3:1 or better in every theme', () => {
     for (const pair of ringPairs) expect(pair.kind).toBe('ui');
     for (const theme of themeNames) expect(requiredRatio(theme, 'ui')).toBeGreaterThanOrEqual(3);
+  });
+});
+
+describe('icon buttons of the theme switch', () => {
+  const states = Object.keys(iconButtonStates) as (keyof typeof iconButtonStates)[];
+
+  it('are described in the unpressed, pressed and focused states', () => {
+    expect(states).toEqual(['unpressed', 'pressed', 'focused']);
+  });
+
+  for (const state of states) {
+    for (const theme of themeNames) {
+      for (const pair of iconButtonStates[state]) {
+        const needed = requiredRatio(theme, pair.kind);
+        it(`${state}, ${theme}: ${pair.foreground} on ${pair.background} reaches ${needed}:1`, () => {
+          expect(
+            contrastRatio(colour(theme, pair.foreground), colour(theme, pair.background)),
+          ).toBeGreaterThanOrEqual(needed);
+        });
+      }
+    }
+  }
+
+  it('checks the icon and the border when unpressed, the ink and the border when pressed, and the ring when focused', () => {
+    const tokens = (state: keyof typeof iconButtonStates) =>
+      iconButtonStates[state].map((p) => `${p.foreground}|${p.background}`);
+    expect(tokens('unpressed')).toEqual([
+      '--lg-color-text|--lg-color-surface',
+      '--lg-color-border-strong|--lg-color-surface',
+    ]);
+    expect(tokens('pressed')).toEqual([
+      '--lg-color-on-accent|--lg-color-accent',
+      '--lg-color-button-border|--lg-color-surface',
+    ]);
+    expect(tokens('focused')).toEqual(['--lg-color-focus-ring|--lg-color-surface']);
+  });
+
+  it('treats every part as a non-text interface part, held to 7:1 in high contrast', () => {
+    for (const state of states) {
+      for (const pair of iconButtonStates[state]) expect(pair.kind).toBe('ui');
+    }
+    expect(requiredRatio('high-contrast', 'ui')).toBe(7);
+    expect(requiredRatio('light', 'ui')).toBe(3);
   });
 });

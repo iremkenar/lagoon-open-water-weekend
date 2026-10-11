@@ -2,7 +2,7 @@ import { describe, expect, it } from 'vitest';
 import { createCaller } from './router';
 import { createTestStore } from './test-store.test-helper';
 
-const caller = createCaller({ store: createTestStore() });
+const caller = createCaller({ store: createTestStore(), now: () => new Date() });
 
 describe('results.standings', () => {
   it('returns ranked finishers with time behind and age-group ranks', async () => {
@@ -65,7 +65,10 @@ describe('results.standings', () => {
   });
 
   it('fails when a finisher has no entrant', async () => {
-    const broken = createCaller({ store: createTestStore({ listEntrants: () => [] }) });
+    const broken = createCaller({
+      store: createTestStore({ listEntrants: () => [] }),
+      now: () => new Date(),
+    });
     await expect(broken.results.standings({ courseId: 'c3' })).rejects.toMatchObject({
       code: 'INTERNAL_SERVER_ERROR',
     });

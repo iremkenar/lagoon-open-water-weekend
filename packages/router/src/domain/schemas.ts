@@ -1,5 +1,6 @@
 import { z } from 'zod';
 import { resultStatusSchema } from '../status';
+import { localizedTextSchema } from './localized';
 
 export const daySchema = z.enum(['friday', 'saturday', 'sunday']);
 export type Day = z.infer<typeof daySchema>;
@@ -9,10 +10,11 @@ export const sessionSchema = z.object({
   day: daySchema,
   time: z
     .string()
-    .regex(/^\d{2}:\d{2}$/)
+    .regex(/^([01]\d|2[0-3]):[0-5]\d$/)
     .nullable(),
-  title: z.string(),
-  location: z.string(),
+  title: localizedTextSchema,
+  location: localizedTextSchema,
+  courseId: z.string().nullable(),
 });
 export type Session = z.infer<typeof sessionSchema>;
 

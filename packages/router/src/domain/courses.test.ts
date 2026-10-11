@@ -3,7 +3,10 @@ import { courseSchema, statusForFinish, type Course } from './courses';
 
 const course: Course = {
   id: 'c1',
-  title: 'Test course',
+  title: { tr: 'Deneme parkuru', en: 'Test course' },
+  description: { tr: 'Bir deneme parkuru', en: 'A test course' },
+  startLocation: { tr: 'Plaj', en: 'Beach' },
+  finishLocation: { tr: 'Plaj', en: 'Beach' },
   distanceMeters: 1500,
   timeLimitSeconds: 4500,
   minimumAge: 14,
@@ -13,6 +16,15 @@ const course: Course = {
 };
 
 describe('courseSchema', () => {
+  it.each(['title', 'description', 'startLocation', 'finishLocation'] as const)(
+    'requires %s in both languages',
+    (field) => {
+      expect(courseSchema.safeParse({ ...course, [field]: { en: 'Only English' } }).success).toBe(
+        false,
+      );
+    },
+  );
+
   it('accepts a timed course with a time limit', () => {
     expect(courseSchema.safeParse(course).success).toBe(true);
   });

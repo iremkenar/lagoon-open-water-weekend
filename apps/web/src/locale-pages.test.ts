@@ -12,9 +12,10 @@ vi.mock('next/headers', () => ({
 vi.mock('next-intl/server', () => ({
   setRequestLocale: vi.fn(),
   getTranslations: vi.fn(async () => (key: string) => key),
+  getMessages: vi.fn(async () => ({ error: { title: 'T' }, home: { eyebrow: 'E' }, nav: {} })),
 }));
 
-import LocaleLayout from './app/[locale]/layout';
+import LocaleLayout, { generateMetadata as layoutMetadata } from './app/[locale]/layout';
 import GlobalNotFound, { metadata } from './app/global-not-found';
 import { elementsOf } from './element-tree.test-helper';
 import en from '../messages/en.json';
@@ -110,6 +111,19 @@ describe('global not-found document structure', () => {
   });
 });
 
+describe('locale layout metadata', () => {
+  it('keeps every page, including the not-found and error pages, out of search engines unless indexing is on', async () => {
+    delete process.env.ALLOW_INDEXING;
+    const off = await layoutMetadata({ params: Promise.resolve({ locale: 'en' }) });
+    expect(off.robots).toEqual({ index: false, follow: false });
+    process.env.ALLOW_INDEXING = '1';
+    process.env.SITE_URL = 'https://lagoon.example';
+    const on = await layoutMetadata({ params: Promise.resolve({ locale: 'en' }) });
+    expect(on.robots).toEqual({ index: true, follow: true });
+    delete process.env.ALLOW_INDEXING;
+  });
+});
+
 describe('locale layout chrome', () => {
   async function tree(locale = 'tr') {
     const element = await LocaleLayout({
@@ -157,11 +171,87 @@ describe('locale layout chrome', () => {
     const { found } = await tree('tr');
     const named = (name: string) =>
       found.find((e) => typeof e.type === 'function' && e.type.name === name);
-    expect(named('LanguageSwitch')?.props.current).toBe('tr');
-    expect(named('LanguageSwitch')?.props.languages).toEqual([
-      { code: 'tr', label: 'Türkçe', href: '/tr' },
-      { code: 'en', label: 'English', href: '/en' },
+    expect(named('PathLanguageSwitch')?.props.current).toBe('tr');
+    expect(named('PathLanguageSwitch')?.props.languages).toEqual([
+      { code: 'tr', label: 'Türkçe' },
+      { code: 'en', label: 'English' },
     ]);
     expect(named('ThemeSwitch')?.props.initial).toBe('dark');
+  });
+
+  it('offers the site navigation with links to the home, courses and schedule pages of the locale', async () => {
+    const { found } = await tree('tr');
+    const nav = found.find((e) => typeof e.type === 'function' && e.type.name === 'SiteNav');
+    expect(nav?.props.label).toBe('nav.label');
+    expect(nav?.props.links).toEqual([
+      { href: '/tr', label: 'nav.home' },
+      { href: '/tr/courses', label: 'nav.courses' },
+      { href: '/tr/schedule', label: 'nav.schedule' },
+    ]);
+  });
+
+  it('puts the navigation on the left and the language and theme switches together at the right end of one row from 640 px up', async () => {
+    const { found } = await tree('en');
+    const row = found.find(
+      (e) => typeof e.props.className === 'string' && e.props.className.includes('sm:flex-nowrap'),
+    );
+    expect(row).toBeDefined();
+    const classes = String(row?.props.className).split(/\s+/);
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        'flex',
+        'flex-wrap',
+        'items-center',
+        'justify-between',
+        'sm:flex-nowrap',
+        'gap-y-2',
+      ]),
+    );
+    const children = (
+      Array.isArray(row?.props.children) ? row?.props.children : [row?.props.children]
+    ) as { type: unknown; props: Record<string, unknown> }[];
+    const [nav, right] = children;
+    expect(typeof nav?.type === 'function' && nav.type.name).toBe('SiteNav');
+    const rightNames = elementsOf(right).map((e) =>
+      typeof e.type === 'function' ? e.type.name : '',
+    );
+    expect(
+      String((right as { props: { className?: string } }).props.className).split(/\s+/),
+    ).toEqual(expect.arrayContaining(['ml-auto', 'gap-3']));
+    expect(rightNames.indexOf('PathLanguageSwitch')).toBeGreaterThan(-1);
+    expect(rightNames.indexOf('ThemeSwitch')).toBeGreaterThan(
+      rightNames.indexOf('PathLanguageSwitch'),
+    );
+  });
+
+  it('keeps the skip link before the header, so it stays first in the tab order', async () => {
+    const { found } = await tree('en');
+    const body = found.find((e) => e.type === 'body');
+    const order = elementsOf(body?.props.children).map((e) =>
+      typeof e.type === 'function' ? e.type.name : String(e.type),
+    );
+    expect(order.indexOf('SkipLink')).toBe(0);
+    expect(order.indexOf('SkipLink')).toBeLessThan(order.indexOf('header'));
+  });
+
+  it('lets the page-not-found content switch off the current-page mark in the navigation', async () => {
+    const { found } = await tree('en');
+    const provider = found.find(
+      (e) => typeof e.type === 'function' && e.type.name === 'NavStateProvider',
+    );
+    const inside = elementsOf(provider?.props.children);
+    expect(inside.some((e) => typeof e.type === 'function' && e.type.name === 'SiteNav')).toBe(
+      true,
+    );
+    expect(inside.some((e) => e.type === 'main')).toBe(true);
+  });
+
+  it('gives client components only the error messages, not the whole message file', async () => {
+    const { found } = await tree('en');
+    const provider = found.find(
+      (e) => typeof e.type === 'function' && e.type.name === 'NextIntlClientProvider',
+    );
+    expect(provider?.props.locale).toBe('en');
+    expect(provider?.props.messages).toEqual({ error: { title: 'T' } });
   });
 });

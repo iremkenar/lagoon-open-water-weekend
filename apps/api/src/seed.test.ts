@@ -111,7 +111,7 @@ describe('seed entrants and results', () => {
 });
 
 describe('standings from the seed', () => {
-  const caller = createCaller({ store: createStore() });
+  const caller = createCaller({ store: createStore(), now: () => new Date() });
 
   it.each(timedIndividualCourseIds)('classifies every finisher on %s', async (courseId) => {
     const { finishers, nonFinishers } = await caller.results.standings({ courseId });

@@ -4,8 +4,18 @@ export type { Context, Store } from './context';
 export {
   ageBands,
   ageGroupFor,
+  assertSessionsFitEvent,
   classifyStandings,
   courseSchema,
+  courseStatus,
+  courseStatusSchema,
+  courseViewSchema,
+  eventSchema,
+  localizedTextSchema,
+  pickLocalized,
+  raceWeekend,
+  untimedWindowSeconds,
+  zonedInstant,
   daySchema,
   entrantSchema,
   isEligible,
@@ -18,14 +28,19 @@ export {
 } from './domain';
 export type {
   Course,
+  CourseStatus,
+  CourseView,
   Day,
   Entrant,
+  EventInfo,
+  LocalizedText,
   NonFinisher,
   RankedFinisher,
   Result,
   Session,
   Sex,
   Standing,
+  TextLanguage,
 } from './domain';
 export { assertNever, isRanked, matchResultStatus, resultStatusSchema } from './status';
 export type { ResultStatus } from './status';

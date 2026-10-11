@@ -20,7 +20,10 @@ Use `next-intl` with `localePrefix: 'always'`, the locales `tr` and `en`, and `e
 - Good: tests require identical keys in both files, no empty or untranslated values, every used key to exist and every key to be used.
 - Bad: one more runtime dependency, and tests need `next-intl` inlined by Vitest because it imports `next/server` without an extension.
 - Bad: `/de` is treated as a path under the default locale, so it redirects to `/en/de` and answers 404.
-- Bad: the language switch links to each locale's home page until a current-path helper exists.
+- Bad: the language switch links to each locale's home page until a current-path helper exists. *(Superseded on 2026-10-11: the switch now keeps the current page; see the note below.)*
+
+## Update, 2026-10-11
+The language switch now keeps the visitor on the same page: `PathLanguageSwitch` swaps the locale prefix of the current path, so `/en/courses/3km` links to `/tr/courses/3km`. It is a client component that reads the pathname, and a path without a locale prefix links to the home page of each language. The text above is left as written at the time.
 
 ## Links
 - [`apps/web/src/i18n/`](../../apps/web/src/i18n), [`apps/web/src/proxy.ts`](../../apps/web/src/proxy.ts), [`apps/web/messages/`](../../apps/web/messages)

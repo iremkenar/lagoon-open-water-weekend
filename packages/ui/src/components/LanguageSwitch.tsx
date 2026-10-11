@@ -10,10 +10,13 @@ export interface LanguageSwitchProps {
   languages: readonly LanguageOption[];
 }
 
+const linkClasses =
+  "relative inline-flex h-8 w-8 items-center justify-center text-base underline-offset-4 before:absolute before:-inset-1.5 before:content-['']";
+
 export function LanguageSwitch({ label, current, languages }: LanguageSwitchProps) {
   return (
     <nav aria-label={label}>
-      <ul className="flex flex-wrap gap-2">
+      <ul className="flex gap-3">
         {languages.map((language) => {
           const isCurrent = language.code === current;
           return (
@@ -21,15 +24,12 @@ export function LanguageSwitch({ label, current, languages }: LanguageSwitchProp
               <a
                 href={language.href}
                 lang={language.code}
+                aria-label={`${language.code.toUpperCase()} ${language.label}`}
                 hrefLang={language.code}
                 aria-current={isCurrent ? 'true' : undefined}
-                className={`inline-flex min-h-(--lg-space-touch) min-w-(--lg-space-touch) items-center justify-center rounded-(--lg-radius) border-2 px-4 py-2 font-bold ${
-                  isCurrent
-                    ? 'bg-accent text-on-accent border-button-border'
-                    : 'bg-surface text-fg border-border-strong underline'
-                }`}
+                className={`${linkClasses} ${isCurrent ? 'font-bold underline' : 'hover:underline'}`}
               >
-                {language.label}
+                {language.code.toUpperCase()}
               </a>
             </li>
           );

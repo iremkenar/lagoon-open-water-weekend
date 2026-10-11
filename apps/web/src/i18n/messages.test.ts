@@ -5,7 +5,7 @@ import { locales } from './locales';
 
 type Tree = { [key: string]: string | Tree };
 
-const sameInEveryLanguage = new Set(['site.name']);
+const sameInEveryLanguage = new Set(['site.name', 'time.withZone']);
 
 function load(locale: string): Tree {
   const path = join(import.meta.dirname, '..', '..', 'messages', `${locale}.json`);
@@ -50,4 +50,17 @@ describe('message files', () => {
       expect(tr[key], key).not.toBe(en[key]);
     }
   });
+});
+
+describe('copy that the data owns', () => {
+  it.each(['home.description', 'home.lead'])(
+    '%s states no counts that the schedule could change',
+    (key) => {
+      for (const locale of locales) {
+        expect(flat[locale]?.[key] ?? '', `${locale}: ${key}`).not.toMatch(
+          /\b(two|three|four|five|six|iki|üç|dört|beş|altı|\d+)\b/i,
+        );
+      }
+    },
+  );
 });

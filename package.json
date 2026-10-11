@@ -23,6 +23,7 @@
     "capture:home": "npm run build -w @lagoon/web && node scripts/capture-home.mjs"
   },
   "devDependencies": {
+    "@axe-core/playwright": "4.13.0",
     "@eslint/js": "10.0.1",
     "@playwright/test": "1.64.0",
     "@testing-library/dom": "10.4.2",

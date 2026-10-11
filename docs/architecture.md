@@ -8,19 +8,19 @@ Lagoon Open Water Weekend is a demonstration of an open-water swim race weekend,
 
 | Component | Responsibility | Technology |
 | --- | --- | --- |
-| `packages/router` | Procedures, input and output validation, shared types, result status helpers. Owns no data. | tRPC 11, Zod 4, TypeScript |
-| `packages/ui` | Design tokens, themes, fonts and shared components (button, results table, theme and language switches, skip link) used by both apps. Takes only types from the router. | Tailwind CSS 4, React 19, TypeScript source |
-| `apps/api` | Hosts the router over HTTP (port 4000) and owns the in-memory store | Node, tRPC standalone adapter, `tsx` |
-| `apps/web` | Public site: locale-prefixed routes (`/tr`, `/en`) and a placeholder home page; the typed API client is in place, and schedule and results pages come in a later slice (port 3000) | Next.js 16 (App Router), React 19, next-intl |
+| `packages/router` | Procedures (`event`, `courses`, `schedule`, `results`), input and output validation, shared types, result status and course status helpers, bilingual text and zoned-time rules. Owns no data. | tRPC 11, Zod 4, TypeScript |
+| `packages/ui` | Design tokens, themes, fonts and shared components (button, cards, badges, key dates, schedule day, skeleton, error panel, results table, an icon theme switch, a text language switch, skip link) used by both apps. Takes only types from the router. | Tailwind CSS 4, React 19, TypeScript source |
+| `apps/api` | Hosts the router over HTTP (port 4000) and owns the in-memory store (event, courses, sessions, results). Reads `NOW` and `TEST_API_DELAY_MS` only when `TEST_CONTROLS=1`. | Node, tRPC standalone adapter, `tsx` |
+| `apps/web` | Public site: locale-prefixed routes (`/tr`, `/en`) with a home page, a schedule, a course list and course pages that stream real data from the API, error pages with retry, titles, canonical addresses, structured data, a sitemap and `robots.txt` (port 3000). Results and start lists come in a later slice. | Next.js 16 (App Router), React 19, next-intl |
 | `apps/cms` | CMS: placeholder home page with the shared design foundation; the typed API client is in place, and the schedule editor comes in a later slice (port 3001) | Next.js 16 (App Router), React 19 |
 
-Browser tests (Playwright) run against production builds of both apps; see the [UI foundation](ui-foundation.md). Not built yet: a WebSocket server for live updates, a race simulator, authentication and roles, and a database. Offline support and the other features of the public site are also still to come.
+Browser tests (Playwright) run against production builds of both apps, started together with the API; see the [UI foundation](ui-foundation.md) and the [public pages](public-pages.md). Not built yet: results and start-list pages, course maps, a WebSocket server for live updates, a race simulator, authentication and roles, and a database. Offline support is also still to come.
 
 ## Data flow
 
-A browser requests a page from a Next.js app. The Server Component on the Next.js server calls `apps/api` with a client typed by `AppRouter`. The API creates a per-request context holding the store, runs the procedure, validates the input and the output with Zod, and returns JSON. The Next.js server renders HTML from the result. The browser never calls `apps/api` directly, so the API has no CORS configuration.
+A browser requests a page from a Next.js app. The Server Components on the Next.js server call `apps/api` with a client typed by `AppRouter`; helpers wrap the calls in React `cache()` so one request makes one call per procedure. The API creates a per-request context holding the store and a clock, runs the procedure, validates the input and the output with Zod, and returns JSON. The Next.js server sends the page shell first and streams each data section behind a loading skeleton; an unknown course answers 404 before anything is sent, and a failing call shows an error page with retry. The browser never calls `apps/api` directly, so the API has no CORS configuration.
 
-See [the request flow diagram](diagrams/three-tier-request-flow.md) and [trpc.md](trpc.md).
+See [the request flow diagram](diagrams/three-tier-request-flow.md), [the public pages data flow](diagrams/public-pages-data-flow.md), [the public pages SEO flow](diagrams/public-pages-seo-flow.md) and [trpc.md](trpc.md).
 
 ## Key decisions
 
@@ -29,3 +29,19 @@ See [the request flow diagram](diagrams/three-tier-request-flow.md) and [trpc.md
 - [0003 How apps consume the router](decisions/0003-router-consumption.md)
 - [0004 A separate API app that owns the data](decisions/0004-api-app-topology.md)
 - [0005 API style for the browser-facing API](decisions/0005-api-style.md), with the comparison in [api-styles.md](api-styles.md)
+- [0006 CI checks and action pinning](decisions/0006-ci-checks-and-action-pinning.md)
+- [0007 Entrants, statuses and ranking](decisions/0007-domain-model-entrants-statuses-and-ranking.md)
+- [0008 Locale routing with next-intl](decisions/0008-locale-routing-with-next-intl.md)
+- [0009 Theme cookie and dynamic rendering](decisions/0009-theme-preference-cookie-and-dynamic-rendering.md)
+- [0010 The experimental global not-found page](decisions/0010-experimental-global-not-found.md)
+- [0011 Self-hosted fonts](decisions/0011-self-hosted-fonts.md)
+- [0012 Tailwind with CSS variable tokens](decisions/0012-tailwind-with-css-variable-tokens.md)
+- [0013 Playwright and the end-to-end job](decisions/0013-playwright-and-the-end-to-end-ci-job.md)
+- [0014 Theme icon toggles without a system option](decisions/0014-theme-icon-toggles-without-a-system-option.md)
+- [0015 Bilingual content as a { tr, en } object](decisions/0015-bilingual-content-as-a-tr-en-object.md)
+- [0016 The event record, key dates and zoned times](decisions/0016-event-record-with-key-dates-and-zoned-times.md)
+- [0017 Test controls behind TEST_CONTROLS=1](decisions/0017-test-controls-behind-test-controls-1.md)
+- [0018 The indexing flag and SITE_URL](decisions/0018-indexing-flag-and-site-url.md)
+- [0019 Escaping in structured data](decisions/0019-structured-data-escaping.md)
+- [0020 One API call per request](decisions/0020-one-api-call-per-request.md)
+- [0021 Course status from a server-side clock](decisions/0021-course-status-from-a-server-side-clock.md)

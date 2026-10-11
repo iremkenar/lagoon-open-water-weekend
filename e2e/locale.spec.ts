@@ -34,7 +34,7 @@ test('sets no cookie when a visitor arrives, is redirected or switches language'
 
 test('the language switch changes the URL, the lang attribute and the text', async ({ page }) => {
   await page.goto('/en');
-  await expect(page.getByText('Placeholder home page.')).toBeVisible();
+  await expect(page.getByText('Pick a course or check the schedule.')).toBeVisible();
 
   const english = page.getByRole('navigation', { name: 'Language' });
   await expect(english.getByRole('link', { name: 'English' })).toHaveAttribute(
@@ -45,7 +45,7 @@ test('the language switch changes the URL, the lang attribute and the text', asy
 
   await expect(page).toHaveURL(/\/tr$/);
   await expect(page.locator('html')).toHaveAttribute('lang', 'tr');
-  await expect(page.getByText('Geçici ana sayfa.')).toBeVisible();
+  await expect(page.getByText('Bir parkur seçin ya da programa göz atın.')).toBeVisible();
 
   const turkish = page.getByRole('navigation', { name: 'Dil' });
   await expect(turkish.getByRole('link', { name: 'Türkçe' })).toHaveAttribute(
@@ -60,11 +60,13 @@ test('the language switch changes the URL, the lang attribute and the text', asy
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
-test('marks the English status codes as English on the Turkish page only', async ({ page }) => {
-  await page.goto('/tr');
-  await expect(page.locator('abbr', { hasText: 'DNF' })).toHaveAttribute('lang', 'en');
-  await page.goto('/en');
-  await expect(page.locator('abbr', { hasText: 'DNF' })).not.toHaveAttribute('lang', /.*/);
+test('marks the English status code as English on the Turkish course page only', async ({
+  page,
+}) => {
+  await page.goto('/tr/courses/3km');
+  await expect(page.locator('abbr', { hasText: 'OTL' })).toHaveAttribute('lang', 'en');
+  await page.goto('/en/courses/3km');
+  await expect(page.locator('abbr', { hasText: 'OTL' })).not.toHaveAttribute('lang', /.*/);
 });
 
 for (const path of ['/en/nope', '/tr/nope', '/de']) {

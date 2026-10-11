@@ -1,66 +1,81 @@
-import { Button, ResultsTable } from '@lagoon/ui';
+import { EntryTile, Hero, Skeleton, WaveDivider } from '@lagoon/ui';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';
+import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
+import { Suspense } from 'react';
+import { CourseCards } from '../../components/CourseCards';
+import { EventStructuredData } from '../../components/EventStructuredData';
+import { KeyDatesSection } from '../../components/KeyDatesSection';
 import { routing } from '../../i18n/routing';
-import { sampleResults } from '../../sample-results';
+import { metadataFor } from '../../lib/page-metadata';
 
 interface HomeProps {
   params: Promise<{ locale: string }>;
+}
+
+export async function generateMetadata({ params }: HomeProps): Promise<Metadata> {
+  const { locale } = await params;
+  if (!hasLocale(routing.locales, locale)) notFound();
+  const t = await getTranslations({ locale });
+  return metadataFor({ locale, path: '', description: t('home.description') });
 }
 
 export default async function HomePage({ params }: HomeProps) {
   const { locale } = await params;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
-  const t = await getTranslations();
+  const t = await getTranslations({ locale });
 
   return (
     <>
-      <div className="bg-surface-inverse text-fg-inverse">
-        <div className="mx-auto max-w-5xl px-4 py-12 sm:py-16">
-          <p className="text-accent-on-dark text-lg font-bold tracking-widest uppercase">
-            {t('home.eyebrow')}
-          </p>
-          <h1 className="text-display mt-2 font-bold uppercase">{t('site.name')}</h1>
-        </div>
-        <div aria-hidden="true" className="bg-accent h-2" />
+      <Suspense fallback={null}>
+        <EventStructuredData locale={locale} />
+      </Suspense>
+      <Hero eyebrow={t('home.eyebrow')} title={t('site.name')} lead={t('home.lead')} />
+      <div className="bg-surface-inverse">
+        <WaveDivider tone="surface" />
       </div>
-      <div className="mx-auto max-w-5xl space-y-10 px-4 py-10">
-        <div className="space-y-4">
-          <p>{t('home.intro')}</p>
-          <p className="bg-surface-subtle border-border-strong text-fg-muted rounded-(--lg-radius) border p-4">
-            {t('site.demoNotice')}
-          </p>
-        </div>
-        <section className="space-y-4">
-          <h2 className="text-xl">{t('components.heading')}</h2>
-          <div className="flex flex-wrap gap-4">
-            <Button>{t('components.primaryButton')}</Button>
-            <Button variant="secondary">{t('components.secondaryButton')}</Button>
-          </div>
+      <div className="mx-auto max-w-5xl space-y-12 px-4 py-10">
+        <ul className="grid gap-4 sm:grid-cols-2">
+          <li>
+            <EntryTile
+              href={`/${locale}/courses`}
+              title={t('home.tileCoursesTitle')}
+              description={t('home.tileCoursesText')}
+            />
+          </li>
+          <li>
+            <EntryTile
+              href={`/${locale}/schedule`}
+              title={t('home.tileScheduleTitle')}
+              description={t('home.tileScheduleText')}
+            />
+          </li>
+        </ul>
+        <section aria-labelledby="courses-heading" className="space-y-4">
+          <h2 id="courses-heading" className="text-xl">
+            {t('home.coursesHeading')}
+          </h2>
+          <Suspense
+            fallback={<Skeleton label={t('home.loadingCourses')} variant="cards" lines={4} />}
+          >
+            <CourseCards locale={locale} />
+          </Suspense>
         </section>
-        <ResultsTable
-          lang={locale}
-          caption={t('results.caption')}
-          headers={{
-            rank: t('results.rank'),
-            bib: t('results.bib'),
-            name: t('results.name'),
-            ageGroup: t('results.ageGroup'),
-            time: t('results.time'),
-            timeBehind: t('results.timeBehind'),
-          }}
-          statusLabels={{
-            DNF: t('results.status.DNF'),
-            DNS: t('results.status.DNS'),
-            DSQ: t('results.status.DSQ'),
-            OTL: t('results.status.OTL'),
-          }}
-          emptyLabel={t('results.empty')}
-          rows={sampleResults}
-        />
+        <p className="bg-surface-subtle border-border-strong text-fg-muted rounded-(--lg-radius) border p-4">
+          {t('site.demoNotice')}
+        </p>
       </div>
+      <Suspense
+        fallback={
+          <div className="mx-auto max-w-5xl px-4 py-8">
+            <Skeleton label={t('home.loadingKeyDates')} lines={2} />
+          </div>
+        }
+      >
+        <KeyDatesSection locale={locale} />
+      </Suspense>
     </>
   );
 }

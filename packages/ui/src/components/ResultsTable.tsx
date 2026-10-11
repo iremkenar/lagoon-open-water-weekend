@@ -1,7 +1,8 @@
 import { useId, type ReactNode } from 'react';
 import type { ResultStatus } from '@lagoon/router';
+import { StatusAbbr, type StatusCode } from './StatusAbbr';
 
-export type StatusCode = Exclude<ResultStatus, 'finished'>;
+export type { StatusCode };
 
 export interface ResultsTableRow {
   id: string;
@@ -50,12 +51,7 @@ export function ResultsTable({
     </>
   );
   const code = (status: StatusCode): ReactNode => (
-    <>
-      <abbr title={statusLabels[status]} lang={lang === 'en' ? undefined : 'en'}>
-        {status}
-      </abbr>
-      <span className="sr-only"> ({statusLabels[status]})</span>
-    </>
+    <StatusAbbr code={status} label={statusLabels[status]} lang={lang} />
   );
 
   const timeCell: { [K in ResultStatus]: (row: ResultsTableRow) => ReactNode } = {

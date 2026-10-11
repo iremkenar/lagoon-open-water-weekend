@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { resultSchema } from './schemas';
+import { resultSchema, sessionSchema } from './schemas';
 
 const base = { bib: 1, name: 'Test One', courseId: 'c1' };
 
@@ -22,5 +22,38 @@ describe('resultSchema finish time rule', () => {
 
   it.each(['DNF', 'DNS', 'DSQ'] as const)('rejects %s with a finish time', (status) => {
     expect(resultSchema.safeParse({ ...base, status, finishSeconds: 1800 }).success).toBe(false);
+  });
+});
+
+describe('sessionSchema', () => {
+  const session = {
+    id: 'x1',
+    day: 'saturday',
+    time: '08:30',
+    title: { tr: 'Yüzme', en: 'Swim' },
+    location: { tr: 'Plaj', en: 'Beach' },
+    courseId: 'c1',
+  };
+
+  it('accepts a session with text in both languages and a course', () => {
+    expect(sessionSchema.safeParse(session).success).toBe(true);
+  });
+
+  it('accepts a session without a course', () => {
+    expect(sessionSchema.safeParse({ ...session, courseId: null }).success).toBe(true);
+  });
+
+  it.each(['24:00', '12:60', '25:61', '99:99', '8:30'])('rejects the time "%s"', (time) => {
+    expect(sessionSchema.safeParse({ ...session, time }).success).toBe(false);
+  });
+
+  it.each(['00:00', '08:30', '23:59'])('accepts the time "%s"', (time) => {
+    expect(sessionSchema.safeParse({ ...session, time }).success).toBe(true);
+  });
+
+  it.each(['title', 'location'] as const)('requires %s in both languages', (field) => {
+    expect(sessionSchema.safeParse({ ...session, [field]: { en: 'Only English' } }).success).toBe(
+      false,
+    );
   });
 });
