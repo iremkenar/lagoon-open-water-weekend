@@ -1,17 +1,18 @@
 import { daySchema, pickLocalized } from '@lagoon/router';
 import { ScheduleDay } from '@lagoon/ui';
-import { getTranslations } from 'next-intl/server';
+import { getMessages, getTranslations } from 'next-intl/server';
 import { getEvent, getSessions } from '../lib/api';
 import { formatDay, formatTime, type SiteLocale } from '../lib/format';
-import { zoneLabel, type ZoneNames } from '../lib/zone-label';
+import { zoneLabel } from '../lib/zone-label';
 import { withZoneLabel } from '../lib/zone-text';
 
 export async function ScheduleSection({ locale }: { locale: SiteLocale }) {
   const t = await getTranslations({ locale });
+  const { timeZones } = await getMessages({ locale });
   const [event, sessions] = await Promise.all([getEvent(), getSessions()]);
   const referenceInstant =
     sessions.find((s) => s.startsAt !== null)?.startsAt ?? event.keyDates.registrationCloses;
-  const zone = zoneLabel(t.raw('timeZones') as ZoneNames, event.timeZone, referenceInstant);
+  const zone = zoneLabel(timeZones, event.timeZone, referenceInstant);
 
   return (
     <div className="space-y-8">
@@ -30,6 +31,7 @@ export async function ScheduleSection({ locale }: { locale: SiteLocale }) {
                   ? t('schedule.timeTbd')
                   : withZoneLabel(
                       t,
+                      timeZones,
                       formatTime(session.startsAt, event.timeZone, locale),
                       event.timeZone,
                       session.startsAt,

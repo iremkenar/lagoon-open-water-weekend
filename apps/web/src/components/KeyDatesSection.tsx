@@ -1,14 +1,21 @@
 import { KeyDates } from '@lagoon/ui';
-import { getTranslations } from 'next-intl/server';
+import { getMessages, getTranslations } from 'next-intl/server';
 import { getEvent } from '../lib/api';
 import { formatDateRange, formatMoment, type SiteLocale } from '../lib/format';
 import { withZoneLabel } from '../lib/zone-text';
 
 export async function KeyDatesSection({ locale }: { locale: SiteLocale }) {
   const t = await getTranslations({ locale });
+  const { timeZones } = await getMessages({ locale });
   const event = await getEvent();
   const moment = (instant: string) =>
-    withZoneLabel(t, formatMoment(instant, event.timeZone, locale), event.timeZone, instant);
+    withZoneLabel(
+      t,
+      timeZones,
+      formatMoment(instant, event.timeZone, locale),
+      event.timeZone,
+      instant,
+    );
 
   return (
     <KeyDates

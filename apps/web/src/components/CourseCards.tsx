@@ -1,6 +1,6 @@
 import { pickLocalized, type CourseView } from '@lagoon/router';
 import { Badge, Card, CourseStatusBadge, type HeadingLevel } from '@lagoon/ui';
-import { getTranslations } from 'next-intl/server';
+import { getMessages, getTranslations } from 'next-intl/server';
 import { getCourses, getEvent } from '../lib/api';
 import { formatDistance, formatDuration, formatMoment, type SiteLocale } from '../lib/format';
 import { withZoneLabel } from '../lib/zone-text';
@@ -12,6 +12,7 @@ export interface CourseCardsProps {
 
 export async function CourseCards({ locale, headingLevel = 3 }: CourseCardsProps) {
   const t = await getTranslations({ locale });
+  const { timeZones } = await getMessages({ locale });
   const [event, courses] = await Promise.all([getEvent(), getCourses()]);
   const statusLabels = {
     upcoming: t('courseStatus.upcoming'),
@@ -27,6 +28,7 @@ export async function CourseCards({ locale, headingLevel = 3 }: CourseCardsProps
       : t('course.startsAt', {
           moment: withZoneLabel(
             t,
+            timeZones,
             formatMoment(course.startsAt, event.timeZone, locale),
             event.timeZone,
             course.startsAt,

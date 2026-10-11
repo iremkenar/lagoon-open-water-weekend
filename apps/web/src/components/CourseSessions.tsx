@@ -1,17 +1,18 @@
-import { pickLocalized } from '@lagoon/router';
+import { pickLocalized, type RouterInputs } from '@lagoon/router';
 import { ScheduleDay } from '@lagoon/ui';
-import { getTranslations } from 'next-intl/server';
+import { getMessages, getTranslations } from 'next-intl/server';
 import { getEvent, getSessions } from '../lib/api';
 import { formatMoment, type SiteLocale } from '../lib/format';
 import { withZoneLabel } from '../lib/zone-text';
 
 export interface CourseSessionsProps {
-  courseId: string;
+  courseId: RouterInputs['courses']['byId']['courseId'];
   locale: SiteLocale;
 }
 
 export async function CourseSessions({ courseId, locale }: CourseSessionsProps) {
   const t = await getTranslations({ locale });
+  const { timeZones } = await getMessages({ locale });
   const [event, sessions] = await Promise.all([getEvent(), getSessions()]);
   const own = sessions.filter((session) => session.courseId === courseId);
   if (own.length === 0) return null;
@@ -26,6 +27,7 @@ export async function CourseSessions({ courseId, locale }: CourseSessionsProps) 
             ? t('schedule.timeTbd')
             : withZoneLabel(
                 t,
+                timeZones,
                 formatMoment(session.startsAt, event.timeZone, locale),
                 event.timeZone,
                 session.startsAt,
