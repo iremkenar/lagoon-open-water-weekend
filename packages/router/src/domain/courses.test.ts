@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+import { courseSchema, statusForFinish, type Course } from './courses';
+
+const course: Course = {
+  id: 'c1',
+  title: 'Test course',
+  distanceMeters: 1500,
+  timeLimitSeconds: 4500,
+  minimumAge: 14,
+  maximumAge: null,
+  mandatoryBuoy: false,
+  timed: true,
+};
+
+describe('courseSchema', () => {
+  it('accepts a timed course with a time limit', () => {
+    expect(courseSchema.safeParse(course).success).toBe(true);
+  });
+
+  it('accepts an untimed course without a time limit', () => {
+    const kids = { ...course, timed: false, timeLimitSeconds: null, minimumAge: 6, maximumAge: 12 };
+    expect(courseSchema.safeParse(kids).success).toBe(true);
+  });
+
+  it.each([
+    ['a non-positive distance', { distanceMeters: 0 }],
+    ['a non-positive time limit', { timeLimitSeconds: 0 }],
+    ['a negative minimum age', { minimumAge: -1 }],
+    ['a maximum age below the minimum age', { maximumAge: 10 }],
+    ['a time limit on an untimed course', { timed: false }],
+  ])('rejects %s', (_label, change) => {
+    expect(courseSchema.safeParse({ ...course, ...change }).success).toBe(false);
+  });
+});
+
+describe('statusForFinish', () => {
+  it('is finished below the time limit', () => {
+    expect(statusForFinish(4499, course)).toBe('finished');
+  });
+
+  it('is finished exactly at the time limit', () => {
+    expect(statusForFinish(4500, course)).toBe('finished');
+  });
+
+  it('is OTL one second over the time limit', () => {
+    expect(statusForFinish(4501, course)).toBe('OTL');
+  });
+
+  it('is finished on a course without a time limit', () => {
+    expect(statusForFinish(999999, { ...course, timeLimitSeconds: null })).toBe('finished');
+  });
+});
