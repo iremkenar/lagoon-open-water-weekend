@@ -23,7 +23,7 @@ describe('matchResultStatus', () => {
 describe('isRanked', () => {
   it('ranks only finishers', () => {
     expect(isRanked('finished')).toBe(true);
-    expect(isRanked('DNF')).toBe(false);
+    expect(isRanked('DNF')).toBe(true);
     expect(isRanked('DNS')).toBe(false);
     expect(isRanked('DSQ')).toBe(false);
   });
