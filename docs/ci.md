@@ -16,10 +16,10 @@ The workflow is [`.github/workflows/ci.yml`](../.github/workflows/ci.yml).
   3. `npm run lint` runs ESLint.
   4. `npm run typecheck` runs the TypeScript compiler without emitting files.
   5. `npm run test:coverage` runs the Vitest runtime tests and type tests with `v8` coverage, configured in [`vitest.config.ts`](../vitest.config.ts) over every `src` file in `apps` and `packages`.
-- **Coverage report.** The `coverage` folder (text and HTML reporters) is uploaded as an artifact named `coverage-node-<version>` and kept for 7 days. The upload step uses `if: ${{ !cancelled() }}`, so it also runs when an earlier step failed. If tests fail before any report is written, the upload finds no files and is skipped without an error.
+- **Coverage report.** The `coverage` folder (text and HTML reporters) is uploaded as an artifact named `coverage-node-<version>` and kept for 7 days. The upload step uses `if: ${{ !cancelled() }}`, so it also runs when an earlier step failed. `reportOnFailure: true` in [`vitest.config.ts`](../vitest.config.ts) makes Vitest write the report even when tests fail, because its default is `false`. If a step before the tests fails, no report exists and the upload is skipped without an error.
 - **No coverage threshold.** Coverage is reported, not enforced.
-- **Least privilege.** The workflow requests `contents: read` only.
-- **Concurrency.** A newer run for the same branch cancels an older one still in progress.
+- **Least privilege.** The workflow requests `contents: read` only, and the checkout step does not keep the token in the git configuration.
+- **Concurrency.** A newer run for the same branch or pull request cancels an older one still in progress. Runs on `main` are never cancelled, so each push keeps its own baseline result.
 - **Timeout.** The job is limited to 15 minutes.
 - **Pinned actions.** Each third-party action is referenced by full commit SHA, with the release version in a trailing comment:
 
