@@ -25,4 +25,4 @@ The `ThemeSwitch` component writes the `lagoon-theme` cookie and the `data-theme
 ## Links
 - [`packages/ui/src/theme-preference.ts`](../../packages/ui/src/theme-preference.ts), [`ThemeSwitch.tsx`](../../packages/ui/src/components/ThemeSwitch.tsx)
 - [`apps/web/src/app/[locale]/layout.tsx`](../../apps/web/src/app/%5Blocale%5D/layout.tsx), [`apps/cms/src/app/layout.tsx`](../../apps/cms/src/app/layout.tsx)
-- Commits `a455fa8`, `5130241`, `f135690`, `6d6cf83`, `930f10e`
+- Commits `36147dc`, `2a4919d`, `d60209a`, `c519ce3`, `b0e47b3`
