@@ -26,11 +26,28 @@ function formatOffset(minutes: number): string {
   return `${sign}${hours}:${rest}`;
 }
 
+const dayMillis = 24 * 60 * 60 * 1000;
+
 export function zonedInstant(date: string, time: string, timeZone: string): string {
   const [year, month, day] = date.split('-').map(Number);
   const [hour, minute] = time.split(':').map(Number);
   const localAsUtc = Date.UTC(year ?? 0, (month ?? 1) - 1, day, hour, minute);
-  const firstGuess = offsetMinutes(localAsUtc, timeZone);
-  const offset = offsetMinutes(localAsUtc - firstGuess * 60000, timeZone);
-  return `${date}T${time}:00${formatOffset(offset)}`;
+  const candidates = new Set([
+    offsetMinutes(localAsUtc - dayMillis, timeZone),
+    offsetMinutes(localAsUtc + dayMillis, timeZone),
+  ]);
+  const valid = [...candidates].filter(
+    (offset) => offsetMinutes(localAsUtc - offset * 60000, timeZone) === offset,
+  );
+  if (valid.length === 0) {
+    throw new RangeError(
+      `${date} ${time} does not exist in ${timeZone} because the clocks move forward`,
+    );
+  }
+  if (valid.length > 1) {
+    throw new RangeError(
+      `${date} ${time} is ambiguous in ${timeZone} because the clocks move back`,
+    );
+  }
+  return `${date}T${time}:00${formatOffset(valid[0] ?? 0)}`;
 }

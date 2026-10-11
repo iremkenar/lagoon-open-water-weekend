@@ -40,10 +40,17 @@ export const eventSchema = z
     { message: 'Start lists cannot be published before registration closes', path: ['keyDates'] },
   )
   .refine(
-    ({ keyDates, days, timeZone }) =>
-      !isKnownTimeZone(timeZone) ||
-      Date.parse(keyDates.startListsPublished) <
-        Date.parse(zonedInstant(days.friday, '00:00', timeZone)),
+    ({ keyDates, days, timeZone }) => {
+      if (!isKnownTimeZone(timeZone)) return true;
+      try {
+        return (
+          Date.parse(keyDates.startListsPublished) <
+          Date.parse(zonedInstant(days.friday, '00:00', timeZone))
+        );
+      } catch {
+        return false;
+      }
+    },
     { message: 'Key dates must come before the race weekend', path: ['keyDates'] },
   );
 export type EventInfo = z.infer<typeof eventSchema>;

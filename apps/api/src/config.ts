@@ -55,6 +55,22 @@ export function parseDelayMs(value: string | undefined): number {
   return delay;
 }
 
+export function parseTestControls(value: string | undefined): boolean {
+  if (value === undefined || value === '' || value === '0') return false;
+  if (value === '1') return true;
+  throw new Error(`Invalid TEST_CONTROLS "${value}": expected 1, or leave it unset`);
+}
+
+function requireTestControls(env: Record<string, string | undefined>): void {
+  const set = [
+    ...(env.NOW ? ['NOW'] : []),
+    ...(env.TEST_API_DELAY_MS ? ['TEST_API_DELAY_MS'] : []),
+  ];
+  if (set.length > 0 && !parseTestControls(env.TEST_CONTROLS)) {
+    throw new Error(`${set.join(' and ')} ${set.length > 1 ? 'need' : 'needs'} TEST_CONTROLS=1`);
+  }
+}
+
 export interface ListenConfig {
   host: string;
   port: number;
@@ -63,6 +79,8 @@ export interface ListenConfig {
 }
 
 export function readConfig(env: Record<string, string | undefined>): ListenConfig {
+  parseTestControls(env.TEST_CONTROLS);
+  requireTestControls(env);
   const now = parseNow(env.NOW);
   return {
     host: parseHost(env.HOST),
