@@ -190,6 +190,46 @@ describe('locale layout chrome', () => {
     ]);
   });
 
+  it('puts the navigation on the left and the language and theme switches together at the right end of one row from 640 px up', async () => {
+    const { found } = await tree('en');
+    const row = found.find(
+      (e) => typeof e.props.className === 'string' && e.props.className.includes('sm:flex-nowrap'),
+    );
+    expect(row).toBeDefined();
+    const classes = String(row?.props.className).split(/\s+/);
+    expect(classes).toEqual(
+      expect.arrayContaining([
+        'flex',
+        'flex-wrap',
+        'items-center',
+        'justify-between',
+        'sm:flex-nowrap',
+      ]),
+    );
+    const children = (
+      Array.isArray(row?.props.children) ? row?.props.children : [row?.props.children]
+    ) as { type: unknown; props: Record<string, unknown> }[];
+    const [nav, right] = children;
+    expect(typeof nav?.type === 'function' && nav.type.name).toBe('SiteNav');
+    const rightNames = elementsOf(right).map((e) =>
+      typeof e.type === 'function' ? e.type.name : '',
+    );
+    expect(rightNames.indexOf('PathLanguageSwitch')).toBeGreaterThan(-1);
+    expect(rightNames.indexOf('ThemeSwitch')).toBeGreaterThan(
+      rightNames.indexOf('PathLanguageSwitch'),
+    );
+  });
+
+  it('keeps the skip link before the header, so it stays first in the tab order', async () => {
+    const { found } = await tree('en');
+    const body = found.find((e) => e.type === 'body');
+    const order = elementsOf(body?.props.children).map((e) =>
+      typeof e.type === 'function' ? e.type.name : String(e.type),
+    );
+    expect(order.indexOf('SkipLink')).toBe(0);
+    expect(order.indexOf('SkipLink')).toBeLessThan(order.indexOf('header'));
+  });
+
   it('lets the page-not-found content switch off the current-page mark in the navigation', async () => {
     const { found } = await tree('en');
     const provider = found.find(
