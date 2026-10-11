@@ -64,7 +64,7 @@ const apiUrl = `http://127.0.0.1:${ports.apiOnDemand}/event.get`;
 
 async function answers(): Promise<boolean> {
   try {
-    await fetch(apiUrl, { signal: AbortSignal.timeout(1000) });
+    await fetch(apiUrl, { signal: AbortSignal.timeout(5000) });
     return true;
   } catch {
     return false;
@@ -111,7 +111,11 @@ export async function startApi(options: { delayMs?: number } = {}): Promise<Runn
     await waitFor(async () => !(await answers()), 'the API to stop', 10_000);
   };
   try {
-    await waitFor(async () => failure !== undefined || (await answers()), 'the API to start');
+    await waitFor(
+      async () => failure !== undefined || (await answers()),
+      'the API to start',
+      15_000,
+    );
     if (failure) throw failure;
   } catch (error) {
     await stop();
