@@ -26,11 +26,11 @@ Three layers, from the data upward ([diagram](diagrams/three-tier-request-flow.m
 
 ### Where calls to `apps/api` happen
 
-| App | Port | Calls `apps/api` from | Browser calls the API directly |
-| --- | --- | --- | --- |
-| `apps/web` (public site) | 3000 | Server Components, on the Next.js server | No |
-| `apps/cms` (CMS) | 3001 | Server Components, on the Next.js server | No |
-| `apps/api` | 4000 | Hosts the router; makes no outgoing API calls | Not applicable |
+| App                      | Port | Calls `apps/api` from                         | Browser calls the API directly |
+| ------------------------ | ---- | --------------------------------------------- | ------------------------------ |
+| `apps/web` (public site) | 3000 | Server Components, on the Next.js server      | No                             |
+| `apps/cms` (CMS)         | 3001 | Server Components, on the Next.js server      | No                             |
+| `apps/api`               | 4000 | Hosts the router; makes no outgoing API calls | Not applicable                 |
 
 Both client files import `server-only`, so importing them from client code fails the build. Because the browser never contacts `apps/api`, the API sets no CORS headers. If a Client Component ever has to call the API, CORS and the exposure of the API URL must be designed first. The server reads the API address from `API_URL` and defaults to `http://localhost:4000`.
 
@@ -56,11 +56,11 @@ The first returns the Sunday sessions and the second returns one 3 km result wit
 
 ### Configuring the API
 
-| Variable | Read by | Default | Meaning |
-| --- | --- | --- | --- |
-| `HOST` | `apps/api` | `127.0.0.1` | Address to listen on. The API has no authentication, so it accepts connections from the local machine only. `HOST=0.0.0.0` listens on all IPv4 interfaces and makes it reachable from other machines. |
-| `PORT` | `apps/api` | `4000` | Port to listen on. Must be a whole number from 0 to 65535. |
-| `API_URL` | `apps/web`, `apps/cms` | `http://localhost:4000` | Where the Next.js servers send their API calls. |
+| Variable  | Read by                | Default                 | Meaning                                                                                                                                                                                               |
+| --------- | ---------------------- | ----------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `HOST`    | `apps/api`             | `127.0.0.1`             | Address to listen on. The API has no authentication, so it accepts connections from the local machine only. `HOST=0.0.0.0` listens on all IPv4 interfaces and makes it reachable from other machines. |
+| `PORT`    | `apps/api`             | `4000`                  | Port to listen on. Must be a whole number from 0 to 65535.                                                                                                                                            |
+| `API_URL` | `apps/web`, `apps/cms` | `http://localhost:4000` | Where the Next.js servers send their API calls.                                                                                                                                                       |
 
 An invalid `PORT` or `HOST` makes `apps/api` print one line, for example `api: Invalid PORT "abc": expected a whole number`, and exit with code 1. The default `API_URL` uses `localhost`, which resolves to both `::1` and `127.0.0.1`. With the default `HOST`, the Next.js servers reached the API in a manual run (Node 24 on macOS), because the connection falls back to the IPv4 address. If `HOST` is set to a different address, set `API_URL` to match.
 
@@ -68,12 +68,12 @@ An invalid `PORT` or `HOST` makes `apps/api` print one line, for example `api: I
 
 Commands, run from the repository root:
 
-| Command | What it runs |
-| --- | --- |
-| `npm test` | All runtime tests and type tests (`vitest run`) |
+| Command                 | What it runs                                      |
+| ----------------------- | ------------------------------------------------- |
+| `npm test`              | All runtime tests and type tests (`vitest run`)   |
 | `npm run test:coverage` | The same, with coverage (`vitest run --coverage`) |
-| `npm run typecheck` | `tsc --noEmit` over apps and packages |
-| `npm run lint` | ESLint |
+| `npm run typecheck`     | `tsc --noEmit` over apps and packages             |
+| `npm run lint`          | ESLint                                            |
 
 What the tests cover:
 

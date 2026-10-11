@@ -18,13 +18,31 @@ A schema written in the Schema Definition Language (SDL) describes types and the
 
 ```graphql
 # Illustrative only
-enum ResultStatus { finished DNF DNS DSQ }
-type Result { bib: Int!  name: String!  courseId: ID!  status: ResultStatus!  finishSeconds: Int }
-type Query { results(courseId: ID!, status: ResultStatus): [Result!]! }
+enum ResultStatus {
+  finished
+  DNF
+  DNS
+  DSQ
+}
+type Result {
+  bib: Int!
+  name: String!
+  courseId: ID!
+  status: ResultStatus!
+  finishSeconds: Int
+}
+type Query {
+  results(courseId: ID!, status: ResultStatus): [Result!]!
+}
 ```
 
 ```graphql
-query { results(courseId: "3km") { bib status } }
+query {
+  results(courseId: "3km") {
+    bib
+    status
+  }
+}
 ```
 
 ### gRPC
@@ -40,15 +58,15 @@ service Results { rpc ListResults(ListResultsRequest) returns (ListResultsRespon
 
 ## Comparison
 
-| | tRPC | GraphQL | gRPC |
-| --- | --- | --- | --- |
-| Contract | The router's TypeScript types | A schema (SDL) | `.proto` files |
-| Types reach the client | By TypeScript inference, no generation | Usually by code generation from the schema | By generated stubs |
-| Wire format | HTTP and JSON | HTTP and JSON (one endpoint, usually POST) | Protocol Buffers over HTTP/2 |
-| Who chooses the fields | The procedure returns a fixed shape | The client selects fields per query | The message defines the fields |
-| Non-TypeScript clients | Not a goal of the style | Supported, since the schema is language-neutral | Supported, with stubs for many languages |
-| Browser use | Native | Native | Needs gRPC-Web |
-| Streaming | Not part of the request model used here | Subscriptions, if the server supports them | Built in, in both directions |
+|                        | tRPC                                    | GraphQL                                         | gRPC                                     |
+| ---------------------- | --------------------------------------- | ----------------------------------------------- | ---------------------------------------- |
+| Contract               | The router's TypeScript types           | A schema (SDL)                                  | `.proto` files                           |
+| Types reach the client | By TypeScript inference, no generation  | Usually by code generation from the schema      | By generated stubs                       |
+| Wire format            | HTTP and JSON                           | HTTP and JSON (one endpoint, usually POST)      | Protocol Buffers over HTTP/2             |
+| Who chooses the fields | The procedure returns a fixed shape     | The client selects fields per query             | The message defines the fields           |
+| Non-TypeScript clients | Not a goal of the style                 | Supported, since the schema is language-neutral | Supported, with stubs for many languages |
+| Browser use            | Native                                  | Native                                          | Needs gRPC-Web                           |
+| Streaming              | Not part of the request model used here | Subscriptions, if the server supports them      | Built in, in both directions             |
 
 ## How each would apply to this project
 

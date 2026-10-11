@@ -72,12 +72,13 @@ Latest measured results, on 2026-10-11 on Node 24:
 
 ## Screenshots
 
-The placeholder home page of the web app, in English. The first row is the default theme, the second is the high-contrast theme.
+The home page of the web app, in English, in the light, dark and high-contrast themes.
 
-| 360 px | 1280 px |
-| --- | --- |
-| ![Home page at 360 px in the default theme, with the language and theme switches, a banner, two buttons and a sample results table](docs/media/home-360-default.png) | ![Home page at 1280 px in the default theme, with the language and theme switches, a banner, two buttons and a sample results table](docs/media/home-1280-default.png) |
-| ![Home page at 360 px in the high-contrast theme, white text on black with yellow accents](docs/media/home-360-high-contrast.png) | ![Home page at 1280 px in the high-contrast theme, white text on black with yellow accents](docs/media/home-1280-high-contrast.png) |
+| | 360 px | 1280 px |
+| --- | --- | --- |
+| Light | ![Home page at 360 px in the light theme, with the navigation, the TR and EN language links, three theme buttons, a hero, two entry tiles, course cards and key dates](docs/media/home-360-light.png) | ![Home page at 1280 px in the light theme, with one header row, a hero, two entry tiles, course cards and key dates](docs/media/home-1280-light.png) |
+| Dark | ![Home page at 360 px in the dark theme](docs/media/home-360-dark.png) | ![Home page at 1280 px in the dark theme](docs/media/home-1280-dark.png) |
+| High contrast | ![Home page at 360 px in the high-contrast theme, white text on black with yellow accents](docs/media/home-360-high-contrast.png) | ![Home page at 1280 px in the high-contrast theme, white text on black with yellow accents](docs/media/home-1280-high-contrast.png) |
 
 Run `npm run capture:home` to capture them again.
 

@@ -9,14 +9,18 @@ import { chromium } from '@playwright/test';
 const root = join(import.meta.dirname, '..');
 const outputDir = join(root, 'docs', 'media');
 const port = 3300;
+const apiPort = 3302;
 const origin = `http://localhost:${port}`;
+const apiOrigin = `http://127.0.0.1:${apiPort}`;
+const eventClock = '2027-05-30T09:30:00+03:00';
 
 const widths = [
   { name: '360', width: 360, height: 800 },
   { name: '1280', width: 1280, height: 900 },
 ];
 const themes = [
-  { name: 'default', cookie: null },
+  { name: 'light', cookie: 'light' },
+  { name: 'dark', cookie: 'dark' },
   { name: 'high-contrast', cookie: 'high-contrast' },
 ];
 
@@ -49,9 +53,20 @@ if (await isUp(`${origin}/en`)) {
   );
 }
 
+const api = spawn(process.execPath, ['--import', 'tsx', 'src/main.ts'], {
+  cwd: join(root, 'apps', 'api'),
+  env: { ...process.env, PORT: String(apiPort), TEST_CONTROLS: '1', NOW: eventClock },
+  stdio: ['ignore', 'ignore', 'inherit'],
+});
+api.on('error', (error) => {
+  process.stderr.write(`Could not start the API: ${error.message}\n`);
+  process.exit(1);
+});
+
 const nextBin = join(root, 'node_modules', 'next', 'dist', 'bin', 'next');
 const server = spawn(process.execPath, [nextBin, 'start', '-p', String(port)], {
   cwd: join(root, 'apps', 'web'),
+  env: { ...process.env, API_URL: apiOrigin },
   stdio: ['ignore', 'ignore', 'inherit'],
 });
 server.on('error', (error) => {
@@ -60,6 +75,7 @@ server.on('error', (error) => {
 });
 
 try {
+  await waitFor(`${apiOrigin}/event.get`, 60);
   await waitFor(`${origin}/en`, 60);
   const browser = await chromium.launch();
   try {
@@ -75,6 +91,7 @@ try {
         }
         const page = await context.newPage();
         await page.goto(`${origin}/en`);
+        await page.getByRole('region', { name: 'Key dates' }).waitFor();
         await page.waitForFunction(
           "document.fonts.ready.then(() => ['Oswald', 'Roboto'].every((family) => [...document.fonts].some((f) => f.family === family && f.status === 'loaded')))",
         );
@@ -89,4 +106,5 @@ try {
   }
 } finally {
   server.kill();
+  api.kill();
 }
