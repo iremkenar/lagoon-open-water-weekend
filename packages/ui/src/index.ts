@@ -32,3 +32,7 @@ export { Breadcrumbs } from './components/Breadcrumbs';
 export type { BreadcrumbItem, BreadcrumbsProps } from './components/Breadcrumbs';
 export { ScheduleDay } from './components/ScheduleDay';
 export type { ScheduleDayProps, ScheduleItem } from './components/ScheduleDay';
+export { Skeleton } from './components/Skeleton';
+export type { SkeletonProps } from './components/Skeleton';
+export { ErrorPanel } from './components/ErrorPanel';
+export type { ErrorPanelProps } from './components/ErrorPanel';
