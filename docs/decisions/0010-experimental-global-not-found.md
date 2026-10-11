@@ -23,4 +23,4 @@ Set `experimental: { globalNotFound: true }` in `apps/web/next.config.ts` and ad
 
 ## Links
 - [`apps/web/next.config.ts`](../../apps/web/next.config.ts), [`apps/web/src/app/global-not-found.tsx`](../../apps/web/src/app/global-not-found.tsx)
-- Commits `8518efb`, `0204007`, `2527202`, `2d71a5a`
+- Commits `8518efb`, `0204007`, `9c1218a`, `f458cdb`
