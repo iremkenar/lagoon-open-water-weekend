@@ -8,12 +8,9 @@ const fontsCss = readCss('fonts.css');
 const imports = [...fontsCss.matchAll(/@import\s+['"]([^'"]+)['"]/g)].map((m) => m[1] ?? '');
 
 const expectedImports = [
-  '@fontsource/oswald/latin-700.css',
-  '@fontsource/oswald/latin-ext-700.css',
-  '@fontsource/roboto/latin-400.css',
-  '@fontsource/roboto/latin-ext-400.css',
-  '@fontsource/roboto/latin-700.css',
-  '@fontsource/roboto/latin-ext-700.css',
+  '@fontsource/oswald/700.css',
+  '@fontsource/roboto/400.css',
+  '@fontsource/roboto/700.css',
 ];
 
 function resolveImport(specifier: string): string {
@@ -38,7 +35,7 @@ function coveredBy(specifiers: string[], codePoint: number): boolean {
 }
 
 describe('self-hosted fonts', () => {
-  it('import exactly Oswald 700 and Roboto 400 and 700, in the latin and latin-ext subsets', () => {
+  it('import exactly Oswald 700 and Roboto 400 and 700, with unicode ranges so only needed subsets load', () => {
     expect([...imports].sort()).toEqual([...expectedImports].sort());
   });
 
