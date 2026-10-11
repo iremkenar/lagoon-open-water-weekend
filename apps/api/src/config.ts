@@ -2,9 +2,10 @@ export const defaultPort = 4000;
 
 export function parsePort(value: string | undefined): number {
   if (value === undefined || value === '') return defaultPort;
-  if (!/^\d+$/.test(value)) throw new Error(`Invalid PORT "${value}": expected a whole number`);
+  if (!/^\d+$/.test(value))
+    throw new Error(`Invalid PORT ${JSON.stringify(value)}: expected a whole number`);
   const port = Number(value);
-  if (port > 65535) throw new Error(`Invalid PORT "${value}": expected 0 to 65535`);
+  if (port > 65535) throw new Error(`Invalid PORT ${JSON.stringify(value)}: expected 0 to 65535`);
   return port;
 }
 
@@ -12,7 +13,8 @@ export const defaultHost = '127.0.0.1';
 
 export function parseHost(value: string | undefined): string {
   if (value === undefined || value === '') return defaultHost;
-  if (/\s/.test(value)) throw new Error(`Invalid HOST "${value}": expected an address or name`);
+  if (/\s/.test(value))
+    throw new Error(`Invalid HOST ${JSON.stringify(value)}: expected an address or name`);
   return value;
 }
 
@@ -36,7 +38,7 @@ export function parseNow(value: string | undefined): Date | undefined {
   const moment = new Date(value);
   if (match === null || !isCalendarMoment(match) || Number.isNaN(moment.getTime())) {
     throw new Error(
-      `Invalid NOW "${value}": expected a date and time with a UTC offset, such as 2027-05-29T09:00:00+03:00`,
+      `Invalid NOW ${JSON.stringify(value)}: expected a date and time with a UTC offset, such as 2027-05-29T09:00:00+03:00`,
     );
   }
   return moment;
@@ -49,7 +51,7 @@ export function parseDelayMs(value: string | undefined): number {
   const delay = /^\d+$/.test(value) ? Number(value) : Number.NaN;
   if (!(delay <= maxDelayMs)) {
     throw new Error(
-      `Invalid TEST_API_DELAY_MS "${value}": expected a whole number of milliseconds from 0 to ${maxDelayMs}`,
+      `Invalid TEST_API_DELAY_MS ${JSON.stringify(value)}: expected a whole number of milliseconds from 0 to ${maxDelayMs}`,
     );
   }
   return delay;
@@ -58,7 +60,7 @@ export function parseDelayMs(value: string | undefined): number {
 export function parseTestControls(value: string | undefined): boolean {
   if (value === undefined || value === '' || value === '0') return false;
   if (value === '1') return true;
-  throw new Error(`Invalid TEST_CONTROLS "${value}": expected 1, or leave it unset`);
+  throw new Error(`Invalid TEST_CONTROLS ${JSON.stringify(value)}: expected 1, or leave it unset`);
 }
 
 function requireTestControls(env: Record<string, string | undefined>): void {
