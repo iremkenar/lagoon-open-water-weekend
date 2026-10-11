@@ -12,8 +12,8 @@
   "scripts": {
     "typecheck": "tsc --noEmit -p tsconfig.json",
     "lint": "eslint .",
-    "format": "prettier --write --no-error-on-unmatched-pattern \"apps/**/*.{ts,tsx,json,css}\" \"packages/**/*.{ts,json}\" \"*.{json,mjs,ts}\"",
-    "format:check": "prettier --check --no-error-on-unmatched-pattern \"apps/**/*.{ts,tsx,json,css}\" \"packages/**/*.{ts,json}\" \"*.{json,mjs,ts}\"",
+    "format": "prettier --write --no-error-on-unmatched-pattern \"apps/**/*.{ts,tsx,json,css}\" \"packages/**/*.{ts,tsx,json,css}\" \"*.{json,mjs,ts}\"",
+    "format:check": "prettier --check --no-error-on-unmatched-pattern \"apps/**/*.{ts,tsx,json,css}\" \"packages/**/*.{ts,tsx,json,css}\" \"*.{json,mjs,ts}\"",
     "build": "npm run build --workspaces --if-present",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
