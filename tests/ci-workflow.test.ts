@@ -4,6 +4,7 @@ import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 
 interface Step {
+  'continue-on-error'?: boolean;
   name?: string;
   id?: string;
   if?: string;
@@ -126,6 +127,11 @@ describe('the end-to-end job', () => {
     expect(upload).toBeGreaterThan(test);
     expect(steps[upload]?.if).toBe('${{ failure() }}');
     expect(steps[upload]?.with?.path).toBe('playwright-report');
+  });
+
+  it('lets no step fail silently', () => {
+    for (const step of steps)
+      expect(step['continue-on-error'], step.name ?? step.run).toBeUndefined();
   });
 
   it('keeps retries off and refuses a leftover test.only', () => {

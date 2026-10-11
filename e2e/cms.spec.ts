@@ -23,7 +23,7 @@ test('sets no cookie and no theme attribute until the visitor uses the theme swi
   expect(await themeCookie(context)).toBeUndefined();
 });
 
-test('a stored theme cookie sets data-theme and the dark surface colour from the first response', async ({
+test('a stored theme cookie sets data-theme and the matching surface colour', async ({
   page,
   context,
   baseURL,
@@ -40,6 +40,27 @@ test('a stored theme cookie sets data-theme and the dark surface colour from the
   const dark = await pageAndTokenColour(page, '--lg-color-surface');
   expect(dark.body).toBe(dark.resolved);
   expect(dark.body).not.toBe(light.body);
+});
+
+test('the server renders the stored theme in the first response', async ({ request }) => {
+  const stored = await request.get('/', { headers: { cookie: 'lagoon-theme=dark' } });
+  const root = /<html\b[^>]*>/.exec(await stored.text())?.[0] ?? '';
+  expect(root).toMatch(/\bdata-theme="dark"/);
+  expect(root).toMatch(/\blang="en"/);
+});
+
+test('choosing the system setting again removes the attribute and the cookie', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await page.locator('label', { hasText: 'Dark' }).click();
+  await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+  expect((await themeCookie(context))?.value).toBe('dark');
+
+  await page.locator('label', { hasText: 'System' }).click();
+  await expect(page.locator('html')).not.toHaveAttribute('data-theme', /.*/);
+  expect(await themeCookie(context)).toBeUndefined();
 });
 
 test('ignores a cookie that is not a theme', async ({ page, context, baseURL }) => {

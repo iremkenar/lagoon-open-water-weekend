@@ -67,10 +67,18 @@ test('marks the English status codes as English on the Turkish page only', async
   await expect(page.locator('abbr', { hasText: 'DNF' })).not.toHaveAttribute('lang', /.*/);
 });
 
-test('an unknown path is a 404 with a title, one h1 and a lang attribute', async ({ page }) => {
-  const response = await page.goto('/en/nope');
-  expect(response?.status()).toBe(404);
-  await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-  await expect(page).toHaveTitle(/Page not found/);
-  await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+for (const path of ['/en/nope', '/tr/nope', '/de']) {
+  test(`${path} is a 404 with a title, one h1 and a lang attribute`, async ({ page }) => {
+    const response = await page.goto(path);
+    expect(response?.status()).toBe(404);
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(page).toHaveTitle(/Page not found/);
+    await expect(page.getByRole('heading', { level: 1 })).toHaveCount(1);
+    await expect(page.getByRole('heading', { level: 2 })).toHaveCount(1);
+  });
+}
+
+test('/de is treated as a path under the default locale', async ({ page }) => {
+  await page.goto('/de');
+  await expect(page).toHaveURL(/\/en\/de$/);
 });
