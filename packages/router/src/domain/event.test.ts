@@ -29,6 +29,17 @@ describe('eventSchema', () => {
       { keyDates: { ...event.keyDates, startListsPublished: '2027-05-24T09:00:00+03:00' } },
     ],
     [
+      'a Friday midnight that does not exist in the zone',
+      {
+        timeZone: 'Africa/Cairo',
+        days: { friday: '2027-04-30', saturday: '2027-05-01', sunday: '2027-05-02' },
+        keyDates: {
+          registrationCloses: '2027-04-20T17:00:00+03:00',
+          startListsPublished: '2027-04-22T12:00:00+03:00',
+        },
+      },
+    ],
+    [
       'a key date after the race weekend starts',
       { keyDates: { ...event.keyDates, startListsPublished: '2027-05-28T09:00:00+03:00' } },
     ],

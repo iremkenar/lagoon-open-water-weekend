@@ -7,6 +7,7 @@ import {
   parseHost,
   parseNow,
   parsePort,
+  parseTestControls,
   readConfig,
 } from './config';
 
@@ -99,9 +100,28 @@ describe('parseDelayMs', () => {
   });
 });
 
+describe('parseTestControls', () => {
+  it('is off unless the value is exactly 1', () => {
+    expect(parseTestControls(undefined)).toBe(false);
+    expect(parseTestControls('')).toBe(false);
+    expect(parseTestControls('0')).toBe(false);
+    expect(parseTestControls('1')).toBe(true);
+  });
+
+  it.each(['yes', 'true', '2', ' 1'])('rejects "%s"', (value) => {
+    expect(() => parseTestControls(value)).toThrow('Invalid TEST_CONTROLS');
+  });
+});
+
 describe('readConfig test settings', () => {
-  it('reads the clock and the delay from the environment', () => {
-    const config = readConfig({ NOW: '2027-05-29T09:00:00+03:00', TEST_API_DELAY_MS: '300' });
+  const enabled = { TEST_CONTROLS: '1' };
+
+  it('reads the clock and the delay when test controls are on', () => {
+    const config = readConfig({
+      ...enabled,
+      NOW: '2027-05-29T09:00:00+03:00',
+      TEST_API_DELAY_MS: '300',
+    });
     expect(config.now?.toISOString()).toBe('2027-05-29T06:00:00.000Z');
     expect(config.delayMs).toBe(300);
   });
@@ -110,5 +130,33 @@ describe('readConfig test settings', () => {
     const config = readConfig({});
     expect(config.now).toBeUndefined();
     expect(config.delayMs).toBe(0);
+  });
+
+  it('accepts test controls on their own', () => {
+    expect(readConfig(enabled)).toEqual({ host: '127.0.0.1', port: 4000, delayMs: 0 });
+  });
+
+  it.each([
+    ['NOW', { NOW: '2027-05-29T09:00:00+03:00' }],
+    ['TEST_API_DELAY_MS', { TEST_API_DELAY_MS: '300' }],
+  ])('refuses %s without test controls', (name, env) => {
+    expect(() => readConfig(env)).toThrow(`${name} needs TEST_CONTROLS=1`);
+    expect(() => readConfig({ ...env, TEST_CONTROLS: '0' })).toThrow(
+      `${name} needs TEST_CONTROLS=1`,
+    );
+  });
+
+  it('names both settings when both are set without test controls', () => {
+    expect(() =>
+      readConfig({ NOW: '2027-05-29T09:00:00+03:00', TEST_API_DELAY_MS: '300' }),
+    ).toThrow('NOW and TEST_API_DELAY_MS need TEST_CONTROLS=1');
+  });
+
+  it('ignores empty values of the test settings', () => {
+    expect(readConfig({ NOW: '', TEST_API_DELAY_MS: '' })).toEqual({
+      host: '127.0.0.1',
+      port: 4000,
+      delayMs: 0,
+    });
   });
 });
