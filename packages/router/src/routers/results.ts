@@ -3,12 +3,12 @@ import { z } from 'zod';
 import {
   classifyStandings,
   courseFormat,
-  courseStart,
   listUntimedFinishers,
   orderNonFinishers,
   resultSchema,
 } from '../domain';
 import { assertNever, resultStatusSchema } from '../status';
+import { courseStartedAt } from './course-started';
 import { publicProcedure, router } from '../trpc';
 
 const standingSchema = z.object({
@@ -57,10 +57,12 @@ export const resultsRouter = router({
     .input(z.object({ courseId: z.string(), status: resultStatusSchema.optional() }))
     .output(z.array(resultSchema))
     .query(({ ctx, input }) =>
-      ctx.store
-        .listResults()
-        .filter((r) => r.courseId === input.courseId)
-        .filter((r) => input.status === undefined || r.status === input.status),
+      courseStartedAt(ctx, input.courseId).started
+        ? ctx.store
+            .listResults()
+            .filter((r) => r.courseId === input.courseId)
+            .filter((r) => input.status === undefined || r.status === input.status)
+        : [],
     ),
   standings: publicProcedure
     .input(courseInput)
@@ -69,9 +71,8 @@ export const resultsRouter = router({
       const course = ctx.store.listCourses().find((c) => c.id === input.courseId);
       if (course === undefined)
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Unknown course' });
-      const startsAt = courseStart(ctx.store.getEvent(), ctx.store.listSessions(), course.id);
-      if (startsAt === null || ctx.now().getTime() < Date.parse(startsAt))
-        return { kind: 'notStarted' as const, startsAt };
+      const { started, startsAt } = courseStartedAt(ctx, course.id);
+      if (!started) return { kind: 'notStarted' as const, startsAt };
       const entrants = ctx.store.listEntrants();
       const format = courseFormat(course);
       switch (format) {

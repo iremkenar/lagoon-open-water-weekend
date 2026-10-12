@@ -20,12 +20,12 @@ export function listUntimedFinishers(
   courseId: string,
 ): FinisherListEntry[] {
   const entrantByBib = new Map(entrants.map((e) => [e.bib, e]));
-  return finishers
-    .filter((f) => f.courseId === courseId)
-    .map((f) => {
-      const entrant = entrantByBib.get(f.bib);
-      if (!entrant) throw new Error(`No entrant with bib ${f.bib}`);
-      return { bib: f.bib, name: entrant.name, ageGroup: ageGroupFor(entrant.age, entrant.sex) };
+  const bibs = new Set(finishers.filter((f) => f.courseId === courseId).map((f) => f.bib));
+  return [...bibs]
+    .map((bib) => {
+      const entrant = entrantByBib.get(bib);
+      if (!entrant) throw new Error(`No entrant with bib ${bib}`);
+      return { bib, name: entrant.name, ageGroup: ageGroupFor(entrant.age, entrant.sex) };
     })
     .sort((a, b) => a.bib - b.bib);
 }

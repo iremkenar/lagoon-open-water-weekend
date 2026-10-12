@@ -12,7 +12,9 @@ The event has a key date when start lists are published. Results should only app
 3. A flag edited by organizers. Rejected for now: it needs the CMS, which is a later topic.
 
 ## Decision
-`startList.byCourse` returns `unpublished` with the publication time before `keyDates.startListsPublished`, and the entrants from that moment. `results.standings` returns `notStarted` with the course start until the course has started, and also for a course without a scheduled start. The clock is the same `ctx.now()` as for course status ([0021](0021-course-status-from-a-server-side-clock.md)). Team courses return `teams` and no people.
+`startList.byCourse` returns `unpublished` with the publication time before `keyDates.startListsPublished`, and the entrants from that moment. `results.standings` returns `notStarted` with the course start until the course has started, and also for a course without a scheduled start. The clock is the same `ctx.now()` as for course status ([0021](0021-course-status-from-a-server-side-clock.md)). `results.list` follows the same rule and returns an empty list before the course has started. The start-list gate is one key date for the whole event, not one per course. Team courses return `teams` and no people.
+
+A result or finisher whose bib has no entrant is a data error and fails the call, instead of showing a row without an age group.
 
 ## Consequences
 - Good: nothing is sent to a visitor before its time, and tests fix the clock in one place.
