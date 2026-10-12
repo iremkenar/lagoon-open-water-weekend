@@ -157,6 +157,15 @@ export async function CourseMap({ course, locale }: CourseMapProps) {
               height={22}
               viewBox="-16 -11 32 22"
             >
+              <rect
+                data-chip
+                x={-16}
+                y={-11}
+                width={32}
+                height={22}
+                rx={3}
+                className="fill-surface-inverse"
+              />
               {isLine(entry.kind) ? (
                 <LineSample kind={entry.kind} />
               ) : (

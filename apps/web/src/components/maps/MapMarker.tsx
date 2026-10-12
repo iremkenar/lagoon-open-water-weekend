@@ -70,7 +70,7 @@ export function MapLineOutline({ kind, d }: { kind: LineKind; d: string }) {
       strokeWidth={lineWidth[kind] + outlineExtra}
       strokeDasharray={lineDash[kind] ?? undefined}
       strokeLinejoin="round"
-      strokeLinecap="round"
+      strokeLinecap={lineDash[kind] ? 'butt' : 'round'}
       className="stroke-surface-inverse"
     />
   );
