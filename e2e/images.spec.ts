@@ -353,6 +353,9 @@ test('requests nothing from another host on any page with photos', async ({ page
   for (const path of [
     '/en',
     '/tr/courses/6km',
+    '/en/courses/1500m',
+    '/en/courses/3km',
+    '/tr/courses/relay',
     '/en/courses/kids',
     '/en/courses',
     '/en/schedule',

@@ -23,7 +23,7 @@ export default defineConfig({
   projects: [
     {
       name: 'web',
-      testMatch: /(locale|theme|layout|pages|seo|header|results|console|images)\.spec\.ts$/,
+      testMatch: /(locale|theme|layout|pages|seo|header|results|console|images|maps)\.spec\.ts$/,
       use: { ...devices['Desktop Chrome'], baseURL: webUrl },
     },
     {
