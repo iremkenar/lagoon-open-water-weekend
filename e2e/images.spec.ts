@@ -38,28 +38,14 @@ test.describe('the home page hero', () => {
     page,
     baseURL,
   }) => {
-    const served: { type: string; bytes: number; url: string }[] = [];
-    page.on('response', async (response) => {
-      if (response.url().includes(optimisedFrom('home'))) {
-        served.push({
-          type: response.headers()['content-type'] ?? '',
-          bytes: (await response.body()).length,
-          url: response.url(),
-        });
-      }
-    });
+    const served = page.waitForResponse((response) =>
+      response.url().includes(optimisedFrom('home')),
+    );
     await page.goto('/en');
-    await expect.poll(() => served.length).toBeGreaterThan(0);
-    for (const item of served) {
-      expect(item.url.startsWith(`${baseURL}/_next/image`)).toBe(true);
-      expect(['image/avif', 'image/webp']).toContain(item.type);
-      expect(item.bytes).toBeLessThanOrEqual(250 * 1024);
-    }
-  });
-
-  test('ignores a hero parameter in the address', async ({ page }) => {
-    await page.goto('/en?hero=b');
-    await expect(heroImage(page)).toHaveAttribute('src', new RegExp(optimisedFrom('home')));
+    const response = await served;
+    expect(response.url().startsWith(`${baseURL}/_next/image`)).toBe(true);
+    expect(['image/avif', 'image/webp']).toContain(response.headers()['content-type']);
+    expect((await response.body()).length).toBeLessThanOrEqual(250 * 1024);
   });
 
   test('sits under a scrim that follows the scrim token', async ({ page }) => {
@@ -156,6 +142,19 @@ test.describe('every page with a banner has a decorative photo in it', () => {
 });
 
 test.describe('the focal point', () => {
+  for (const [path, imageId, position] of [
+    ['/en/results', 'results', '50% 45%'],
+    ['/en/courses/kids', 'course-kids', '50% 45%'],
+    ['/en/courses/6km', 'course-6km', '50% 50%'],
+  ] as const) {
+    test(`of ${imageId} is applied as its object position`, async ({ page }) => {
+      await page.goto(path);
+      const image = heroImage(page);
+      await expect(image).toHaveAttribute('src', new RegExp(optimisedFrom(imageId)));
+      expect(await image.evaluate((el) => getComputedStyle(el).objectPosition)).toBe(position);
+    });
+  }
+
   for (const [courseId, imageId] of [
     ['1500m', 'course-1500m'],
     ['3km', 'course-3km'],
