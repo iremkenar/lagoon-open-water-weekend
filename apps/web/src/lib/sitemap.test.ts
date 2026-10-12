@@ -15,6 +15,10 @@ describe('buildSitemap', () => {
         `${base}/en/schedule`,
         `${base}/tr/courses`,
         `${base}/en/courses`,
+        `${base}/tr/start-lists`,
+        `${base}/en/start-lists`,
+        `${base}/tr/results`,
+        `${base}/en/results`,
       ]),
     );
   });
@@ -31,7 +35,7 @@ describe('buildSitemap', () => {
   });
 
   it('has exactly two entries for each page and nothing else', () => {
-    expect(entries).toHaveLength((3 + 2) * 2);
+    expect(entries).toHaveLength((5 + 2) * 2);
     expect(new Set(urls).size).toBe(urls.length);
   });
 
@@ -49,7 +53,7 @@ describe('buildSitemap', () => {
   });
 
   it('lists only the fixed pages when there are no courses', () => {
-    expect(buildSitemap(base, [])).toHaveLength(6);
+    expect(buildSitemap(base, [])).toHaveLength(10);
   });
 
   it('invents no modification dates', () => {
