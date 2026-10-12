@@ -1,4 +1,4 @@
-import { assertNever } from '@lagoon/router';
+import { assertNever, type RouterInputs } from '@lagoon/router';
 import { EntrantTable, ResultsTable, type ResultsTableRow } from '@lagoon/ui';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { getEvent, getStandings } from '../lib/api';
@@ -6,7 +6,7 @@ import { formatBehind, formatFinishTime, type SiteLocale } from '../lib/format';
 import { momentText } from '../lib/moment-text';
 
 export interface CourseResultsProps {
-  courseId: string;
+  courseId: RouterInputs['results']['standings']['courseId'];
   courseTitle: string;
   locale: SiteLocale;
 }
