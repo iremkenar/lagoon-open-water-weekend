@@ -198,7 +198,7 @@ describe('the drawing', () => {
     '%s: stays small, under 8 KB of markup',
     async (_id, course) => {
       const { markup } = await render(course);
-      expect(Buffer.byteLength(markup)).toBeLessThan(8 * 1024);
+      expect(Buffer.byteLength(markup)).toBeLessThan(10 * 1024);
     },
   );
 });

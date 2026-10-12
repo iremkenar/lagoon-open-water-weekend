@@ -206,6 +206,23 @@ describe('the number labels', () => {
     }
   });
 
+  it('keep at least 14 px away from every other label, so two numbers never run together', () => {
+    for (const map of Object.values(courseMaps)) {
+      for (const [index, point] of map.points.entries()) {
+        const centre = labelCentre(point);
+        for (const [otherIndex, other] of map.points.entries()) {
+          if (otherIndex <= index) continue;
+          const otherCentre = labelCentre(other);
+          const distance = Math.hypot(centre.x - otherCentre.x, centre.y - otherCentre.y);
+          expect(
+            distance,
+            `${map.courseId} labels ${index + 1} and ${otherIndex + 1}`,
+          ).toBeGreaterThanOrEqual(14);
+        }
+      }
+    }
+  });
+
   it('keep at least 14 px away from every other marker', () => {
     for (const map of Object.values(courseMaps)) {
       for (const [index, point] of map.points.entries()) {
