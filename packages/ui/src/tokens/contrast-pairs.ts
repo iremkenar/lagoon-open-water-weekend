@@ -33,6 +33,13 @@ export const contrastPairs: readonly ContrastPair[] = [
   },
 ];
 
+export const mapGraphicPairs: readonly ContrastPair[] = [
+  { foreground: '--lg-color-text', background: '--lg-color-surface-subtle', kind: 'ui' },
+  { foreground: '--lg-color-text', background: '--lg-color-surface', kind: 'ui' },
+  { foreground: '--lg-color-border-strong', background: '--lg-color-surface-subtle', kind: 'ui' },
+  { foreground: '--lg-color-border-strong', background: '--lg-color-surface', kind: 'ui' },
+];
+
 export function requiredRatio(theme: ThemeName, kind: PairKind): number {
   if (theme === 'high-contrast') return 7;
   return kind === 'text' ? 4.5 : 3;

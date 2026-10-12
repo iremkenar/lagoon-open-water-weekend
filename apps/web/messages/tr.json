@@ -183,5 +183,37 @@
       "courseKids": "Çocuk eğlence yüzmesi sayfası başlığı görseli"
     },
     "mirrored": "Görsel yatayda çevrilmiştir."
+  },
+  "maps": {
+    "heading": "Parkur haritası",
+    "title": "{course} haritası",
+    "note": "Şematik çizim; ölçekli değildir ve yön bulmak için kullanılmaz.",
+    "desc": {
+      "loop": "{course} için şematik harita: {distance} uzunluğunda bir tur. Başlangıç ve bitiş: {start}. Rota üzerinde: {extras}.",
+      "pointToPoint": "{course} için şematik harita: {distance} uzunluğunda noktadan noktaya parkur. Başlangıç: {start}, bitiş: {finish}. Rota üzerinde: {extras}.",
+      "relay": "{course} için şematik harita: dört etapta yüzülen, toplam {distance} uzunluğunda bir tur. Başlangıç ve bitiş: {start}; plajda bir devir teslim alanı var. Rota üzerinde: {extras}.",
+      "nearShore": "{course} için şematik harita: kıyıya yakın, {distance} uzunluğunda kısa bir parkur. Başlangıç ve bitiş: {start}. Rota üzerinde: {extras}."
+    },
+    "extra": {
+      "buoys": "{count} dönüş şamandırası",
+      "checkpoints": "{count} kontrol noktası",
+      "feeding": "bir ikram noktası",
+      "safetyLine": "kesikli çizgiyle gösterilen güvenlik botu hattı",
+      "shuttle": "başlangıca giden, yine kesikli çizgili isteğe bağlı servis teknesi güzergâhı"
+    },
+    "legend": {
+      "start": "Başlangıç: {place}",
+      "finish": "Bitiş: {place}",
+      "buoy": "Dönüş şamandırası",
+      "checkpoint": "Kontrol noktası",
+      "feeding": "İkram noktası",
+      "changeover": "Plajda devir teslim alanı",
+      "swimRoute": "Yüzme rotası (düz çizgi)",
+      "safetyLine": "Güvenlik botu hattı (kesikli çizgi)",
+      "shuttle": "Başlangıca servis teknesi güzergâhı, isteğe bağlı (çizgi ve nokta çizgisi)"
+    },
+    "rule": {
+      "swimBuoyMandatory": "Bu parkurda yüzme şamandırası zorunludur."
+    }
   }
 }
