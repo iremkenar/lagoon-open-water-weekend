@@ -60,9 +60,10 @@ describe('CourseDetails', () => {
     expect(page.body.textContent).toContain('time limit of 1\u00a0h 15\u00a0min');
   });
 
-  it('marks the status code as English on a Turkish page', async () => {
+  it('hides the status code from assistive technology and reads the Turkish expansion instead', async () => {
     const page = await render(courseFinished, 'tr');
-    expect(page.querySelector('abbr')?.getAttribute('lang')).toBe('en');
+    expect(page.querySelector('abbr')?.getAttribute('aria-hidden')).toBe('true');
+    expect(page.querySelector('.sr-only')?.textContent).toBe('Süre sınırı aşıldı');
     expect(page.querySelector('abbr')?.getAttribute('title')).toBe('Süre sınırı aşıldı');
     expect(page.body.textContent).toContain('1\u00a0sa 15\u00a0dk süre sınırını');
   });
