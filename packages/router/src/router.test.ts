@@ -46,6 +46,27 @@ describe('results.list', () => {
     expect(await caller.results.list({ courseId: 'nope' })).toEqual([]);
   });
 
+  it('returns nothing before the course has started', async () => {
+    expect(await caller.results.list({ courseId: 'c2' })).toEqual([]);
+  });
+
+  it('returns nothing for a course without a scheduled start', async () => {
+    expect(await caller.results.list({ courseId: 'c3' })).toEqual([]);
+  });
+
+  it('returns results from the moment the course starts', async () => {
+    const atStart = createCaller({
+      store: createTestStore(),
+      now: () => new Date('2027-05-29T08:30:00+03:00'),
+    });
+    expect((await atStart.results.list({ courseId: 'c1' })).length).toBe(3);
+    const justBefore = createCaller({
+      store: createTestStore(),
+      now: () => new Date('2027-05-29T08:29:59+03:00'),
+    });
+    expect(await justBefore.results.list({ courseId: 'c1' })).toEqual([]);
+  });
+
   it.each(['finished', 'DNF', 'DNS', 'DSQ', 'OTL'] as const)(
     'accepts status %s',
     async (status) => {

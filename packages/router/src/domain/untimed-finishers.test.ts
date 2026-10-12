@@ -53,6 +53,14 @@ describe('listUntimedFinishers', () => {
     expect(Object.keys(first ?? {}).sort()).toEqual(['ageGroup', 'bib', 'name']);
   });
 
+  it('lists a child once when the bib is repeated', () => {
+    const finishers = [
+      { bib: 3, courseId: 'kids' },
+      { bib: 3, courseId: 'kids' },
+    ];
+    expect(listUntimedFinishers(entrants, finishers, 'kids').map((f) => f.bib)).toEqual([3]);
+  });
+
   it('fails when a finisher has no entrant', () => {
     expect(() => listUntimedFinishers([], [{ bib: 3, courseId: 'kids' }], 'kids')).toThrow(
       'No entrant with bib 3',

@@ -170,3 +170,24 @@ describe('standings from the seed', () => {
     expect(await caller.results.standings({ courseId: 'relay' })).toEqual({ kind: 'teams' });
   });
 });
+
+describe('start list from the seed', () => {
+  const caller = createCaller({
+    store: createStore(),
+    now: () => new Date('2027-05-26T12:00:00+03:00'),
+  });
+
+  it('lists the kids entrants including a child who did not finish', async () => {
+    const list = await caller.startList.byCourse({ courseId: 'kids' });
+    expect(list).toMatchObject({ kind: 'published' });
+    if (list.kind === 'published') expect(list.entrants.map((e) => e.bib)).toContain(405);
+  });
+
+  it('holds the names back a second earlier', async () => {
+    const early = createCaller({
+      store: createStore(),
+      now: () => new Date('2027-05-26T11:59:59+03:00'),
+    });
+    expect((await early.startList.byCourse({ courseId: 'kids' })).kind).toBe('unpublished');
+  });
+});
