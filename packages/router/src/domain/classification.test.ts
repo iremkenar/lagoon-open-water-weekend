@@ -6,6 +6,7 @@ import type { Result } from './schemas';
 const entrant = (bib: number, sex: Entrant['sex'], age: number): Entrant => ({
   bib,
   name: `Test ${bib}`,
+  courseId: 'c1',
   sex,
   age,
 });
