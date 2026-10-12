@@ -1,4 +1,4 @@
-import type { Course, Entrant, Result, ResultStatus, Sex } from '@lagoon/router';
+import type { Course, Entrant, Result, ResultStatus, Sex, UntimedFinisher } from '@lagoon/router';
 
 export const beach = { tr: '1 No’lu Plaj', en: 'Beach No.\u00a01' };
 const valley = { tr: 'Kelebekler Vadisi', en: 'Kelebekler Vadisi' };
@@ -19,6 +19,7 @@ export const courses: Course[] = [
     maximumAge: null,
     mandatoryBuoy: false,
     timed: true,
+    teams: false,
   },
   {
     id: '3km',
@@ -35,6 +36,7 @@ export const courses: Course[] = [
     maximumAge: null,
     mandatoryBuoy: true,
     timed: true,
+    teams: false,
   },
   {
     id: '6km',
@@ -51,6 +53,7 @@ export const courses: Course[] = [
     maximumAge: null,
     mandatoryBuoy: true,
     timed: true,
+    teams: false,
   },
   {
     id: 'relay',
@@ -67,6 +70,7 @@ export const courses: Course[] = [
     maximumAge: null,
     mandatoryBuoy: false,
     timed: true,
+    teams: true,
   },
   {
     id: 'kids',
@@ -83,6 +87,7 @@ export const courses: Course[] = [
     maximumAge: 12,
     mandatoryBuoy: false,
     timed: false,
+    teams: false,
   },
 ];
 
@@ -157,12 +162,37 @@ const swimmers = Object.entries(swimmersByCourse).flatMap(([courseId, rows]) =>
   rows.map((row) => ({ courseId, row })),
 );
 
-export const entrants: Entrant[] = swimmers.map(({ row: [bib, sex, age] }) => ({
-  bib,
-  name: `Swimmer ${bib}`,
-  sex,
-  age,
-}));
+const kidsRows: Array<[bib: number, sex: Sex, age: number, finished: boolean]> = [
+  [401, 'women', 6, true],
+  [402, 'men', 7, true],
+  [403, 'women', 8, true],
+  [404, 'men', 9, true],
+  [405, 'women', 10, false],
+  [406, 'men', 11, true],
+  [407, 'women', 12, true],
+  [408, 'men', 12, true],
+];
+
+export const entrants: Entrant[] = [
+  ...swimmers.map(({ courseId, row: [bib, sex, age] }) => ({
+    bib,
+    name: `Swimmer ${bib}`,
+    courseId,
+    sex,
+    age,
+  })),
+  ...kidsRows.map(([bib, sex, age]) => ({
+    bib,
+    name: `Swimmer ${bib}`,
+    courseId: 'kids',
+    sex,
+    age,
+  })),
+];
+
+export const untimedFinishers: UntimedFinisher[] = kidsRows
+  .filter(([, , , finished]) => finished)
+  .map(([bib]) => ({ bib, courseId: 'kids' }));
 
 export const results: Result[] = swimmers.map(
   ({ courseId, row: [bib, , , status, finishSeconds] }) => ({
