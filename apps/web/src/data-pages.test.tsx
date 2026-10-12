@@ -123,7 +123,7 @@ describe('the photo credits page', () => {
     const [hero] = named(tree, 'Hero');
     expect(hero?.props.title).toBe('Photo credits');
     expect(hero?.props.compact).toBe(true);
-    expect(hero?.props.background).toBeUndefined();
+    expect(elementsOf(hero?.props.background)[0]?.props.imageId).toBe('photo-credits');
     expect(named(tree, 'PhotoCredits')[0]?.props.locale).toBe('en');
   });
 

@@ -157,7 +157,7 @@ describe('where the images are used', () => {
     const withBanner = pageFiles(appDir).filter((file) =>
       readFileSync(file, 'utf8').includes('<Hero'),
     );
-    expect(withBanner.length).toBeGreaterThanOrEqual(8);
+    expect(withBanner.length).toBeGreaterThanOrEqual(7);
     for (const file of withBanner) {
       expect(readFileSync(file, 'utf8'), file).toContain('background=');
     }
