@@ -195,7 +195,7 @@ describe('the drawing', () => {
   );
 
   it.each(allCourses.map((c) => [c.id, c] as const))(
-    '%s: stays small, under 8 KB of markup',
+    '%s: stays small, under 10 KB of markup',
     async (_id, course) => {
       const { markup } = await render(course);
       expect(Buffer.byteLength(markup)).toBeLessThan(10 * 1024);
