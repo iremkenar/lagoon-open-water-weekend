@@ -24,7 +24,7 @@ test.describe('the photo credits page without the API', () => {
   test('does not need the API', async ({ page }) => {
     const response = await page.goto('/en/photo-credits');
     expect(response?.status()).toBe(200);
-    await expect(page.locator('main li a')).toHaveCount(8);
+    await expect(page.locator('main li a')).toHaveCount(12);
   });
 });
 

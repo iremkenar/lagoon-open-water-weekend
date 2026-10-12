@@ -23,14 +23,14 @@ test.describe('the home page hero', () => {
     await expect(image).toHaveAttribute('alt', '');
     await expect(image).toHaveAttribute('aria-hidden', 'true');
     await expect(image).toHaveAttribute('sizes', '100vw');
-    await expect(image).toHaveAttribute('src', new RegExp(optimisedFrom('hero-a')));
+    await expect(image).toHaveAttribute('src', new RegExp(optimisedFrom('home')));
   });
 
   test('is preloaded, because it is the first thing on the page', async ({ page }) => {
     await page.goto('/en');
     await expect(page.locator('link[rel="preload"][as="image"]').first()).toHaveAttribute(
       'imagesrcset',
-      new RegExp(optimisedFrom('hero-a')),
+      new RegExp(optimisedFrom('home')),
     );
   });
 
@@ -40,7 +40,7 @@ test.describe('the home page hero', () => {
   }) => {
     const served: { type: string; bytes: number; url: string }[] = [];
     page.on('response', async (response) => {
-      if (response.url().includes(optimisedFrom('hero-a'))) {
+      if (response.url().includes(optimisedFrom('home'))) {
         served.push({
           type: response.headers()['content-type'] ?? '',
           bytes: (await response.body()).length,
@@ -57,13 +57,9 @@ test.describe('the home page hero', () => {
     }
   });
 
-  test('can be switched to the alternative photo with ?hero=b, and ignores other values', async ({
-    page,
-  }) => {
+  test('ignores a hero parameter in the address', async ({ page }) => {
     await page.goto('/en?hero=b');
-    await expect(heroImage(page)).toHaveAttribute('src', new RegExp(optimisedFrom('hero-b')));
-    await page.goto('/en?hero=zzz');
-    await expect(heroImage(page)).toHaveAttribute('src', new RegExp(optimisedFrom('hero-a')));
+    await expect(heroImage(page)).toHaveAttribute('src', new RegExp(optimisedFrom('home')));
   });
 
   test('sits under a scrim that follows the scrim token', async ({ page }) => {
@@ -112,15 +108,77 @@ test.describe('the footer photo', () => {
       await expect(page.locator('footer [data-scrim]')).toHaveCount(1);
     });
   }
+
+  for (const path of [
+    '/courses',
+    '/courses/kids',
+    '/schedule',
+    '/start-lists',
+    '/results',
+    '/photo-credits',
+  ]) {
+    test(`is on /en${path} too, with the same photo`, async ({ page }) => {
+      await page.goto(`/en${path}`);
+      await expect(footerImage(page)).toHaveAttribute('src', new RegExp(optimisedFrom('footer')));
+    });
+  }
 });
 
-test.describe('the pages without a hero photo', () => {
-  for (const path of ['results', 'start-lists', 'courses', 'schedule', 'photo-credits']) {
-    test(`/${path} has none in its header`, async ({ page }) => {
-      await page.goto(`/en/${path}`);
-      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
-      await expect(heroImage(page)).toHaveCount(0);
-    });
+const bannerPages = [
+  ['courses', 'courses'],
+  ['schedule', 'schedule'],
+  ['start-lists', 'start-lists'],
+  ['results', 'results'],
+  ['photo-credits', 'photo-credits'],
+] as const;
+
+test.describe('every page with a banner has a decorative photo in it', () => {
+  for (const locale of locales) {
+    for (const [path, imageId] of bannerPages) {
+      test(`/${locale}/${path}`, async ({ page }) => {
+        await page.goto(`/${locale}/${path}`);
+        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+        const image = heroImage(page);
+        await expect(image).toHaveCount(1);
+        await expect(image).toHaveAttribute('alt', '');
+        await expect(image).toHaveAttribute('aria-hidden', 'true');
+        await expect(image).toHaveAttribute('src', new RegExp(optimisedFrom(imageId)));
+        await expect(page.locator('main [data-slot="background"] [data-scrim]')).toHaveCount(1);
+      });
+    }
+  }
+
+  test('the not-found page has no banner and no photo', async ({ page }) => {
+    await page.goto('/en/nope');
+    await expect(page.locator('[data-slot="background"]')).toHaveCount(0);
+    await expect(page.locator('img')).toHaveCount(0);
+  });
+});
+
+test.describe('the focal point', () => {
+  for (const [courseId, imageId] of [
+    ['1500m', 'course-1500m'],
+    ['3km', 'course-3km'],
+  ] as const) {
+    for (const width of [360, 1280]) {
+      test(`of the ${courseId} photo is the middle of the banner at ${width} px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(`/en/courses/${courseId}`);
+        const image = heroImage(page);
+        await expect(image).toHaveAttribute('src', new RegExp(optimisedFrom(imageId)));
+        expect(await image.evaluate((el) => getComputedStyle(el).objectPosition)).toBe('50% 50%');
+        expect(await image.evaluate((el) => getComputedStyle(el).objectFit)).toBe('cover');
+        const [imageBox, bannerBox] = await Promise.all([
+          image.boundingBox(),
+          page.locator('main [data-slot="background"]').boundingBox(),
+        ]);
+        expect(imageBox?.width).toBeCloseTo(width, 0);
+        expect(imageBox?.width).toBeCloseTo(bannerBox?.width ?? 0, 0);
+        expect(imageBox?.height).toBeCloseTo(bannerBox?.height ?? 0, 0);
+      });
+    }
   }
 });
 
@@ -164,29 +222,48 @@ test.describe('the photo credits page', () => {
     await page.goto('/en/photo-credits');
     await expect(page.getByRole('heading', { level: 1, name: 'Photo credits' })).toBeVisible();
     const links = page.locator('main li a');
-    await expect(links).toHaveCount(8);
+    await expect(links).toHaveCount(12);
     await expect(links.first()).toHaveText('Photo by Artem Bryzgalov on Unsplash');
     await expect(links.first()).toHaveAttribute('href', 'https://unsplash.com/photos/c9XeS3QGhJg');
     for (const link of await links.all()) {
       await expect(link).toHaveAttribute('rel', 'noopener noreferrer');
       await expect(link).toHaveAttribute('href', /^https:\/\/(www\.)?(unsplash|pexels)\.com\//);
     }
-    await expect(page.locator('main li', { hasText: 'Footer' })).toHaveCount(1);
+    await expect(page.locator('main li', { hasText: 'Footer on every page' })).toHaveCount(1);
+    await expect(page.locator('main li', { hasText: 'Results page banner' })).toHaveCount(1);
   });
 
-  test('is reachable from the footer in both languages', async ({ page }) => {
-    await page.goto('/tr');
-    await page.getByRole('contentinfo').getByRole('link', { name: 'Fotoğraf kaynakları' }).click();
-    await expect(page).toHaveURL(/\/tr\/photo-credits$/);
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Fotoğraf kaynakları' }),
-    ).toBeVisible();
+  for (const [locale, sentence, link, heading] of [
+    ['en', 'Photos come from these sources.', 'these sources', 'Photo credits'],
+    ['tr', 'Fotoğraflar bu kaynaklardan alınmıştır.', 'bu kaynaklardan', 'Fotoğraf kaynakları'],
+  ] as const) {
+    test(`is reachable from the footer sentence in ${locale}`, async ({ page }) => {
+      await page.goto(`/${locale}`);
+      const footer = page.getByRole('contentinfo');
+      await expect(footer.getByText(sentence)).toBeVisible();
+      await footer.getByRole('link', { name: link }).click();
+      await expect(page).toHaveURL(new RegExp(`/${locale}/photo-credits$`));
+      await expect(page.getByRole('heading', { level: 1, name: heading })).toBeVisible();
+    });
+  }
+
+  test('is no longer in the footer link list', async ({ page }) => {
+    await page.goto('/en');
+    const links = page.getByRole('contentinfo').getByRole('navigation').getByRole('link');
+    await expect(links).toHaveText(['Home', 'Courses', 'Schedule', 'Start lists', 'Results']);
   });
 });
 
 test.describe('photos and accessibility', () => {
   for (const locale of locales) {
-    for (const path of ['', '/courses/6km', '/courses/kids', '/photo-credits']) {
+    for (const path of [
+      '',
+      '/courses',
+      '/schedule',
+      '/courses/6km',
+      '/courses/kids',
+      '/photo-credits',
+    ]) {
       for (const theme of themes) {
         test(`/${locale}${path} in the ${theme} theme has no accessibility violations`, async ({
           page,
@@ -207,7 +284,7 @@ test.describe('photos and accessibility', () => {
 test.describe('photos at 360 px wide', () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  for (const path of ['', '/courses/3km', '/photo-credits']) {
+  for (const path of ['', '/courses', '/courses/3km', '/schedule', '/photo-credits']) {
     test(`/en${path} has no horizontal scroll`, async ({ page }) => {
       await page.goto(`/en${path}`);
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
@@ -224,7 +301,16 @@ test('requests nothing from another host on any page with photos', async ({ page
   const origin = new URL(baseURL ?? '').origin;
   const requested: string[] = [];
   page.on('request', (request) => requested.push(request.url()));
-  for (const path of ['/en', '/tr/courses/6km', '/en/courses/kids', '/en/photo-credits']) {
+  for (const path of [
+    '/en',
+    '/tr/courses/6km',
+    '/en/courses/kids',
+    '/en/courses',
+    '/en/schedule',
+    '/en/start-lists',
+    '/en/results',
+    '/en/photo-credits',
+  ]) {
     await page.goto(path);
     await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
     await page.waitForFunction(() => document.readyState === 'complete');
