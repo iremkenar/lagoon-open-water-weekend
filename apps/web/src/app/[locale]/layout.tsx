@@ -7,6 +7,7 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { NavStateProvider } from '../../components/NavState';
 import { PathLanguageSwitch } from '../../components/PathLanguageSwitch';
+import { PhotoBackground } from '../../components/PhotoBackground';
 import { SiteNav } from '../../components/SiteNav';
 import { localeLabels } from '../../i18n/locales';
 import { routing } from '../../i18n/routing';
@@ -85,6 +86,7 @@ export default async function LocaleLayout({
             </main>
             <SiteFooter
               label={t('footer.label')}
+              background={<PhotoBackground imageId="footer" />}
               notices={[t('site.demoNotice'), t('people.syntheticNote')]}
               links={[
                 { href: `/${locale}`, label: t('nav.home') },
@@ -92,6 +94,7 @@ export default async function LocaleLayout({
                 { href: `/${locale}/schedule`, label: t('nav.schedule') },
                 { href: `/${locale}/start-lists`, label: t('nav.startLists') },
                 { href: `/${locale}/results`, label: t('nav.results') },
+                { href: `/${locale}/photo-credits`, label: t('nav.photoCredits') },
               ]}
             />
           </NavStateProvider>

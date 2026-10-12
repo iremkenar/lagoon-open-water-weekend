@@ -9,6 +9,7 @@ export function buildSitemap(base: string, courseIds: readonly string[]): Metada
     '/courses',
     '/start-lists',
     '/results',
+    '/photo-credits',
     ...courseIds.map((id) => `/courses/${encodeURIComponent(id)}`),
   ];
   return paths.flatMap((path) => {

@@ -40,7 +40,8 @@
     "schedule": "Schedule",
     "breadcrumb": "Breadcrumb",
     "startLists": "Start lists",
-    "results": "Results"
+    "results": "Results",
+    "photoCredits": "Photo credits"
   },
   "schedule": {
     "title": "Schedule",
@@ -160,5 +161,22 @@
   "ageGroup": {
     "women": "W",
     "men": "M"
+  },
+  "credits": {
+    "title": "Photo credits",
+    "lead": "The photos on this site are decorative backgrounds. Each one is listed here with its photographer and the page it came from.",
+    "description": "The photographers and sources of every photo on the site.",
+    "by": "Photo by {author} on {site}",
+    "usedOn": "Used on: {usage}",
+    "usage": {
+      "homeHero": "Home page header",
+      "homeHeroVariant": "Home page header (alternative)",
+      "footer": "Footer",
+      "course1500m": "1.5 km swim page",
+      "course3km": "3 km swim page",
+      "course6km": "6 km swim page",
+      "courseRelay": "4x500 m relay page",
+      "courseKids": "Kids' fun swim page"
+    }
   }
 }

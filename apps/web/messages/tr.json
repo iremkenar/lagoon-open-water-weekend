@@ -40,7 +40,8 @@
     "schedule": "Program",
     "breadcrumb": "Sayfa yolu",
     "startLists": "Başlangıç listeleri",
-    "results": "Sonuçlar"
+    "results": "Sonuçlar",
+    "photoCredits": "Fotoğraf kaynakları"
   },
   "schedule": {
     "title": "Program",
@@ -160,5 +161,22 @@
   "ageGroup": {
     "women": "K",
     "men": "E"
+  },
+  "credits": {
+    "title": "Fotoğraf kaynakları",
+    "lead": "Bu sitedeki fotoğraflar süs amaçlı arka planlardır. Her biri fotoğrafçısı ve geldiği sayfayla burada listelenir.",
+    "description": "Sitedeki her fotoğrafın fotoğrafçısı ve kaynağı.",
+    "by": "Fotoğraf: {author} ({site})",
+    "usedOn": "Kullanıldığı yer: {usage}",
+    "usage": {
+      "homeHero": "Ana sayfa başlığı",
+      "homeHeroVariant": "Ana sayfa başlığı (alternatif)",
+      "footer": "Alt bilgi",
+      "course1500m": "1,5 km yüzme sayfası",
+      "course3km": "3 km yüzme sayfası",
+      "course6km": "6 km yüzme sayfası",
+      "courseRelay": "4x500 m bayrak sayfası",
+      "courseKids": "Çocuk eğlence yüzmesi sayfası"
+    }
   }
 }
