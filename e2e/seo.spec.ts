@@ -168,7 +168,7 @@ test.describe('sitemap.xml', () => {
     expect(response.headers()['content-type']).toContain('xml');
     const body = await response.text();
     const locations = [...body.matchAll(/<loc>([^<]+)<\/loc>/g)].map((m) => m[1]);
-    expect(locations).toHaveLength((5 + 5) * 2);
+    expect(locations).toHaveLength((6 + 5) * 2);
     for (const location of locations) expect(location).toMatch(new RegExp(`^${site}/(tr|en)`));
     for (const path of [
       '',
@@ -176,6 +176,7 @@ test.describe('sitemap.xml', () => {
       '/courses',
       '/start-lists',
       '/results',
+      '/photo-credits',
       '/courses/1500m',
       '/courses/3km',
       '/courses/6km',

@@ -12,6 +12,7 @@ const paths = [
   '/schedule',
   '/start-lists',
   '/results',
+  '/photo-credits',
 ];
 
 for (const locale of locales) {
