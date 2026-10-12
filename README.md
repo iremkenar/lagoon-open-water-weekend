@@ -73,7 +73,7 @@ Open http://localhost:3000 for the public site (it redirects to `/tr` or `/en` f
 Latest measured results, on 2026-10-12 on Node 24.13.0, from one run of the final tree:
 
 - `npm run test:coverage` (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 123 files): 100 test files and 1363 tests pass with no type errors, in 21.4 s (the Node project has 61 files and 855 tests, the jsdom project 39 files and 508 tests). Statements 94.30% (928/984), branches 90.62% (522/576), functions 96.99% (323/333), lines 95.18% (830/872). The file counts and the list below come from the `json-summary` reporter (`npx vitest run --coverage --coverage.reporter=json-summary`).
-- Twelve files have no covered lines: `apps/api/src/main.ts` (started by tests in a child process, which the coverage counters do not see), `apps/cms/src/lib/trpc.ts`, `apps/cms/src/app/page.tsx`, `apps/web/src/i18n/request.ts`, `EventStructuredData.tsx` and the seven `error.tsx` files. Only the browser tests exercise them.
+- Twelve files with executable lines have none covered: `apps/api/src/main.ts` (started by tests in a child process, which the coverage counters do not see), `apps/cms/src/lib/trpc.ts`, `apps/cms/src/app/page.tsx`, `apps/web/src/i18n/request.ts`, `EventStructuredData.tsx` and the seven `error.tsx` files. Only the browser tests exercise them.
 - `npm run test:e2e:full`: 572 Playwright tests pass in Chromium against production builds, in 2.2 minutes after the builds (524 for the site, 22 against a site instance with no API behind it, 16 against a site instance whose API clock is before the start lists are published, 10 for the CMS).
 - `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run build` pass.
 - The measured text contrast over the photos, the pixel measurement of the map routes and the image weights have their numbers in [photos](docs/images.md) and [course maps](docs/course-maps.md).
@@ -84,7 +84,7 @@ The home page, the 6 km course page with its map and the results page, in Englis
 
 | | 360 px | 1280 px |
 | --- | --- | --- |
-| Home, default | ![Home page at 360 px in the default theme, with a photo banner, two entry tiles, course cards, key dates and a photo footer](docs/media/home-360-default.png) | ![Home page at 1280 px in the default theme](docs/media/home-1280-default.png) |
+| Home, default | ![Home page at 360 px in the default theme, with a photo banner, two entry tiles and course cards](docs/media/home-360-default.png) | ![Home page at 1280 px in the default theme](docs/media/home-1280-default.png) |
 | Home, high contrast | ![Home page at 360 px in the high-contrast theme, white text on black with yellow accents](docs/media/home-360-high-contrast.png) | ![Home page at 1280 px in the high-contrast theme](docs/media/home-1280-high-contrast.png) |
 | 6 km course, default | ![The 6 km course page at 360 px with its map over an aerial photograph and the legend](docs/media/course-6km-360-default.png) | ![The 6 km course page at 1280 px with its map over an aerial photograph and the legend](docs/media/course-6km-1280-default.png) |
 | 6 km course, high contrast | ![The 6 km course page at 360 px in high contrast, with the map as a plain diagram](docs/media/course-6km-360-high-contrast.png) | ![The 6 km course page at 1280 px in high contrast](docs/media/course-6km-1280-high-contrast.png) |

@@ -30,7 +30,7 @@ Names must not reach a page before their time, not even in the page source, so t
 
 - **Start lists** open at the `startListsPublished` key date (26 May 2027, 12:00 +03:00) for the whole event. Before it, each course says "The start list will be published on <date and time, with the zone>."
 - **Results** of a course open at the start of its first session. Before it, the course says when the results will appear. A course with no scheduled start never opens.
-- Both comparisons use `<`, so the exact instant of the start or the publication shows the data. The same rule applies to `results.list`.
+- Both comparisons are inclusive, so the exact instant of the start or the publication shows the data. `results.list` follows the same rule for results and returns an empty list, not `NOT_FOUND`, for an unknown course or before the start.
 - A deployed demo that should show data needs a documented demo clock; `NOW` works only with `TEST_CONTROLS=1`, which is meant for tests.
 
 ## What a course shows

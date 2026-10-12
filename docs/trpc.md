@@ -13,7 +13,7 @@ Three layers, from the data upward ([diagram](diagrams/three-tier-request-flow.m
 1. **The router package** ([`packages/router`](../packages/router/src)) defines procedures and validation but owns no data.
    - [`trpc.ts`](../packages/router/src/trpc.ts) initialises tRPC with a `Context` type and exports `router`, `publicProcedure` and `createCallerFactory`.
    - [`context.ts`](../packages/router/src/context.ts) declares the `Store` interface the router reads through. Whoever hosts the router supplies the store and a clock (`now`) per request.
-   - [`routers/event.ts`](../packages/router/src/routers/event.ts), [`courses.ts`](../packages/router/src/routers/courses.ts), [`schedule.ts`](../packages/router/src/routers/schedule.ts) and [`results.ts`](../packages/router/src/routers/results.ts) define `event.get`, `courses.list`, `courses.byId`, `schedule.list`, `results.list` and `results.standings`. Each has a Zod `.input()` and `.output()`, so bad requests and bad responses are rejected. An unknown course id answers `NOT_FOUND`.
+   - [`routers/event.ts`](../packages/router/src/routers/event.ts), [`courses.ts`](../packages/router/src/routers/courses.ts), [`schedule.ts`](../packages/router/src/routers/schedule.ts), [`results.ts`](../packages/router/src/routers/results.ts) and [`start-list.ts`](../packages/router/src/routers/start-list.ts) define `event.get`, `courses.list`, `courses.byId`, `schedule.list`, `results.list`, `results.standings` and `startList.byCourse`. Each has a Zod `.input()` and `.output()`, so bad requests and bad responses are rejected. An unknown course id answers `NOT_FOUND`.
    - [`router.ts`](../packages/router/src/router.ts) combines them into `appRouter` and exports `AppRouter`, plus `RouterInputs` and `RouterOutputs` inferred from it.
    - [`status.ts`](../packages/router/src/status.ts) defines `ResultStatus` from one Zod enum, with `assertNever`, `matchResultStatus` and `isRanked`. `matchResultStatus` takes an object with one handler per status, so adding a status is a compile error until it is handled.
 
@@ -52,7 +52,7 @@ curl 'http://localhost:4000/schedule.list?input=%7B%22day%22%3A%22sunday%22%7D'
 curl 'http://localhost:4000/results.list?input=%7B%22courseId%22%3A%223km%22%2C%22status%22%3A%22DNS%22%7D'
 ```
 
-The first returns the Sunday sessions and the second returns one 3 km result with status `DNS`. `curl http://localhost:4000/event.get` returns the event with its key dates. An invalid status, for example `"LOST"`, returns HTTP 400.
+The first returns the Sunday sessions. The second returns an empty list with the real clock, because results stay hidden until the course has started; start the API with `TEST_CONTROLS=1 NOW=2027-05-30T11:00:00+03:00` and it returns one 3 km result with status `DNS`. `curl http://localhost:4000/event.get` returns the event with its key dates. An invalid status, for example `"LOST"`, returns HTTP 400.
 
 ### Configuring the API
 
@@ -90,11 +90,11 @@ What the tests cover:
 
 Further tests added with the public pages: the router tests cover `event.get`, `courses.list` and `courses.byId` (including `NOT_FOUND` and the three course states for a fixed clock), the API tests start the server with a fixed clock and a delay and check that a clock sent by the caller is ignored, and the settings tests check every `NOW`, delay and `TEST_CONTROLS` message.
 
-Measured results (2026-10-11, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
+Measured results (2026-10-12, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
 - 100 test files, 1363 tests, all passing, no type errors.
 - Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 123 files): statements 94.30% (928/984), branches 90.62% (522/576), functions 96.99% (323/333), lines 95.18% (830/872).
-- Files with no covered lines: `apps/api/src/main.ts` (started by tests in a child process, which the coverage counters do not see), the two `lib/trpc.ts` files, `apps/cms/src/app/page.tsx`, `apps/web/src/i18n/request.ts`, `EventStructuredData.tsx` and the four `error.tsx` files. Only the browser tests exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
+- Files with executable lines and none covered: twelve, listed in the [README](../README.md#testing). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
 - The remaining gaps in the domain code are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch in `non-finishers.ts`, which is never reached because finished results are filtered out first.
 
 ## Limitations and known gaps

@@ -77,9 +77,9 @@ To capture the images again: `npm run capture:screenshots` (builds the web app, 
 
 ## How it is tested and what the measured results are
 
-All numbers below were measured on 2026-10-11 on a laptop with Node 24.
+All numbers below were measured on 2026-10-12 on a laptop with Node 24.13.0.
 
-- **Unit and component tests.** `npm run test:coverage` (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 123 files) runs two projects: 61 files and 855 tests in Node, and 39 files and 508 tests in jsdom with Testing Library. Total: 100 test files and 1363 tests pass with no type errors. Statements 94.30% (928/984), branches 90.62% (522/576), functions 96.99% (323/333), lines 95.18% (830/872). Twelve files have no covered lines; they are listed in the [README](../README.md#testing).
+- **Unit and component tests.** `npm run test:coverage` (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 123 files) runs two projects: 61 files and 855 tests in Node, and 39 files and 508 tests in jsdom with Testing Library. Total: 100 test files and 1363 tests pass with no type errors. Statements 94.30% (928/984), branches 90.62% (522/576), functions 96.99% (323/333), lines 95.18% (830/872). Twelve files with executable lines have none covered; they are listed in the [README](../README.md#testing).
 - **Contrast.** [`contrast-pairs.ts`](../packages/ui/src/tokens/contrast-pairs.ts) lists each text and background pair. The tests read the real `tokens.css` and require 4.5:1 for text and 3:1 for interface parts, and 7:1 for everything in high contrast, in all three themes. `iconButtonStates` in the same file lists the parts of the theme buttons in their unpressed, pressed and focused states, and the same tests check them. The ratio function is checked against fixed references. Tests also keep yellow text on dark surfaces only, keep the system-preference blocks equal to the theme blocks, and scan the sources for raw colours, default palette classes and yellow misuse.
 - **Fonts.** Tests read the installed stylesheets, require local font files and the Turkish letters in the declared ranges, and reject any remote URL or font service.
 - **Locale.** Tests cover negotiation (quality values, fallback, a stale locale cookie, no cookie set), the matcher, the layout's `lang`, message parity and message use.
