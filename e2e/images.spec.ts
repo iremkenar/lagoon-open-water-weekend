@@ -1,4 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
+import { images } from '../apps/web/src/lib/images';
 import {
   expectNoAccessibilityViolations,
   foreignRequests,
@@ -139,6 +140,55 @@ test.describe('every page with a banner has a decorative photo in it', () => {
     await expect(page.locator('[data-slot="background"]')).toHaveCount(0);
     await expect(page.locator('img')).toHaveCount(0);
   });
+});
+
+test.describe('the swimmers in the banner', () => {
+  const subjects = images.filter((image) => ['course-1500m', 'course-3km'].includes(image.id));
+
+  for (const image of subjects) {
+    const courseId = image.id.replace('course-', '');
+    for (const width of [360, 800, 1280]) {
+      test(`of ${image.id} are right of the headline and near the middle at ${width} px`, async ({
+        page,
+      }) => {
+        await page.setViewportSize({ width, height: 800 });
+        await page.goto(`/en/courses/${courseId}`);
+        const banner = page.locator('main [data-slot="background"]');
+        await expect(banner.locator('img')).toHaveAttribute(
+          'src',
+          new RegExp(optimisedFrom(image.id)),
+        );
+        const box = await banner.boundingBox();
+        const headline = await page.getByRole('heading', { level: 1 }).evaluate((el) => {
+          const range = document.createRange();
+          range.selectNodeContents(el);
+          const { x, width } = range.getBoundingClientRect();
+          return { x, width };
+        });
+        if (!box || !headline || !image.subject) throw new Error('banner is not visible');
+
+        const scale = Math.max(box.width / image.width, box.height / image.height);
+        const shownWidth = image.width * scale;
+        const shownHeight = image.height * scale;
+        const offsetX = (shownWidth - box.width) * (image.focal.x / 100);
+        const offsetY = (shownHeight - box.height) * (image.focal.y / 100);
+        const left = image.subject.x * shownWidth - offsetX;
+        const right = (image.subject.x + image.subject.width) * shownWidth - offsetX;
+        const top = image.subject.y * shownHeight - offsetY;
+        const bottom = (image.subject.y + image.subject.height) * shownHeight - offsetY;
+        const centreX = (left + right) / 2 / box.width;
+        const centreY = (top + bottom) / 2 / box.height;
+
+        expect(centreX).toBeGreaterThanOrEqual(0.5);
+        expect(centreX).toBeLessThanOrEqual(0.75);
+        expect(centreY).toBeGreaterThanOrEqual(0.4);
+        expect(centreY).toBeLessThanOrEqual(0.6);
+        expect(left).toBeGreaterThanOrEqual(0);
+        expect(right).toBeLessThanOrEqual(box.width);
+        expect(left + box.x).toBeGreaterThanOrEqual(headline.x + headline.width - box.width * 0.05);
+      });
+    }
+  }
 });
 
 test.describe('the focal point', () => {
