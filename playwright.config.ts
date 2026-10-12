@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { eventClock, ports } from './e2e/constants';
+import { earlyClock, eventClock, ports } from './e2e/constants';
 
 const webPort = ports.web;
 const cmsPort = ports.cms;
@@ -9,6 +9,8 @@ const cmsUrl = `http://localhost:${cmsPort}`;
 const apiUrl = `http://127.0.0.1:${apiPort}`;
 const webWithoutApiPort = ports.webWithoutApi;
 const webWithoutApiUrl = `http://localhost:${webWithoutApiPort}`;
+const webEarlyUrl = `http://localhost:${ports.webEarly}`;
+const earlyApiUrl = `http://127.0.0.1:${ports.earlyApi}`;
 const siteUrl = 'https://lagoon.example';
 
 export default defineConfig({
@@ -21,13 +23,18 @@ export default defineConfig({
   projects: [
     {
       name: 'web',
-      testMatch: /(locale|theme|layout|pages|seo|header)\.spec\.ts$/,
+      testMatch: /(locale|theme|layout|pages|seo|header|results|console)\.spec\.ts$/,
       use: { ...devices['Desktop Chrome'], baseURL: webUrl },
     },
     {
       name: 'without-api',
       testMatch: /without-api\.spec\.ts$/,
       use: { ...devices['Desktop Chrome'], baseURL: webWithoutApiUrl },
+    },
+    {
+      name: 'early-clock',
+      testMatch: /early-clock\.spec\.ts$/,
+      use: { ...devices['Desktop Chrome'], baseURL: webEarlyUrl },
     },
     {
       name: 'cms',
@@ -40,6 +47,21 @@ export default defineConfig({
       command: 'npm run start -w @lagoon/api',
       url: `${apiUrl}/event.get`,
       env: { PORT: String(apiPort), TEST_CONTROLS: '1', NOW: eventClock },
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: 'npm run start -w @lagoon/api',
+      url: `${earlyApiUrl}/event.get`,
+      env: { PORT: String(ports.earlyApi), TEST_CONTROLS: '1', NOW: earlyClock },
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: `npx next start -p ${ports.webEarly}`,
+      cwd: 'apps/web',
+      env: { API_URL: earlyApiUrl, SITE_URL: siteUrl },
+      url: `${webEarlyUrl}/en`,
       reuseExistingServer: false,
       timeout: 60_000,
     },

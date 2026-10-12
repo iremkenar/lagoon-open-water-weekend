@@ -80,7 +80,9 @@ async function waitFor(condition: () => Promise<boolean>, what: string, timeoutM
   throw new Error(`Timed out waiting for ${what}`);
 }
 
-export async function startApi(options: { delayMs?: number } = {}): Promise<RunningApi> {
+export async function startApi(
+  options: { delayMs?: number; now?: string } = {},
+): Promise<RunningApi> {
   if (await answers()) {
     throw new Error(`Port ${ports.apiOnDemand} already answers: a leftover API is running`);
   }
@@ -90,7 +92,7 @@ export async function startApi(options: { delayMs?: number } = {}): Promise<Runn
       ...process.env,
       PORT: String(ports.apiOnDemand),
       TEST_CONTROLS: '1',
-      NOW: eventClock,
+      NOW: options.now ?? eventClock,
       ...(options.delayMs === undefined ? {} : { TEST_API_DELAY_MS: String(options.delayMs) }),
     },
     detached: true,

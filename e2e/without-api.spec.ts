@@ -28,6 +28,10 @@ test.describe('with the API stopped', () => {
     ['/en/courses', 'Something went wrong', 'Try again'],
     ['/tr/courses', 'Bir sorun oluştu', 'Yeniden dene'],
     ['/en/courses/3km', 'Something went wrong', 'Try again'],
+    ['/en/results', 'Something went wrong', 'Try again'],
+    ['/tr/results', 'Bir sorun oluştu', 'Yeniden dene'],
+    ['/en/start-lists', 'Something went wrong', 'Try again'],
+    ['/tr/start-lists', 'Bir sorun oluştu', 'Yeniden dene'],
     ['/tr/courses/3km', 'Bir sorun oluştu', 'Yeniden dene'],
   ] as const;
 
@@ -137,5 +141,27 @@ test.describe('loading states', () => {
       page.getByRole('status').filter({ hasText: 'Loading the schedule' }),
     ).toBeVisible();
     await expect(page.locator('main section').first()).toBeVisible({ timeout: 10_000 });
+  });
+});
+
+test.describe('results after every course has started', () => {
+  let api: RunningApi | undefined;
+
+  test.afterEach(async () => {
+    await api?.stop();
+    api = undefined;
+  });
+
+  test('lists the untimed kids finishers by bib, without time, rank or status codes', async ({
+    page,
+  }) => {
+    api = await startApi({ now: '2027-05-30T11:00:00+03:00' });
+    await page.goto('/en/results');
+    const table = page.getByRole('table', { name: "Finishers: Kids' fun swim" });
+    await expect(table).toBeVisible();
+    await expect(table.getByRole('columnheader')).toHaveText(['Bib', 'Name', 'Age group']);
+    await expect(table.locator('tbody tr')).toHaveCount(7);
+    await expect(table.locator('abbr')).toHaveCount(0);
+    await expect(page.getByText('This course is untimed.')).toBeVisible();
   });
 });
