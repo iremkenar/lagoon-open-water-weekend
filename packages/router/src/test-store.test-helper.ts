@@ -1,5 +1,5 @@
 import type { Store } from './context';
-import type { Course, Entrant, EventInfo, Result, Session, UntimedFinisher } from './domain';
+import type { Course, Entrant, EventInfo, Result, Session } from './domain';
 
 const text = (en: string, tr = `${en} (tr)`) => ({ en, tr });
 
