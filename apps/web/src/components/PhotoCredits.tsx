@@ -31,6 +31,7 @@ export async function PhotoCredits({ locale }: { locale: SiteLocale }) {
             {t('credits.by', { author: image.author, site: image.site })}
           </a>
           <p className="text-fg-muted mt-1">{t('credits.usedOn', { usage: usage[image.usage] })}</p>
+          {image.mirrored ? <p className="text-fg-muted">{t('credits.mirrored')}</p> : null}
         </li>
       ))}
     </ul>

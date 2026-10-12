@@ -19,6 +19,13 @@ export interface FocalPoint {
   y: number;
 }
 
+export interface SubjectBox {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface PhotoImage {
   id: string;
   author: string;
@@ -27,6 +34,8 @@ export interface PhotoImage {
   width: number;
   height: number;
   focal: FocalPoint;
+  subject?: SubjectBox;
+  mirrored?: boolean;
   usage: ImageUsage;
 }
 
@@ -109,6 +118,8 @@ export const images: readonly PhotoImage[] = [
     width: 1920,
     height: 720,
     focal: { x: 50, y: 50 },
+    subject: { x: 0.526, y: 0.417, width: 0.198, height: 0.194 },
+    mirrored: true,
     usage: 'course1500m',
   },
   {
@@ -119,6 +130,7 @@ export const images: readonly PhotoImage[] = [
     width: 1920,
     height: 720,
     focal: { x: 50, y: 50 },
+    subject: { x: 0.49, y: 0.278, width: 0.333, height: 0.458 },
     usage: 'course3km',
   },
   {
@@ -129,6 +141,7 @@ export const images: readonly PhotoImage[] = [
     width: 1920,
     height: 720,
     focal: { x: 50, y: 50 },
+    subject: { x: 0.43, y: 0.28, width: 0.29, height: 0.61 },
     usage: 'course6km',
   },
   {
