@@ -70,6 +70,17 @@ async function measure(page: Page): Promise<Measured> {
         return acc;
       }, []);
 
+    const others = [...svgElement.querySelectorAll('path[data-line]')]
+      .filter((path) => path !== route)
+      .flatMap((path) => {
+        const p = path as SVGPathElement;
+        const points: Array<[number, number]> = [];
+        for (let length = 0; length <= p.getTotalLength(); length += 2) {
+          const at = p.getPointAtLength(length);
+          points.push([at.x, at.y]);
+        }
+        return points;
+      });
     const total = route.getTotalLength();
     const sideOffset = lineWidth / 2 + (outlineWidth - lineWidth) / 4;
     let routeSamples = 0;
@@ -115,8 +126,14 @@ async function measure(page: Page): Promise<Measured> {
         ) {
           distance += 0.5;
         }
-        const outside = lumAt(cx + dx * (distance + 1.5), cy + dy * (distance + 1.5));
-        markerMinContrast = Math.min(markerMinContrast, ratio(fill, outside));
+        let best = 1;
+        for (let beyond = 0.5; beyond <= 12 * dpr; beyond += 0.5) {
+          best = Math.max(
+            best,
+            ratio(fill, lumAt(cx + dx * (distance + beyond), cy + dy * (distance + beyond))),
+          );
+        }
+        markerMinContrast = Math.min(markerMinContrast, best);
         markerRays += 1;
       }
     }

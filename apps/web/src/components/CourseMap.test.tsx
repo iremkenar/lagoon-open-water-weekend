@@ -378,4 +378,21 @@ describe('the photo behind the drawing', () => {
       }
     },
   );
+
+  it.each(allCourses.map((c) => [c.id, c] as const))(
+    '%s: draws every outline before any white line, so no line is cut by the outline of another',
+    async (_id, course) => {
+      const { page } = await render(course);
+      const paths = [
+        ...page.querySelectorAll(
+          'svg[role="img"] path[data-outline], svg[role="img"] path[data-line]',
+        ),
+      ];
+      const lastOutline = Math.max(
+        ...paths.map((p, i) => (p.hasAttribute('data-outline') ? i : -1)),
+      );
+      const firstLine = paths.findIndex((p) => p.hasAttribute('data-line'));
+      expect(lastOutline).toBeLessThan(firstLine);
+    },
+  );
 });
