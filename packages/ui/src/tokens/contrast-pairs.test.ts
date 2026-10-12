@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contrastRatio, relativeLuminance } from '../contrast';
 import { findBlock, parseCssBlocks, readTokensCss } from './css-blocks.test-helper';
-import { contrastPairs, iconButtonStates, requiredRatio } from './contrast-pairs';
+import { contrastPairs, iconButtonStates, mapGraphicPairs, requiredRatio } from './contrast-pairs';
 import { themeNames, tokenNames, type ThemeName } from './tokens';
 
 const blocks = parseCssBlocks(readTokensCss());
@@ -154,5 +154,37 @@ describe('icon buttons of the theme switch', () => {
     }
     expect(requiredRatio('high-contrast', 'ui')).toBe(7);
     expect(requiredRatio('light', 'ui')).toBe(3);
+  });
+});
+
+describe('map graphics', () => {
+  it('are graphics, so they need 3:1 and 7:1 in high contrast', () => {
+    expect(mapGraphicPairs.length).toBeGreaterThanOrEqual(4);
+    for (const pair of mapGraphicPairs) expect(pair.kind).toBe('ui');
+    expect(requiredRatio('light', 'ui')).toBe(3);
+    expect(requiredRatio('high-contrast', 'ui')).toBe(7);
+  });
+
+  for (const theme of themeNames) {
+    for (const pair of mapGraphicPairs) {
+      const needed = requiredRatio(theme, pair.kind);
+      it(`${theme}: ${pair.foreground} on ${pair.background} reaches ${needed}:1`, () => {
+        expect(
+          contrastRatio(colour(theme, pair.foreground), colour(theme, pair.background)),
+        ).toBeGreaterThanOrEqual(needed);
+      });
+    }
+  }
+
+  it('draw on the map background and on the shore, with the main text and border colours', () => {
+    const backgrounds = new Set<string>(mapGraphicPairs.map((p) => p.background));
+    expect(backgrounds).toEqual(new Set(['--lg-color-surface-subtle', '--lg-color-surface']));
+    const foregrounds = new Set<string>(mapGraphicPairs.map((p) => p.foreground));
+    expect(foregrounds).toEqual(new Set(['--lg-color-text', '--lg-color-border-strong']));
+  });
+
+  it('lists each pair only once', () => {
+    const keys = mapGraphicPairs.map((p) => `${p.foreground}|${p.background}`);
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });

@@ -352,3 +352,25 @@ describe('photos in the page headers', () => {
     expect(backgroundOf(await scheduleTree())?.props.imageId).toBe('schedule');
   });
 });
+
+describe('the map on the course page', () => {
+  beforeEach(() => {
+    api.getCourse.mockResolvedValue(courseFinished);
+  });
+
+  it('sits between the facts and the sessions', async () => {
+    const order = (await courseTree('1500m')).map(name);
+    const details = order.indexOf('CourseDetails');
+    const map = order.indexOf('CourseMap');
+    const sessions = order.indexOf('CourseSessions');
+    expect(details).toBeGreaterThan(-1);
+    expect(map).toBeGreaterThan(details);
+    expect(sessions).toBeGreaterThan(map);
+  });
+
+  it('gets the course and the locale of the page', async () => {
+    const [map] = named(await courseTree('1500m', 'tr'), 'CourseMap');
+    expect(map?.props.course).toBe(courseFinished);
+    expect(map?.props.locale).toBe('tr');
+  });
+});
