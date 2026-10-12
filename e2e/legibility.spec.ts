@@ -18,6 +18,7 @@ const pages = [
 ] as const;
 const widths = [360, 800, 1280] as const;
 const themes = ['light', 'dark'] as const;
+const locales = ['en', 'tr'] as const;
 
 interface TextBox {
   text: string;
@@ -77,6 +78,15 @@ async function textBoxes(region: Locator): Promise<TextBox[]> {
 
 async function measure(page: Page, region: Locator): Promise<Measured[]> {
   await region.scrollIntoViewIfNeeded();
+  await region.evaluate(async (element) => {
+    const loaded = [...element.querySelectorAll('img')].map((image) =>
+      Promise.race([image.decode(), new Promise((resolve) => setTimeout(resolve, 5000))]).catch(
+        () => undefined,
+      ),
+    );
+    await Promise.all(loaded);
+    await new Promise((resolve) => requestAnimationFrame(() => requestAnimationFrame(resolve)));
+  });
   await page.waitForFunction(() =>
     [...document.querySelectorAll('[data-slot="background"] img')].every(
       (img) => (img as HTMLImageElement).complete && (img as HTMLImageElement).naturalWidth > 0,
@@ -144,37 +154,42 @@ function record(name: string, rows: Measured[]) {
   writeFileSync(join(reportDir, `${name.replace(/[^\w.-]+/g, '_')}.json`), JSON.stringify(rows));
 }
 
-for (const theme of themes) {
-  for (const width of widths) {
-    for (const path of pages) {
-      test(`the text over the photos on ${path || '/'} is legible at ${width} px in the ${theme} theme`, async ({
-        page,
-        context,
-        baseURL,
-      }) => {
-        await setThemeCookie(context, theme as Theme, baseURL ?? '');
-        await page.setViewportSize({ width, height: 800 });
-        await page.goto(`/en${path}`);
-        await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+for (const locale of locales) {
+  for (const theme of themes) {
+    for (const width of widths) {
+      for (const path of pages) {
+        test(`the text over the photos on /${locale}${path} is legible at ${width} px in the ${theme} theme`, async ({
+          page,
+          context,
+          baseURL,
+        }) => {
+          await setThemeCookie(context, theme as Theme, baseURL ?? '');
+          await page.setViewportSize({ width, height: 800 });
+          await page.goto(`/${locale}${path}`);
+          await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-        const banner = page
-          .locator('main div[data-slot="background"]')
-          .locator('xpath=ancestor::div[1]');
-        const footer = page.getByRole('contentinfo');
-        const measured = [
-          ...(await measure(page, banner)).map((row) => ({ ...row, region: 'banner' })),
-          ...(await measure(page, footer)).map((row) => ({ ...row, region: 'footer' })),
-        ];
-        record(`${theme}-${width}-${path || 'home'}`, measured as unknown as Measured[]);
+          const banner = page
+            .locator('main div[data-slot="background"]')
+            .locator('xpath=ancestor::div[1]');
+          const footer = page.getByRole('contentinfo');
+          const measured = [
+            ...(await measure(page, banner)).map((row) => ({ ...row, region: 'banner' })),
+            ...(await measure(page, footer)).map((row) => ({ ...row, region: 'footer' })),
+          ];
+          record(
+            `${locale}-${theme}-${width}-${path || 'home'}`,
+            measured as unknown as Measured[],
+          );
 
-        for (const row of measured) {
-          expect(
-            row.ratio,
-            `${row.region} "${row.text}" (${row.fontSize}px, weight ${row.fontWeight}) needs ${row.required}:1`,
-          ).toBeGreaterThanOrEqual(row.required);
-          expect(row.required).toBe(requiredRatio(row.fontSize, row.fontWeight));
-        }
-      });
+          for (const row of measured) {
+            expect(
+              row.ratio,
+              `${row.region} "${row.text}" (${row.fontSize}px, weight ${row.fontWeight}) needs ${row.required}:1`,
+            ).toBeGreaterThanOrEqual(row.required);
+            expect(row.required).toBe(requiredRatio(row.fontSize, row.fontWeight));
+          }
+        });
+      }
     }
   }
 }
