@@ -16,6 +16,7 @@ const outputWidth = 1920;
 const outputHeight = 720;
 const heroLimit = 250 * 1024;
 const otherLimit = 150 * 1024;
+const backdropLimit = 140 * 1024;
 
 const images = [
   { id: 'home', file: 'artem-bryzgalov-c9XeS3QGhJg-unsplash.jpg', crop: [0, 320, 1920, 720] },
@@ -42,24 +43,31 @@ const images = [
   },
   { id: 'course-6km', file: 'pexels-kelly-34088070.jpg', crop: [0, 180, 1920, 720] },
   { id: 'course-relay', file: 'pexels-ozanyavuzphoto-29280139.jpg', crop: [0, 250, 1920, 720] },
+  {
+    id: 'map-backdrop',
+    file: 'pexels-mikhail-nilov-8322905.jpg',
+    crop: [0, 0, 1920, 1279],
+    size: [1600, 1066],
+  },
   { id: 'course-kids', file: 'andrey-dastan-Z_L5j6Ol-tg-unsplash.jpg', crop: [0, 330, 1920, 720] },
 ];
 
 mkdirSync(outputDir, { recursive: true });
 
 let failed = false;
-for (const { id, file, crop, mirror } of images) {
+for (const { id, file, crop, mirror, size } of images) {
+  const [targetWidth, targetHeight] = size ?? [outputWidth, outputHeight];
   const original = readFileSync(join(sourceDir, file));
   const input = mirror ? await sharp(original).rotate().flop().toBuffer() : original;
   const [left, top, width, height] = crop;
-  const limit = id === 'home' ? heroLimit : otherLimit;
+  const limit = id === 'home' ? heroLimit : id === 'map-backdrop' ? backdropLimit : otherLimit;
   const target = join(outputDir, `${id}.webp`);
   let quality = 70;
   for (; quality >= 40; quality -= 4) {
     await sharp(input)
       .rotate()
       .extract({ left, top, width, height })
-      .resize({ width: outputWidth, height: outputHeight, fit: 'fill' })
+      .resize({ width: targetWidth, height: targetHeight, fit: 'fill' })
       .webp({ quality })
       .toFile(target);
     if (statSync(target).size <= limit) break;
@@ -68,7 +76,7 @@ for (const { id, file, crop, mirror } of images) {
   const within = statSync(target).size <= limit;
   failed ||= !within;
   process.stdout.write(
-    `${id}.webp ${outputWidth}x${outputHeight} ${kilobytes} KB quality ${quality}${within ? '' : ' OVER THE LIMIT'}\n`,
+    `${id}.webp ${targetWidth}x${targetHeight} ${kilobytes} KB quality ${quality}${within ? '' : ' OVER THE LIMIT'}\n`,
   );
 }
 if (failed) process.exit(1);
