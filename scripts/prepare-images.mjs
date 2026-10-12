@@ -12,36 +12,57 @@ if (!sourceDir) {
 }
 
 const outputDir = resolve(import.meta.dirname, '..', 'apps', 'web', 'public', 'images');
-const maxWidth = 1920;
-const quality = 62;
+const outputWidth = 1920;
+const outputHeight = 720;
+const heroLimit = 250 * 1024;
+const otherLimit = 150 * 1024;
 
 const images = [
-  { id: 'hero-a', file: 'artem-bryzgalov-c9XeS3QGhJg-unsplash.jpg' },
-  { id: 'hero-b', file: 'pexels-mikhail-nilov-8322905.jpg' },
-  { id: 'footer', file: 'pexels-kelly-34088070.jpg' },
-  { id: 'course-kids', file: 'andrey-dastan-Z_L5j6Ol-tg-unsplash.jpg' },
-  { id: 'course-6km', file: 'pexels-roodzn-17324639.jpg' },
-  { id: 'course-1500m', file: 'pexels-mahmutyilmaz-35175522.jpg' },
+  { id: 'home', file: 'artem-bryzgalov-c9XeS3QGhJg-unsplash.jpg', crop: [0, 320, 1920, 720] },
+  { id: 'footer', file: 'pexels-mikhail-nilov-8322905.jpg', crop: [0, 280, 1920, 720] },
+  { id: 'courses', file: 'hilmi-can-taskiran-5wjD_FBEyH8-unsplash.jpg', crop: [0, 432, 1920, 720] },
+  { id: 'schedule', file: 'sara-rostenne-oCJcpLj-kNY-unsplash.jpg', crop: [0, 720, 2400, 900] },
+  { id: 'start-lists', file: 'pexels-diverzant-38626502.jpg', crop: [0, 318, 1920, 720] },
+  { id: 'results', file: 'pexels-roodzn-17324639.jpg', crop: [0, 316, 1920, 720] },
+  {
+    id: 'photo-credits',
+    file: 'pexels-dudu-karaca-277045019-37426500.jpg',
+    crop: [0, 1408, 1920, 720],
+  },
+  { id: 'course-1500m', file: 'pexels-mahmutyilmaz-35175522.jpg', crop: [0, 490, 1228, 461] },
   {
     id: 'course-3km',
     file: 'pexels-celio-junior-106557696-38223492.jpg',
-    crop: { left: 0, top: 930, width: 1280, height: 720 },
+    crop: [0, 1190, 1280, 480],
   },
-  { id: 'course-relay', file: 'pexels-ozanyavuzphoto-29280139.jpg' },
+  { id: 'course-6km', file: 'pexels-kelly-34088070.jpg', crop: [0, 180, 1920, 720] },
+  { id: 'course-relay', file: 'pexels-ozanyavuzphoto-29280139.jpg', crop: [0, 250, 1920, 720] },
+  { id: 'course-kids', file: 'andrey-dastan-Z_L5j6Ol-tg-unsplash.jpg', crop: [0, 330, 1920, 720] },
 ];
 
 mkdirSync(outputDir, { recursive: true });
 
+let failed = false;
 for (const { id, file, crop } of images) {
   const input = readFileSync(join(sourceDir, file));
-  let pipeline = sharp(input).rotate();
-  if (crop) pipeline = pipeline.extract(crop);
+  const [left, top, width, height] = crop;
+  const limit = id === 'home' ? heroLimit : otherLimit;
   const target = join(outputDir, `${id}.webp`);
-  const info = await pipeline
-    .resize({ width: maxWidth, withoutEnlargement: true })
-    .webp({ quality })
-    .toFile(target);
+  let quality = 70;
+  for (; quality >= 40; quality -= 4) {
+    await sharp(input)
+      .rotate()
+      .extract({ left, top, width, height })
+      .resize({ width: outputWidth, height: outputHeight, fit: 'fill' })
+      .webp({ quality })
+      .toFile(target);
+    if (statSync(target).size <= limit) break;
+  }
+  const kilobytes = Math.round(statSync(target).size / 1024);
+  const within = statSync(target).size <= limit;
+  failed ||= !within;
   process.stdout.write(
-    `${id}.webp ${info.width}x${info.height} ${Math.round(statSync(target).size / 1024)} KB\n`,
+    `${id}.webp ${outputWidth}x${outputHeight} ${kilobytes} KB quality ${quality}${within ? '' : ' OVER THE LIMIT'}\n`,
   );
 }
+if (failed) process.exit(1);
