@@ -3,25 +3,28 @@ import { describe, expect, it } from 'vitest';
 import { StatusAbbr } from './StatusAbbr';
 
 describe('StatusAbbr', () => {
-  it('shows the code as an abbreviation with its meaning', () => {
-    render(<StatusAbbr code="OTL" label="Over the time limit" lang="en" />);
-    const abbr = screen.getByText('OTL');
-    expect(abbr.tagName).toBe('ABBR');
-    expect(abbr.getAttribute('title')).toBe('Over the time limit');
+  it('shows the code as an abbreviation with its meaning on hover', () => {
+    const { container } = render(<StatusAbbr code="OTL" label="Over the time limit" />);
+    const abbr = container.querySelector('abbr');
+    expect(abbr?.textContent).toBe('OTL');
+    expect(abbr?.getAttribute('title')).toBe('Over the time limit');
   });
 
-  it('speaks the meaning for screen readers and touch users', () => {
-    render(<StatusAbbr code="DNF" label="Did not finish" lang="en" />);
-    expect(screen.getByText('(Did not finish)', { exact: false }).className).toContain('sr-only');
+  it('hides the visible code from assistive technology', () => {
+    const { container } = render(<StatusAbbr code="DNF" label="Did not finish" />);
+    expect(container.querySelector('abbr')?.getAttribute('aria-hidden')).toBe('true');
   });
 
-  it('marks the code as English when the page is not English', () => {
-    render(<StatusAbbr code="DSQ" label="Diskalifiye" lang="tr" />);
-    expect(screen.getByText('DSQ').getAttribute('lang')).toBe('en');
+  it('gives assistive technology the expansion in visually hidden text, and only that', () => {
+    const { container } = render(<StatusAbbr code="DNF" label="Did not finish" />);
+    const hidden = container.querySelector('.sr-only');
+    expect(hidden?.textContent).toBe('Did not finish');
+    expect(hidden?.closest('[aria-hidden="true"]')).toBeNull();
   });
 
-  it('leaves the language alone on an English page', () => {
-    render(<StatusAbbr code="DSQ" label="Disqualified" lang="en" />);
-    expect(screen.getByText('DSQ').hasAttribute('lang')).toBe(false);
+  it('leaves exactly one readable text for the status', () => {
+    render(<StatusAbbr code="DSQ" label="Disqualified" />);
+    expect(screen.getAllByText('Disqualified')).toHaveLength(1);
+    expect(screen.queryByText('DSQ')?.closest('[aria-hidden="true"]')).not.toBeNull();
   });
 });

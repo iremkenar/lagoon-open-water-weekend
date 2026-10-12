@@ -9,7 +9,7 @@ const links = [
 
 describe('SiteFooter', () => {
   it('is a contentinfo landmark with a named navigation of links', () => {
-    render(<SiteFooter label="Footer" links={links} notice="Demo only" />);
+    render(<SiteFooter label="Footer" links={links} notices={['Demo only']} />);
     const footer = screen.getByRole('contentinfo');
     const nav = within(footer).getByRole('navigation', { name: 'Footer' });
     expect(
@@ -19,13 +19,19 @@ describe('SiteFooter', () => {
     ).toEqual(['/en', '/en/results']);
   });
 
-  it('shows the demo notice as text', () => {
-    render(<SiteFooter label="Footer" links={links} notice="Demo only" />);
-    expect(screen.getByText('Demo only')).toBeTruthy();
+  it('shows every notice as text, in the order given', () => {
+    render(<SiteFooter label="Footer" links={links} notices={['Demo only', 'All synthetic']} />);
+    const footer = screen.getByRole('contentinfo');
+    expect([...footer.querySelectorAll('p')].map((p) => p.textContent)).toEqual([
+      'Demo only',
+      'All synthetic',
+    ]);
   });
 
   it('has no background by default', () => {
-    const { container } = render(<SiteFooter label="Footer" links={links} notice="Demo only" />);
+    const { container } = render(
+      <SiteFooter label="Footer" links={links} notices={['Demo only']} />,
+    );
     expect(container.querySelector('[data-slot="background"]')).toBeNull();
   });
 
@@ -34,7 +40,7 @@ describe('SiteFooter', () => {
       <SiteFooter
         label="Footer"
         links={links}
-        notice="Demo only"
+        notices={['Demo only']}
         background={<span data-testid="bg" />}
       />,
     );
@@ -45,7 +51,7 @@ describe('SiteFooter', () => {
 
   it('keeps the links above the background', () => {
     const { container } = render(
-      <SiteFooter label="Footer" links={links} notice="N" background={<span />} />,
+      <SiteFooter label="Footer" links={links} notices={['N']} background={<span />} />,
     );
     const slot = container.querySelector('[data-slot="background"]') as HTMLElement;
     expect(slot.className).toContain('absolute');

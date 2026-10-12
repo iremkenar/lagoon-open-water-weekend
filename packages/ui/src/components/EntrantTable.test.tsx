@@ -10,7 +10,7 @@ const rows = [
 
 function renderTable(data = rows) {
   return render(
-    <EntrantTable caption="Start list" headers={headers} emptyLabel="Nobody yet" rows={data} />,
+    <EntrantTable caption="Start list" headers={headers} emptyMessage="Nobody yet" rows={data} />,
   );
 }
 
