@@ -180,7 +180,8 @@
       "course3km": "3 km yüzme sayfası başlığı görseli",
       "course6km": "6 km yüzme sayfası başlığı görseli",
       "courseRelay": "4x500 m bayrak sayfası başlığı görseli",
-      "courseKids": "Çocuk eğlence yüzmesi sayfası başlığı görseli"
+      "courseKids": "Çocuk eğlence yüzmesi sayfası başlığı görseli",
+      "mapBackdrop": "Beş parkur sayfasındaki harita zemini"
     },
     "mirrored": "Görsel yatayda çevrilmiştir."
   },
@@ -192,7 +193,8 @@
       "loop": "{course} için şematik harita: {distance} uzunluğunda bir tur. Başlangıç ve bitiş: {start}. Rota üzerinde: {extras}.",
       "pointToPoint": "{course} için şematik harita: {distance} uzunluğunda noktadan noktaya parkur. Başlangıç: {start}, bitiş: {finish}. Rota üzerinde: {extras}.",
       "relay": "{course} için şematik harita: dört etapta yüzülen, toplam {distance} uzunluğunda bir tur. Başlangıç ve bitiş: {start}; plajda bir devir teslim alanı var. Rota üzerinde: {extras}.",
-      "nearShore": "{course} için şematik harita: kıyıya yakın, {distance} uzunluğunda kısa bir parkur. Başlangıç ve bitiş: {start}. Rota üzerinde: {extras}."
+      "nearShore": "{course} için şematik harita: kıyıya yakın, {distance} uzunluğunda kısa bir parkur. Başlangıç ve bitiş: {start}. Rota üzerinde: {extras}.",
+      "photo": "Rota bir hava fotoğrafının üzerine çizilmiştir ve şematiktir."
     },
     "extra": {
       "buoys": "{count} dönüş şamandırası",

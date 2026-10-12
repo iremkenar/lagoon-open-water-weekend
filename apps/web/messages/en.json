@@ -180,7 +180,8 @@
       "course3km": "3 km swim page banner",
       "course6km": "6 km swim page banner",
       "courseRelay": "4x500 m relay page banner",
-      "courseKids": "Kids' fun swim page banner"
+      "courseKids": "Kids' fun swim page banner",
+      "mapBackdrop": "Map backdrop on the five course pages"
     },
     "mirrored": "The image is mirrored."
   },
@@ -192,7 +193,8 @@
       "loop": "Schematic map of the {course}, a {distance} loop. It starts and finishes at {start}. On the way: {extras}.",
       "pointToPoint": "Schematic map of the {course}, a {distance} point-to-point course. It starts at {start} and finishes at {finish}. On the way: {extras}.",
       "relay": "Schematic map of the {course}, a {distance} loop swum in four legs. It starts and finishes at {start}, with a changeover zone on the beach. On the way: {extras}.",
-      "nearShore": "Schematic map of the {course}, a short {distance} course close to the shore. It starts and finishes at {start}. On the way: {extras}."
+      "nearShore": "Schematic map of the {course}, a short {distance} course close to the shore. It starts and finishes at {start}. On the way: {extras}.",
+      "photo": "The route is drawn over an aerial photograph and is schematic."
     },
     "extra": {
       "buoys": "{count, plural, one {# turn buoy} other {# turn buoys}}",

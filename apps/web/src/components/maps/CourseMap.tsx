@@ -2,9 +2,11 @@ import { pickLocalized, type CourseView } from '@lagoon/router';
 import { getTranslations } from 'next-intl/server';
 import { formatDistance, type SiteLocale } from '../../lib/format';
 import {
+  backdropPlacement,
   courseMaps,
   descriptionKind,
   legendEntries,
+  mapBackdropFile,
   mapRules,
   mapViewBox,
   pointShape,
@@ -30,6 +32,7 @@ export async function CourseMap({ course, locale }: CourseMapProps) {
   if (!spec) return null;
   const t = await getTranslations({ locale });
 
+  const backdrop = backdropPlacement(spec.backdrop);
   const courseTitle = pickLocalized(course.title, locale);
   const start = pickLocalized(course.startLocation, locale);
   const finish = pickLocalized(course.finishLocation, locale);
@@ -59,7 +62,7 @@ export async function CourseMap({ course, locale }: CourseMapProps) {
     relay: t('maps.desc.relay', values),
     nearShore: t('maps.desc.nearShore', values),
   };
-  const description = descriptions[descriptionKind(spec, course)];
+  const description = `${descriptions[descriptionKind(spec, course)]} ${t('maps.desc.photo')}`;
 
   const legendText: Record<PointKind | LineKind, string> = {
     start: t('maps.legend.start', { place: start }),
@@ -95,12 +98,18 @@ export async function CourseMap({ course, locale }: CourseMapProps) {
           <rect
             width={mapViewBox.width}
             height={mapViewBox.height}
-            className="fill-surface-subtle"
+            className="fill-surface-inverse"
           />
-          {spec.land ? (
-            <path d={spec.land} strokeWidth={2} className="fill-surface stroke-border-strong" />
-          ) : null}
-          <path d={spec.shore} strokeWidth={2} className="fill-surface stroke-border-strong" />
+          <image
+            data-slot="background"
+            aria-hidden="true"
+            href={mapBackdropFile}
+            x={backdrop.x}
+            y={backdrop.y}
+            width={backdrop.width}
+            height={backdrop.height}
+            preserveAspectRatio="none"
+          />
           {spec.lines.map((line) => (
             <MapLine key={line.kind} kind={line.kind} d={line.d} />
           ))}
@@ -118,9 +127,10 @@ export async function CourseMap({ course, locale }: CourseMapProps) {
                   fontSize={13}
                   fontWeight={700}
                   textAnchor={dx < 0 ? 'end' : 'start'}
-                  strokeWidth={3}
+                  strokeWidth={4}
                   paintOrder="stroke"
-                  className="fill-fg stroke-surface-subtle"
+                  strokeLinejoin="round"
+                  className="fill-fg-inverse stroke-surface-inverse"
                 >
                   {index + 1}
                 </text>

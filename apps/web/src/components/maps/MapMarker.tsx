@@ -1,6 +1,8 @@
 import { assertNever } from '@lagoon/router';
 import { lineDash, pointShape, type LineKind, type PointKind } from '../../lib/course-maps';
 
+const marker = 'fill-fg-inverse stroke-surface-inverse';
+
 export function MarkerShape({ kind }: { kind: PointKind }) {
   const shape = pointShape[kind];
   switch (shape) {
@@ -12,46 +14,31 @@ export function MarkerShape({ kind }: { kind: PointKind }) {
           y={-6}
           width={12}
           height={12}
-          strokeWidth={2}
-          className="fill-fg stroke-surface-subtle"
+          strokeWidth={3}
+          className={marker}
         />
       );
     case 'flag':
       return (
         <g data-shape="flag">
-          <line x1={-5} y1={-8} x2={-5} y2={8} strokeWidth={2} className="stroke-fg" />
-          <polygon
-            points="-5,-8 8,-3 -5,2"
-            strokeWidth={1}
-            className="fill-fg stroke-surface-subtle"
-          />
+          <line x1={-5} y1={-8} x2={-5} y2={8} strokeWidth={5} className="stroke-surface-inverse" />
+          <line x1={-5} y1={-8} x2={-5} y2={8} strokeWidth={2} className="stroke-fg-inverse" />
+          <polygon points="-5,-8 8,-3 -5,2" strokeWidth={2} className={marker} />
         </g>
       );
     case 'circle':
-      return (
-        <circle
-          data-shape="circle"
-          r={6}
-          strokeWidth={2}
-          className="fill-fg stroke-surface-subtle"
-        />
-      );
+      return <circle data-shape="circle" r={6} strokeWidth={3} className={marker} />;
     case 'triangle':
       return (
-        <polygon
-          data-shape="triangle"
-          points="0,-7 7,6 -7,6"
-          strokeWidth={2}
-          className="fill-fg stroke-surface-subtle"
-        />
+        <polygon data-shape="triangle" points="0,-7 7,6 -7,6" strokeWidth={3} className={marker} />
       );
     case 'diamond':
       return (
         <polygon
           data-shape="diamond"
           points="0,-9 9,0 0,9 -9,0"
-          strokeWidth={2}
-          className="fill-fg stroke-surface-subtle"
+          strokeWidth={3}
+          className={marker}
         />
       );
     case 'zone':
@@ -62,8 +49,8 @@ export function MarkerShape({ kind }: { kind: PointKind }) {
           y={-7}
           width={48}
           height={14}
-          strokeWidth={2}
-          className="fill-surface stroke-fg"
+          strokeWidth={3}
+          className={marker}
         />
       );
     default:
@@ -71,39 +58,60 @@ export function MarkerShape({ kind }: { kind: PointKind }) {
   }
 }
 
-const lineClass: Record<LineKind, string> = {
-  swimRoute: 'stroke-fg',
-  safetyLine: 'stroke-border-strong',
-  shuttle: 'stroke-border-strong',
-};
-
 const lineWidth: Record<LineKind, number> = { swimRoute: 3, safetyLine: 2.5, shuttle: 2.5 };
+const outlineExtra = 4;
 
 export function MapLine({ kind, d }: { kind: LineKind; d: string }) {
+  const dash = lineDash[kind] ?? undefined;
   return (
-    <path
-      data-line={kind}
-      d={d}
-      fill="none"
-      strokeWidth={lineWidth[kind]}
-      strokeDasharray={lineDash[kind] ?? undefined}
-      strokeLinejoin="round"
-      className={lineClass[kind]}
-    />
+    <>
+      <path
+        data-outline={kind}
+        d={d}
+        fill="none"
+        strokeWidth={lineWidth[kind] + outlineExtra}
+        strokeDasharray={dash}
+        strokeLinejoin="round"
+        strokeLinecap="round"
+        className="stroke-surface-inverse"
+      />
+      <path
+        data-line={kind}
+        d={d}
+        fill="none"
+        strokeWidth={lineWidth[kind]}
+        strokeDasharray={dash}
+        strokeLinejoin="round"
+        className="stroke-fg-inverse"
+      />
+    </>
   );
 }
 
 export function LineSample({ kind }: { kind: LineKind }) {
+  const dash = lineDash[kind] ?? undefined;
   return (
-    <line
-      data-line={kind}
-      x1={-12}
-      y1={0}
-      x2={12}
-      y2={0}
-      strokeWidth={lineWidth[kind]}
-      strokeDasharray={lineDash[kind] ?? undefined}
-      className={lineClass[kind]}
-    />
+    <>
+      <line
+        data-outline={kind}
+        x1={-12}
+        y1={0}
+        x2={12}
+        y2={0}
+        strokeWidth={lineWidth[kind] + outlineExtra}
+        strokeDasharray={dash}
+        className="stroke-surface-inverse"
+      />
+      <line
+        data-line={kind}
+        x1={-12}
+        y1={0}
+        x2={12}
+        y2={0}
+        strokeWidth={lineWidth[kind]}
+        strokeDasharray={dash}
+        className="stroke-fg-inverse"
+      />
+    </>
   );
 }

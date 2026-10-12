@@ -17,11 +17,22 @@ export async function PhotoCredits({ locale }: { locale: SiteLocale }) {
     course6km: t('credits.usage.course6km'),
     courseRelay: t('credits.usage.courseRelay'),
     courseKids: t('credits.usage.courseKids'),
+    mapBackdrop: t('credits.usage.mapBackdrop'),
   };
+  const credits = images
+    .filter(
+      (image, index) => images.findIndex((other) => other.sourceUrl === image.sourceUrl) === index,
+    )
+    .map((image) => ({
+      image,
+      uses: images
+        .filter((other) => other.sourceUrl === image.sourceUrl)
+        .map((other) => usage[other.usage]),
+    }));
 
   return (
     <ul className="space-y-4">
-      {images.map((image) => (
+      {credits.map(({ image, uses }) => (
         <li key={image.id} className="border-border-strong border-b pb-3">
           <a
             href={image.sourceUrl}
@@ -30,7 +41,7 @@ export async function PhotoCredits({ locale }: { locale: SiteLocale }) {
           >
             {t('credits.by', { author: image.author, site: image.site })}
           </a>
-          <p className="text-fg-muted mt-1">{t('credits.usedOn', { usage: usage[image.usage] })}</p>
+          <p className="text-fg-muted mt-1">{t('credits.usedOn', { usage: uses.join('; ') })}</p>
           {image.mirrored ? <p className="text-fg-muted">{t('credits.mirrored')}</p> : null}
         </li>
       ))}

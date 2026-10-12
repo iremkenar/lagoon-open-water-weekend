@@ -34,6 +34,7 @@ export const contrastPairs: readonly ContrastPair[] = [
 ];
 
 export const mapGraphicPairs: readonly ContrastPair[] = [
+  { foreground: '--lg-color-text-inverse', background: '--lg-color-surface-inverse', kind: 'ui' },
   { foreground: '--lg-color-text', background: '--lg-color-surface-subtle', kind: 'ui' },
   { foreground: '--lg-color-text', background: '--lg-color-surface', kind: 'ui' },
   { foreground: '--lg-color-border-strong', background: '--lg-color-surface-subtle', kind: 'ui' },

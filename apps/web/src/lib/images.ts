@@ -12,7 +12,8 @@ export type ImageUsage =
   | 'course3km'
   | 'course6km'
   | 'courseRelay'
-  | 'courseKids';
+  | 'courseKids'
+  | 'mapBackdrop';
 
 export interface FocalPoint {
   x: number;
@@ -164,6 +165,16 @@ export const images: readonly PhotoImage[] = [
     focal: { x: 50, y: 45 },
     usage: 'courseKids',
   },
+  {
+    id: 'map-backdrop',
+    author: 'Mikhail Nilov',
+    site: 'Pexels',
+    sourceUrl: 'https://www.pexels.com/photo/8322905/',
+    width: 1600,
+    height: 1066,
+    focal: { x: 50, y: 50 },
+    usage: 'mapBackdrop',
+  },
 ];
 
 export function imageUrl(image: Pick<PhotoImage, 'id'>): string {
@@ -193,6 +204,7 @@ export const bannerPages = [
 export type BannerPage = (typeof bannerPages)[number];
 
 export const footerImageId = 'footer';
+export const mapBackdropImageId = 'map-backdrop';
 
 export function pageImageId(page: BannerPage): string {
   const image = images.find((candidate) => candidate.usage === page);

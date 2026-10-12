@@ -8,6 +8,25 @@ export type DescriptionKind = 'loop' | 'pointToPoint' | 'relay' | 'nearShore';
 
 export const mapViewBox = { width: 400, height: 240 } as const;
 
+export const mapBackdropFile = '/images/map-backdrop.webp';
+export const mapBackdropSize = { width: 1600, height: 1066 } as const;
+
+export function backdropPlacement(backdrop: MapBackdrop): {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+} {
+  const width = mapViewBox.width * backdrop.zoom;
+  const height = (width * mapBackdropSize.height) / mapBackdropSize.width;
+  return {
+    x: -(width - mapViewBox.width) * backdrop.x,
+    y: -(height - mapViewBox.height) * backdrop.y,
+    width,
+    height,
+  };
+}
+
 export const pointShape: Record<PointKind, PointShape> = {
   start: 'square',
   finish: 'flag',
@@ -36,11 +55,16 @@ export interface MapLine {
   d: string;
 }
 
+export interface MapBackdrop {
+  x: number;
+  y: number;
+  zoom: number;
+}
+
 export interface CourseMapSpec {
   courseId: RouterInputs['courses']['byId']['courseId'];
   nearShore?: boolean;
-  shore: string;
-  land?: string;
+  backdrop: MapBackdrop;
   points: readonly MapPoint[];
   lines: readonly MapLine[];
 }
@@ -51,87 +75,84 @@ export interface LegendEntry {
   number: number | null;
 }
 
-const beachShore = 'M0 240 L0 198 C70 190 140 202 210 194 C290 186 350 196 400 190 L400 240 Z';
-
 export const courseMaps: Readonly<Record<string, CourseMapSpec>> = {
   '1500m': {
     courseId: '1500m',
-    shore: beachShore,
+    backdrop: { x: 0.05, y: 0.6, zoom: 2.6 },
     points: [
-      { kind: 'start', x: 190, y: 180, dx: -17, dy: -10 },
-      { kind: 'buoy', x: 310, y: 120, dx: 12, dy: -7 },
-      { kind: 'buoy', x: 225, y: 52, dx: -12, dy: -7 },
-      { kind: 'buoy', x: 95, y: 95, dx: -10, dy: 17 },
-      { kind: 'finish', x: 135, y: 180, dx: 17, dy: -10 },
+      { kind: 'start', x: 200, y: 172, dx: -17, dy: -10 },
+      { kind: 'buoy', x: 320, y: 130, dx: 9, dy: -15 },
+      { kind: 'buoy', x: 250, y: 60, dx: -12, dy: -7 },
+      { kind: 'buoy', x: 120, y: 90, dx: -17, dy: 10 },
+      { kind: 'finish', x: 150, y: 172, dx: -17, dy: 10 },
     ],
     lines: [
-      { kind: 'swimRoute', d: 'M190 180 L310 120 L225 52 L95 95 L135 180' },
-      { kind: 'safetyLine', d: 'M70 186 L55 88 L222 22 L350 96 L335 170' },
+      { kind: 'swimRoute', d: 'M200 172 L320 130 L250 60 L120 90 L150 172' },
+      { kind: 'safetyLine', d: 'M80 175 L60 80 L250 28 L360 100 L350 160' },
     ],
   },
   '3km': {
     courseId: '3km',
-    shore: beachShore,
+    backdrop: { x: 0.1, y: 0.53, zoom: 1.8 },
     points: [
-      { kind: 'start', x: 200, y: 180, dx: -17, dy: -10 },
-      { kind: 'buoy', x: 340, y: 150, dx: -17, dy: -10 },
-      { kind: 'buoy', x: 355, y: 70, dx: 9, dy: 15 },
-      { kind: 'buoy', x: 215, y: 28, dx: 0, dy: 20 },
-      { kind: 'buoy', x: 60, y: 60, dx: -10, dy: 17 },
-      { kind: 'finish', x: 130, y: 180, dx: 17, dy: -10 },
+      { kind: 'start', x: 140, y: 178, dx: -10, dy: -17 },
+      { kind: 'buoy', x: 245, y: 125, dx: -17, dy: -10 },
+      { kind: 'buoy', x: 225, y: 45, dx: 12, dy: 7 },
+      { kind: 'buoy', x: 110, y: 28, dx: 0, dy: 20 },
+      { kind: 'buoy', x: 35, y: 90, dx: 0, dy: -20 },
+      { kind: 'finish', x: 95, y: 180, dx: -17, dy: 10 },
     ],
     lines: [
-      { kind: 'swimRoute', d: 'M200 180 L340 150 L355 70 L215 28 L60 60 L130 180' },
-      { kind: 'safetyLine', d: 'M40 188 L24 40 L215 12 L384 60 L376 160 L330 180' },
+      { kind: 'swimRoute', d: 'M140 178 L245 125 L225 45 L110 28 L35 90 L95 180' },
+      { kind: 'safetyLine', d: 'M20 186 L10 60 L100 12 L240 18 L268 60 L262 100 L245 152' },
     ],
   },
   '6km': {
     courseId: '6km',
-    shore: 'M0 240 L0 212 C100 214 200 196 280 186 C340 178 380 150 400 118 L400 240 Z',
-    land: 'M0 0 L110 0 C95 30 60 50 0 60 Z',
+    backdrop: { x: 0, y: 0, zoom: 1 },
     points: [
-      { kind: 'start', x: 62, y: 84, dx: -17, dy: 10 },
-      { kind: 'checkpoint', x: 140, y: 114, dx: -10, dy: 17 },
-      { kind: 'feeding', x: 205, y: 142, dx: -10, dy: 17 },
-      { kind: 'checkpoint', x: 265, y: 162, dx: -10, dy: 17 },
-      { kind: 'buoy', x: 305, y: 168, dx: 10, dy: 17 },
-      { kind: 'finish', x: 350, y: 150, dx: 17, dy: 10 },
+      { kind: 'start', x: 285, y: 108, dx: 20, dy: 0 },
+      { kind: 'checkpoint', x: 225, y: 100, dx: 0, dy: 20 },
+      { kind: 'feeding', x: 165, y: 112, dx: 0, dy: 20 },
+      { kind: 'checkpoint', x: 110, y: 128, dx: 10, dy: 17 },
+      { kind: 'buoy', x: 62, y: 150, dx: 0, dy: 20 },
+      { kind: 'finish', x: 28, y: 176, dx: -15, dy: 8 },
     ],
     lines: [
-      { kind: 'swimRoute', d: 'M62 84 L140 114 L205 142 L265 162 L305 168 L350 150' },
-      { kind: 'safetyLine', d: 'M40 70 L138 92 L205 118 L268 138 L318 148 L372 126' },
-      { kind: 'shuttle', d: 'M376 112 C340 20 190 6 90 60' },
+      { kind: 'swimRoute', d: 'M285 108 L225 100 L165 112 L110 128 L62 150 L28 176' },
+      { kind: 'safetyLine', d: 'M296 86 L225 78 L160 90 L100 106 L45 128 L10 150' },
+      { kind: 'shuttle', d: 'M95 178 C 60 90 170 40 266 92' },
     ],
   },
   relay: {
     courseId: 'relay',
-    shore: beachShore,
+    backdrop: { x: 0.45, y: 0.6, zoom: 2.2 },
     points: [
-      { kind: 'start', x: 150, y: 178, dx: 17, dy: -10 },
-      { kind: 'buoy', x: 105, y: 100, dx: -15, dy: 8 },
-      { kind: 'buoy', x: 215, y: 50, dx: -20, dy: 0 },
-      { kind: 'buoy', x: 300, y: 112, dx: 15, dy: 8 },
-      { kind: 'finish', x: 205, y: 178, dx: -17, dy: -10 },
-      { kind: 'changeover', x: 178, y: 214, dx: 0, dy: 20 },
+      { kind: 'start', x: 80, y: 160, dx: 10, dy: -17 },
+      { kind: 'buoy', x: 25, y: 130, dx: 17, dy: -10 },
+      { kind: 'buoy', x: 45, y: 50, dx: 20, dy: 0 },
+      { kind: 'buoy', x: 95, y: 90, dx: 0, dy: -20 },
+      { kind: 'finish', x: 140, y: 155, dx: 10, dy: 17 },
+      { kind: 'changeover', x: 118, y: 181, dx: 0, dy: 20 },
     ],
     lines: [
-      { kind: 'swimRoute', d: 'M150 178 L105 100 L215 50 L300 112 L205 178' },
-      { kind: 'safetyLine', d: 'M118 190 L62 96 L212 18 L345 106 L300 186' },
+      { kind: 'swimRoute', d: 'M80 160 L25 130 L45 50 L95 90 L140 155' },
+      { kind: 'safetyLine', d: 'M62 172 L8 132 L18 36 L112 28 L128 70 L140 125 L176 160' },
     ],
   },
   kids: {
     courseId: 'kids',
     nearShore: true,
-    shore: beachShore,
+    backdrop: { x: 0.22, y: 0.45, zoom: 1.4 },
     points: [
-      { kind: 'start', x: 170, y: 180, dx: -17, dy: 10 },
-      { kind: 'buoy', x: 262, y: 142, dx: 0, dy: 20 },
-      { kind: 'buoy', x: 205, y: 108, dx: -20, dy: 0 },
-      { kind: 'finish', x: 115, y: 180, dx: 10, dy: 17 },
+      { kind: 'start', x: 100, y: 178, dx: -10, dy: 17 },
+      { kind: 'buoy', x: 170, y: 150, dx: 0, dy: 20 },
+      { kind: 'buoy', x: 130, y: 125, dx: -20, dy: 0 },
+      { kind: 'finish', x: 60, y: 180, dx: 0, dy: 20 },
     ],
     lines: [
-      { kind: 'swimRoute', d: 'M170 180 L262 142 L205 108 L115 180' },
-      { kind: 'safetyLine', d: 'M95 186 L150 96 L205 72 L292 130 L285 172' },
+      { kind: 'swimRoute', d: 'M100 178 L170 150 L130 125 L60 180' },
+      { kind: 'safetyLine', d: 'M40 182 L60 108 L130 95 L200 140 L190 165' },
     ],
   },
 };
