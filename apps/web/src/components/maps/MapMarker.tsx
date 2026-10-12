@@ -1,3 +1,4 @@
+import { assertNever } from '@lagoon/router';
 import { lineDash, pointShape, type LineKind, type PointKind } from '../../lib/course-maps';
 
 export function MarkerShape({ kind }: { kind: PointKind }) {
@@ -65,6 +66,8 @@ export function MarkerShape({ kind }: { kind: PointKind }) {
           className="fill-surface stroke-fg"
         />
       );
+    default:
+      return assertNever(shape);
   }
 }
 

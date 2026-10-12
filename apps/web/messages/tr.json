@@ -210,10 +210,11 @@
       "changeover": "Plajda devir teslim alanı",
       "swimRoute": "Yüzme rotası (düz çizgi)",
       "safetyLine": "Güvenlik botu hattı (kesikli çizgi)",
-      "shuttle": "Başlangıca servis teknesi güzergâhı, isteğe bağlı (çizgi ve nokta çizgisi)"
+      "shuttle": "Başlangıca servis teknesi güzergâhı, isteğe bağlı (kesik noktalı çizgi)"
     },
     "rule": {
       "swimBuoyMandatory": "Bu parkurda yüzme şamandırası zorunludur."
-    }
+    },
+    "legendLabel": "Gösterge"
   }
 }

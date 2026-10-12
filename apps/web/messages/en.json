@@ -214,6 +214,7 @@
     },
     "rule": {
       "swimBuoyMandatory": "A swim buoy is mandatory on this course."
-    }
+    },
+    "legendLabel": "Legend"
   }
 }

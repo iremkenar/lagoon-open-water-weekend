@@ -128,9 +128,8 @@ export async function CourseMap({ course, locale }: CourseMapProps) {
             );
           })}
         </svg>
-        <figcaption className="sr-only">{t('maps.title', { course: courseTitle })}</figcaption>
       </figure>
-      <ol className="grid gap-2 sm:grid-cols-2">
+      <ol aria-label={t('maps.legendLabel')} className="grid list-none gap-2 sm:grid-cols-2">
         {legendEntries(spec).map((entry) => (
           <li
             key={entry.id}
