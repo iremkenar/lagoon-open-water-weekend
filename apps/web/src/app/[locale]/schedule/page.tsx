@@ -6,6 +6,8 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { JsonLd } from '../../../components/JsonLd';
 import { ScheduleSection } from '../../../components/ScheduleSection';
+import { PhotoBackground } from '../../../components/PhotoBackground';
+import { pageImageId } from '../../../lib/images';
 import { routing } from '../../../i18n/routing';
 import { metadataFor } from '../../../lib/page-metadata';
 import { siteUrl } from '../../../lib/site';
@@ -41,7 +43,11 @@ export default async function SchedulePage({ params }: ScheduleProps) {
           { name: t('schedule.title'), url: `${siteUrl()}/${locale}/schedule` },
         ])}
       />
-      <Hero compact title={t('schedule.title')} />
+      <Hero
+        compact
+        title={t('schedule.title')}
+        background={<PhotoBackground imageId={pageImageId('schedule')} priority />}
+      />
       <div className="mx-auto max-w-5xl px-4 py-10">
         <Suspense fallback={<Skeleton label={t('schedule.loading')} lines={6} />}>
           <ScheduleSection locale={locale} />

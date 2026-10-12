@@ -7,6 +7,8 @@ import { Suspense } from 'react';
 import { CourseCards } from '../../components/CourseCards';
 import { EventStructuredData } from '../../components/EventStructuredData';
 import { KeyDatesSection } from '../../components/KeyDatesSection';
+import { PhotoBackground } from '../../components/PhotoBackground';
+import { pageImageId } from '../../lib/images';
 import { routing } from '../../i18n/routing';
 import { metadataFor } from '../../lib/page-metadata';
 
@@ -32,7 +34,12 @@ export default async function HomePage({ params }: HomeProps) {
       <Suspense fallback={null}>
         <EventStructuredData locale={locale} />
       </Suspense>
-      <Hero eyebrow={t('home.eyebrow')} title={t('site.name')} lead={t('home.lead')} />
+      <Hero
+        eyebrow={t('home.eyebrow')}
+        title={t('site.name')}
+        lead={t('home.lead')}
+        background={<PhotoBackground imageId={pageImageId('home')} priority />}
+      />
       <div className="bg-surface-inverse">
         <WaveDivider tone="surface" />
       </div>
@@ -63,9 +70,6 @@ export default async function HomePage({ params }: HomeProps) {
             <CourseCards locale={locale} />
           </Suspense>
         </section>
-        <p className="bg-surface-subtle border-border-strong text-fg-muted rounded-(--lg-radius) border p-4">
-          {t('site.demoNotice')}
-        </p>
       </div>
       <Suspense
         fallback={

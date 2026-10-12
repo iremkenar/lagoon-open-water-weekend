@@ -19,10 +19,19 @@ const widths = [
   { name: '1280', width: 1280, height: 900 },
 ];
 const themes = [
-  { name: 'light', cookie: 'light' },
-  { name: 'dark', cookie: 'dark' },
+  { name: 'default', cookie: null },
   { name: 'high-contrast', cookie: 'high-contrast' },
 ];
+const pages = [
+  { name: 'home', path: '/en', ready: (page) => page.getByRole('region', { name: 'Key dates' }) },
+  {
+    name: 'course-6km',
+    path: '/en/courses/6km',
+    ready: (page) => page.locator('main svg[role="img"]'),
+  },
+  { name: 'results', path: '/en/results', ready: (page) => page.getByRole('table').first() },
+];
+const maxHeight = 1800;
 
 function isUp(url) {
   return new Promise((resolve) => {
@@ -90,14 +99,23 @@ try {
           await context.addCookies([{ name: 'lagoon-theme', value: theme.cookie, url: origin }]);
         }
         const page = await context.newPage();
-        await page.goto(`${origin}/en`);
-        await page.getByRole('region', { name: 'Key dates' }).waitFor();
-        await page.waitForFunction(
-          "document.fonts.ready.then(() => ['Oswald', 'Roboto'].every((family) => [...document.fonts].some((f) => f.family === family && f.status === 'loaded')))",
-        );
-        const file = join(outputDir, `home-${size.name}-${theme.name}.png`);
-        await page.screenshot({ path: file, fullPage: true });
-        process.stdout.write(`saved ${file}\n`);
+        for (const target of pages) {
+          await page.goto(`${origin}${target.path}`);
+          await target.ready(page).waitFor();
+          await page.waitForFunction(
+            "document.fonts.ready.then(() => ['Oswald', 'Roboto'].every((family) => [...document.fonts].some((f) => f.family === family && f.status === 'loaded')))",
+          );
+          await page.evaluate("document.querySelector('footer')?.scrollIntoView()");
+          await page.waitForTimeout(1500);
+          const height = await page.evaluate('document.documentElement.scrollHeight');
+          const file = join(outputDir, `${target.name}-${size.name}-${theme.name}.png`);
+          await page.screenshot({
+            path: file,
+            fullPage: true,
+            clip: { x: 0, y: 0, width: size.width, height: Math.min(height, maxHeight) },
+          });
+          process.stdout.write(`saved ${file}\n`);
+        }
         await context.close();
       }
     }

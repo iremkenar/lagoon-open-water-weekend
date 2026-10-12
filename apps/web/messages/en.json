@@ -38,7 +38,9 @@
     "home": "Home",
     "courses": "Courses",
     "schedule": "Schedule",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "startLists": "Start lists",
+    "results": "Results"
   },
   "schedule": {
     "title": "Schedule",
@@ -102,11 +104,119 @@
     "reference": "Reference: {code}"
   },
   "status": {
-    "OTL": "Over the time limit"
+    "OTL": "Over the time limit",
+    "DNF": "Did not finish",
+    "DNS": "Did not start",
+    "DSQ": "Disqualified"
   },
   "duration": {
     "hour": "h",
     "minute": "min",
     "second": "s"
+  },
+  "footer": {
+    "label": "Footer",
+    "photos": "Photos come from <link>these sources</link>."
+  },
+  "people": {
+    "syntheticNote": "All people on this site are synthetic. No real swimmer, name or result is shown."
+  },
+  "table": {
+    "rank": "Rank",
+    "bib": "Bib",
+    "name": "Name",
+    "ageGroup": "Age group",
+    "time": "Time",
+    "behind": "Time behind"
+  },
+  "awards": {
+    "medal": "Medal",
+    "plaque": "Plaque"
+  },
+  "results": {
+    "title": "Results",
+    "lead": "Results for every course, shown once that course has started. Finishers come first, then everyone who did not finish.",
+    "description": "Results for every course, with ranks, times and age-group medals.",
+    "loading": "Loading the results",
+    "loadingCourse": "Loading the results for {course}",
+    "caption": "Results: {course}",
+    "untimedCaption": "Finishers: {course}",
+    "untimedNote": "This course is untimed. The list shows finishers only, in bib order.",
+    "notStarted": "Results will appear after the start on {moment}.",
+    "notScheduled": "Results will appear once the course has a start time.",
+    "teams": "Team results for the relay are not part of this demo.",
+    "empty": "No results yet"
+  },
+  "startLists": {
+    "title": "Start lists",
+    "lead": "Who is entered on each course, in bib order. Lists are published on the date under key dates.",
+    "description": "Start lists for every course, with bib numbers and age groups.",
+    "loading": "Loading the start lists",
+    "loadingCourse": "Loading the start list for {course}",
+    "caption": "Start list: {course}",
+    "unpublished": "The start list will be published on {moment}.",
+    "teams": "Team start lists for the relay are not part of this demo.",
+    "empty": "No entrants on this course yet"
+  },
+  "ageGroup": {
+    "women": "W",
+    "men": "M"
+  },
+  "credits": {
+    "title": "Photo credits",
+    "lead": "The photos on this site are decorative backgrounds. Each one is listed here with its photographer, the site it came from and where it is used.",
+    "description": "The photographers and sources of every photo on the site.",
+    "by": "Photo by {author} on {site}",
+    "usedOn": "Used on: {usage}",
+    "usage": {
+      "home": "Home page banner",
+      "footer": "Footer on every page",
+      "courses": "Courses page banner",
+      "schedule": "Schedule page banner",
+      "startLists": "Start lists page banner",
+      "results": "Results page banner",
+      "photoCredits": "Photo credits page banner",
+      "course1500m": "1.5 km swim page banner",
+      "course3km": "3 km swim page banner",
+      "course6km": "6 km swim page banner",
+      "courseRelay": "4x500 m relay page banner",
+      "courseKids": "Kids' fun swim page banner",
+      "mapBackdrop": "Map backdrop on the five course pages"
+    },
+    "mirrored": "The image is mirrored."
+  },
+  "maps": {
+    "heading": "Course map",
+    "title": "Map of the {course}",
+    "note": "Schematic drawing, not to scale and not for navigation.",
+    "desc": {
+      "loop": "Schematic map of the {course}, a {distance} loop. It starts and finishes at {start}. On the way: {extras}.",
+      "pointToPoint": "Schematic map of the {course}, a {distance} point-to-point course. It starts at {start} and finishes at {finish}. On the way: {extras}.",
+      "relay": "Schematic map of the {course}, a {distance} loop swum in four legs. It starts and finishes at {start}, with a changeover zone on the beach. On the way: {extras}.",
+      "nearShore": "Schematic map of the {course}, a short {distance} course close to the shore. It starts and finishes at {start}. On the way: {extras}.",
+      "photo": "The route is drawn over an aerial photograph and is schematic."
+    },
+    "extra": {
+      "buoys": "{count, plural, one {# turn buoy} other {# turn buoys}}",
+      "checkpoints": "{count, plural, one {# checkpoint} other {# checkpoints}}",
+      "feeding": "a feeding point",
+      "safetyLine": "a dashed safety boat line",
+      "shuttle": "an optional shuttle boat route to the start, also dashed"
+    },
+    "legend": {
+      "start": "Start: {place}",
+      "finish": "Finish: {place}",
+      "buoy": "Turn buoy",
+      "checkpoint": "Checkpoint",
+      "feeding": "Feeding point",
+      "changeover": "Changeover zone on the beach",
+      "swimRoute": "Swim route (solid line)",
+      "safetyLine": "Safety boat line (dashed line)",
+      "shuttle": "Shuttle boat route to the start, optional (dash and dot line)"
+    },
+    "rule": {
+      "swimBuoyMandatory": "A swim buoy is mandatory on this course."
+    },
+    "legendLabel": "Legend"
   }
 }

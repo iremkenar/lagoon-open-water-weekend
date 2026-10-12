@@ -6,15 +6,17 @@ import {
   entrantSchema,
   isEligible,
   resultSchema,
+  untimedFinisherSchema,
   statusForFinish,
 } from '@lagoon/router';
 import { describe, expect, it } from 'vitest';
-import { courses, entrants, results } from './seed';
+import { courses, entrants, results, untimedFinishers } from './seed';
 import { createStore } from './store';
 
 const courseById = new Map(courses.map((c) => [c.id, c]));
 const entrantByBib = new Map(entrants.map((e) => [e.bib, e]));
 const timedIndividualCourseIds = ['1500m', '3km', '6km'];
+const kidsEntrants = entrants.filter((e) => e.courseId === 'kids');
 
 describe('seed courses', () => {
   it('has a course for every race in the schedule', () => {
@@ -43,6 +45,10 @@ describe('seed courses', () => {
     });
   });
 
+  it('marks only the relay as a team course', () => {
+    expect(courses.filter((c) => c.teams).map((c) => c.id)).toEqual(['relay']);
+  });
+
   it('keeps the kids swim untimed with an age range', () => {
     expect(courseById.get('kids')).toMatchObject({
       timed: false,
@@ -62,6 +68,14 @@ describe('seed entrants and results', () => {
   it('uses each bib once', () => {
     expect(new Set(entrants.map((e) => e.bib)).size).toBe(entrants.length);
     expect(new Set(results.map((r) => r.bib)).size).toBe(results.length);
+  });
+
+  it('gives every result an entrant on the same course', () => {
+    for (const r of results) expect(entrantByBib.get(r.bib)?.courseId).toBe(r.courseId);
+  });
+
+  it('gives every entrant a known course', () => {
+    for (const e of entrants) expect(courseById.has(e.courseId), `course of ${e.bib}`).toBe(true);
   });
 
   it('gives every result an entrant who may swim that course', () => {
@@ -110,14 +124,70 @@ describe('seed entrants and results', () => {
   });
 });
 
+describe('seed kids swim', () => {
+  it('has entrants who may swim the course, and no relay entrants', () => {
+    expect(kidsEntrants.length).toBeGreaterThanOrEqual(8);
+    const kids = courseById.get('kids');
+    for (const e of kidsEntrants) if (kids) expect(isEligible(e, kids)).toBe(true);
+    expect(entrants.some((e) => e.courseId === 'relay')).toBe(false);
+  });
+
+  it('has finishers who are entrants, with fewer finishers than entrants', () => {
+    const finishers = untimedFinishers.filter((f) => f.courseId === 'kids');
+    expect(finishers.length).toBeGreaterThan(0);
+    expect(finishers.length).toBeLessThan(kidsEntrants.length);
+    for (const f of finishers) expect(entrantByBib.get(f.bib)?.courseId).toBe('kids');
+    for (const f of untimedFinishers) expect(untimedFinisherSchema.safeParse(f).success).toBe(true);
+  });
+
+  it('has no timed result for the kids swim', () => {
+    expect(results.some((r) => r.courseId === 'kids')).toBe(false);
+  });
+});
+
 describe('standings from the seed', () => {
-  const caller = createCaller({ store: createStore(), now: () => new Date() });
+  const caller = createCaller({
+    store: createStore(),
+    now: () => new Date('2027-05-31T00:00:00+03:00'),
+  });
 
   it.each(timedIndividualCourseIds)('classifies every finisher on %s', async (courseId) => {
-    const { finishers, nonFinishers } = await caller.results.standings({ courseId });
+    const standings = await caller.results.standings({ courseId });
+    if (standings.kind !== 'timed') throw new Error(`Expected timed, got ${standings.kind}`);
+    const { finishers, nonFinishers } = standings;
     const rows = results.filter((r) => r.courseId === courseId);
     expect(finishers).toHaveLength(rows.filter((r) => r.status === 'finished').length);
     expect(nonFinishers).toHaveLength(rows.filter((r) => r.status !== 'finished').length);
     expect(finishers[0]).toMatchObject({ rank: 1, secondsBehind: 0, plaque: true });
+  });
+
+  it('lists the kids finishers without times', async () => {
+    const standings = await caller.results.standings({ courseId: 'kids' });
+    expect(standings.kind).toBe('untimed');
+  });
+
+  it('shows the relay as a team course', async () => {
+    expect(await caller.results.standings({ courseId: 'relay' })).toEqual({ kind: 'teams' });
+  });
+});
+
+describe('start list from the seed', () => {
+  const caller = createCaller({
+    store: createStore(),
+    now: () => new Date('2027-05-26T12:00:00+03:00'),
+  });
+
+  it('lists the kids entrants including a child who did not finish', async () => {
+    const list = await caller.startList.byCourse({ courseId: 'kids' });
+    expect(list).toMatchObject({ kind: 'published' });
+    if (list.kind === 'published') expect(list.entrants.map((e) => e.bib)).toContain(405);
+  });
+
+  it('holds the names back a second earlier', async () => {
+    const early = createCaller({
+      store: createStore(),
+      now: () => new Date('2027-05-26T11:59:59+03:00'),
+    });
+    expect((await early.startList.byCourse({ courseId: 'kids' })).kind).toBe('unpublished');
   });
 });

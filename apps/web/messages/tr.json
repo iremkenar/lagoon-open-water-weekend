@@ -38,7 +38,9 @@
     "home": "Ana sayfa",
     "courses": "Parkurlar",
     "schedule": "Program",
-    "breadcrumb": "Sayfa yolu"
+    "breadcrumb": "Sayfa yolu",
+    "startLists": "Başlangıç listeleri",
+    "results": "Sonuçlar"
   },
   "schedule": {
     "title": "Program",
@@ -102,11 +104,119 @@
     "reference": "Referans: {code}"
   },
   "status": {
-    "OTL": "Süre sınırı aşıldı"
+    "OTL": "Süre sınırı aşıldı",
+    "DNF": "Bitiremedi",
+    "DNS": "Başlamadı",
+    "DSQ": "Diskalifiye"
   },
   "duration": {
     "hour": "sa",
     "minute": "dk",
     "second": "sn"
+  },
+  "footer": {
+    "label": "Alt bilgi",
+    "photos": "Fotoğraflar <link>bu kaynaklardan</link> alınmıştır."
+  },
+  "people": {
+    "syntheticNote": "Bu sitedeki tüm kişiler kurgusaldır. Gerçek bir yüzücü, isim ya da sonuç gösterilmez."
+  },
+  "table": {
+    "rank": "Sıra",
+    "bib": "Göğüs no",
+    "name": "Ad",
+    "ageGroup": "Yaş grubu",
+    "time": "Süre",
+    "behind": "Fark"
+  },
+  "awards": {
+    "medal": "Madalya",
+    "plaque": "Plaket"
+  },
+  "results": {
+    "title": "Sonuçlar",
+    "lead": "Her parkurun sonuçları, o parkur başladıktan sonra gösterilir. Önce bitirenler, ardından bitiremeyenler listelenir.",
+    "description": "Her parkur için sıralama, süre ve yaş grubu madalyalarıyla sonuçlar.",
+    "loading": "Sonuçlar yükleniyor",
+    "loadingCourse": "{course} sonuçları yükleniyor",
+    "caption": "Sonuçlar: {course}",
+    "untimedCaption": "Bitirenler: {course}",
+    "untimedNote": "Bu parkurda süre tutulmaz. Liste yalnızca bitirenleri, göğüs numarası sırasıyla gösterir.",
+    "notStarted": "Sonuçlar parkur başladıktan sonra görünecek. Başlangıç: {moment}.",
+    "notScheduled": "Sonuçlar, parkura bir başlangıç saati verildiğinde görünecek.",
+    "teams": "Bayrak takım sonuçları bu demonun kapsamı dışındadır.",
+    "empty": "Henüz sonuç yok"
+  },
+  "startLists": {
+    "title": "Başlangıç listeleri",
+    "lead": "Her parkura kimlerin kayıtlı olduğu, göğüs numarası sırasıyla. Listeler önemli tarihlerde belirtilen günde yayımlanır.",
+    "description": "Her parkur için göğüs numaraları ve yaş gruplarıyla başlangıç listeleri.",
+    "loading": "Başlangıç listeleri yükleniyor",
+    "loadingCourse": "{course} başlangıç listesi yükleniyor",
+    "caption": "Başlangıç listesi: {course}",
+    "unpublished": "Başlangıç listesi şu zamanda yayımlanacak: {moment}.",
+    "teams": "Bayrak takım başlangıç listeleri bu demonun kapsamı dışındadır.",
+    "empty": "Bu parkurda henüz kayıtlı yüzücü yok"
+  },
+  "ageGroup": {
+    "women": "K",
+    "men": "E"
+  },
+  "credits": {
+    "title": "Fotoğraf kaynakları",
+    "lead": "Bu sitedeki fotoğraflar süs amaçlı arka planlardır. Her biri fotoğrafçısı, geldiği site ve kullanıldığı yerle burada listelenir.",
+    "description": "Sitedeki her fotoğrafın fotoğrafçısı ve kaynağı.",
+    "by": "Fotoğraf: {author} ({site})",
+    "usedOn": "Kullanıldığı yer: {usage}",
+    "usage": {
+      "home": "Ana sayfa başlığı görseli",
+      "footer": "Her sayfanın alt bilgisi",
+      "courses": "Parkurlar sayfası başlığı görseli",
+      "schedule": "Program sayfası başlığı görseli",
+      "startLists": "Başlangıç listeleri sayfası başlığı görseli",
+      "results": "Sonuçlar sayfası başlığı görseli",
+      "photoCredits": "Fotoğraf kaynakları sayfası başlığı görseli",
+      "course1500m": "1,5 km yüzme sayfası başlığı görseli",
+      "course3km": "3 km yüzme sayfası başlığı görseli",
+      "course6km": "6 km yüzme sayfası başlığı görseli",
+      "courseRelay": "4x500 m bayrak sayfası başlığı görseli",
+      "courseKids": "Çocuk eğlence yüzmesi sayfası başlığı görseli",
+      "mapBackdrop": "Beş parkur sayfasındaki harita zemini"
+    },
+    "mirrored": "Görsel yatayda çevrilmiştir."
+  },
+  "maps": {
+    "heading": "Parkur haritası",
+    "title": "{course} haritası",
+    "note": "Şematik çizim; ölçekli değildir ve yön bulmak için kullanılmaz.",
+    "desc": {
+      "loop": "{course} için şematik harita: {distance} uzunluğunda bir tur. Başlangıç ve bitiş: {start}. Rota üzerinde: {extras}.",
+      "pointToPoint": "{course} için şematik harita: {distance} uzunluğunda noktadan noktaya parkur. Başlangıç: {start}, bitiş: {finish}. Rota üzerinde: {extras}.",
+      "relay": "{course} için şematik harita: dört etapta yüzülen, toplam {distance} uzunluğunda bir tur. Başlangıç ve bitiş: {start}; plajda bir devir teslim alanı var. Rota üzerinde: {extras}.",
+      "nearShore": "{course} için şematik harita: kıyıya yakın, {distance} uzunluğunda kısa bir parkur. Başlangıç ve bitiş: {start}. Rota üzerinde: {extras}.",
+      "photo": "Rota bir hava fotoğrafının üzerine çizilmiştir ve şematiktir."
+    },
+    "extra": {
+      "buoys": "{count} dönüş şamandırası",
+      "checkpoints": "{count} kontrol noktası",
+      "feeding": "bir ikram noktası",
+      "safetyLine": "kesikli çizgiyle gösterilen güvenlik botu hattı",
+      "shuttle": "başlangıca giden, yine kesikli çizgili isteğe bağlı servis teknesi güzergâhı"
+    },
+    "legend": {
+      "start": "Başlangıç: {place}",
+      "finish": "Bitiş: {place}",
+      "buoy": "Dönüş şamandırası",
+      "checkpoint": "Kontrol noktası",
+      "feeding": "İkram noktası",
+      "changeover": "Plajda devir teslim alanı",
+      "swimRoute": "Yüzme rotası (düz çizgi)",
+      "safetyLine": "Güvenlik botu hattı (kesikli çizgi)",
+      "shuttle": "Başlangıca servis teknesi güzergâhı, isteğe bağlı (kesik noktalı çizgi)"
+    },
+    "rule": {
+      "swimBuoyMandatory": "Bu parkurda yüzme şamandırası zorunludur."
+    },
+    "legendLabel": "Gösterge"
   }
 }

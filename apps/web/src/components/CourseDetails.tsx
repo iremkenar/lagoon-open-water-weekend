@@ -91,7 +91,7 @@ export async function CourseDetails({ course, event, locale }: CourseDetailsProp
         <p className="max-w-prose">
           {t.rich('course.otlNote', {
             limit: formatTimeLimit(course.timeLimitSeconds, units),
-            otl: () => <StatusAbbr code="OTL" label={t('status.OTL')} lang={locale} />,
+            otl: () => <StatusAbbr code="OTL" label={t('status.OTL')} />,
           })}
         </p>
       )}

@@ -13,3 +13,4 @@ export * from './schedule-time';
 export * from './course-status';
 export * from './course-view';
 export * from './session-times';
+export * from './untimed-finishers';

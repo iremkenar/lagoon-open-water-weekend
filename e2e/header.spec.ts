@@ -2,7 +2,16 @@ import AxeBuilder from '@axe-core/playwright';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { setThemeCookie, targetGeometry, themes } from './helpers';
 
-const names = ['Skip to main content', 'Home', 'Courses', 'Schedule', 'TR Türkçe', 'EN English'];
+const names = [
+  'Skip to main content',
+  'Home',
+  'Courses',
+  'Schedule',
+  'Start lists',
+  'Results',
+  'TR Türkçe',
+  'EN English',
+];
 const themeButtons = ['Light', 'Dark', 'High contrast'];
 
 async function centreY(locator: Locator): Promise<number> {
@@ -19,7 +28,7 @@ function controls(page: Page) {
   };
 }
 
-for (const width of [640, 800, 1280]) {
+for (const width of [800, 1280]) {
   test.describe(`at ${width} px wide`, () => {
     test.use({ viewport: { width, height: 800 } });
 
@@ -254,4 +263,98 @@ test('at 360 px the switches sit on their own row, right-aligned, with nothing o
     document.documentElement.clientWidth,
   ]);
   expect(scroll[0]).toBeLessThanOrEqual(scroll[1] ?? 0);
+});
+
+const navLabels = {
+  en: ['Home', 'Courses', 'Schedule', 'Start lists', 'Results'],
+  tr: ['Ana sayfa', 'Parkurlar', 'Program', 'Başlangıç listeleri', 'Sonuçlar'],
+} as const;
+
+function localControls(page: Page) {
+  return {
+    nav: page.locator('header nav').first(),
+    language: page.locator('header nav').nth(1),
+    theme: page.locator('header [role="group"]'),
+  };
+}
+
+interface Box {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
+function overlaps(a: Box, b: Box): boolean {
+  return (
+    a.x < b.x + b.width - 0.5 &&
+    b.x < a.x + a.width - 0.5 &&
+    a.y < b.y + b.height - 0.5 &&
+    b.y < a.y + a.height - 0.5
+  );
+}
+
+for (const locale of ['en', 'tr'] as const) {
+  for (const width of [360, 640, 800, 1280]) {
+    test.describe(`the five navigation links in ${locale} at ${width} px wide`, () => {
+      test.use({ viewport: { width, height: 800 } });
+
+      test('are all visible inside the screen, wrap instead of scrolling, and never overlap other controls', async ({
+        page,
+      }) => {
+        await page.goto(`/${locale}/results`);
+        const { nav, language, theme } = localControls(page);
+        const links = nav.getByRole('link');
+        await expect(links).toHaveText([...navLabels[locale]]);
+
+        const boxes: Box[] = [];
+        for (const locator of [
+          ...(await links.all()),
+          ...(await language.getByRole('link').all()),
+          ...(await theme.getByRole('button').all()),
+        ]) {
+          const box = await locator.boundingBox();
+          if (!box) throw new Error('control is not visible');
+          expect(box.x).toBeGreaterThanOrEqual(0);
+          expect(box.x + box.width).toBeLessThanOrEqual(width);
+          boxes.push(box);
+        }
+        for (const [index, box] of boxes.entries()) {
+          for (const other of boxes.slice(index + 1)) expect(overlaps(box, other)).toBe(false);
+        }
+
+        const [scrollWidth, clientWidth] = await page.evaluate(() => [
+          document.documentElement.scrollWidth,
+          document.documentElement.clientWidth,
+        ]);
+        expect(scrollWidth).toBeLessThanOrEqual(clientWidth ?? 0);
+      });
+
+      test('mark the current page and keep every link a full touch target high', async ({
+        page,
+      }) => {
+        await page.goto(`/${locale}/results`);
+        const links = localControls(page).nav.getByRole('link');
+        await expect(links.nth(4)).toHaveAttribute('aria-current', 'page');
+        for (const link of await links.all()) {
+          expect((await link.boundingBox())?.height).toBeGreaterThanOrEqual(44);
+        }
+      });
+    });
+  }
+}
+
+test('keeps the English header at one row from 800 px, the Turkish one at two rows at most, and both at three rows at most at 360 px', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 800, height: 800 });
+  await page.goto('/en');
+  expect((await page.locator('header').boundingBox())?.height).toBeLessThan(70);
+  await page.goto('/tr');
+  expect((await page.locator('header').boundingBox())?.height).toBeLessThan(2 * 44 + 24);
+  await page.setViewportSize({ width: 360, height: 800 });
+  for (const locale of ['en', 'tr']) {
+    await page.goto(`/${locale}`);
+    expect((await page.locator('header').boundingBox())?.height).toBeLessThan(3 * 44 + 24);
+  }
 });

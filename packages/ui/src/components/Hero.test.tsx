@@ -47,4 +47,33 @@ describe('Hero', () => {
     );
     expect(screen.getByRole('link', { name: 'Go' })).toBeTruthy();
   });
+
+  it('has no background slot unless one is given', () => {
+    const { container } = render(<Hero title="T" />);
+    expect(container.querySelector('[data-slot="background"]')).toBeNull();
+  });
+
+  it('can hold a decorative background behind the text that screen readers skip', () => {
+    const { container } = render(<Hero title="T" background={<span data-testid="bg" />} />);
+    const slot = container.querySelector('[data-slot="background"]');
+    expect(slot?.getAttribute('aria-hidden')).toBe('true');
+    expect(slot?.className).toContain('absolute');
+    expect(slot?.querySelector('[data-testid="bg"]')).not.toBeNull();
+    expect(screen.getByRole('heading', { level: 1 }).closest('.relative')).not.toBeNull();
+  });
+
+  it('puts a scrim over the background that follows the scrim token', () => {
+    const { container } = render(<Hero title="T" background={<span />} />);
+    const slot = container.querySelector('[data-slot="background"]') as HTMLElement;
+    const scrim = slot.querySelector('[data-scrim]') as HTMLElement;
+    expect(scrim.className).toContain('bg-surface-inverse');
+    expect(scrim.className).toContain('absolute');
+    expect(scrim.getAttribute('style')).toContain('var(--lg-scrim-opacity)');
+    expect(slot.lastElementChild).toBe(scrim);
+  });
+
+  it('has no scrim without a background', () => {
+    const { container } = render(<Hero title="T" />);
+    expect(container.querySelector('[data-scrim]')).toBeNull();
+  });
 });

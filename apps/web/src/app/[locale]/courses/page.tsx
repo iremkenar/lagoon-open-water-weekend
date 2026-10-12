@@ -6,6 +6,8 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CourseCards } from '../../../components/CourseCards';
 import { JsonLd } from '../../../components/JsonLd';
+import { PhotoBackground } from '../../../components/PhotoBackground';
+import { pageImageId } from '../../../lib/images';
 import { routing } from '../../../i18n/routing';
 import { metadataFor } from '../../../lib/page-metadata';
 import { siteUrl } from '../../../lib/site';
@@ -41,7 +43,12 @@ export default async function CoursesPage({ params }: CoursesProps) {
           { name: t('courses.title'), url: `${siteUrl()}/${locale}/courses` },
         ])}
       />
-      <Hero compact title={t('courses.title')} lead={t('courses.lead')} />
+      <Hero
+        compact
+        title={t('courses.title')}
+        lead={t('courses.lead')}
+        background={<PhotoBackground imageId={pageImageId('courses')} priority />}
+      />
       <div className="mx-auto max-w-5xl px-4 py-10">
         <Suspense
           fallback={<Skeleton label={t('home.loadingCourses')} variant="cards" lines={4} />}

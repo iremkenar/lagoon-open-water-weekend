@@ -1,5 +1,11 @@
 import { describe, expect, it } from 'vitest';
-import { courseSchema, statusForFinish, type Course } from './courses';
+import {
+  courseFormat,
+  courseSchema,
+  matchCourseFormat,
+  statusForFinish,
+  type Course,
+} from './courses';
 
 const course: Course = {
   id: 'c1',
@@ -13,6 +19,7 @@ const course: Course = {
   maximumAge: null,
   mandatoryBuoy: false,
   timed: true,
+  teams: false,
 };
 
 describe('courseSchema', () => {
@@ -80,5 +87,35 @@ describe('courseSchema refinements', () => {
       ['maximumAge'],
       ['timeLimitSeconds'],
     ]);
+  });
+});
+
+describe('courseFormat', () => {
+  it('is timed for a timed individual course', () => {
+    expect(courseFormat(course)).toBe('timed');
+  });
+
+  it('is untimed for an untimed course', () => {
+    expect(courseFormat({ ...course, timed: false, timeLimitSeconds: null })).toBe('untimed');
+  });
+
+  it('is teams for a team course', () => {
+    expect(courseFormat({ ...course, teams: true })).toBe('teams');
+  });
+
+  it('runs the handler of the format', () => {
+    const handlers = { timed: () => 'a', untimed: () => 'b', teams: () => 'c' };
+    expect(matchCourseFormat(course, handlers)).toBe('a');
+    expect(matchCourseFormat({ ...course, teams: true }, handlers)).toBe('c');
+  });
+
+  it('rejects an untimed team course', () => {
+    const result = courseSchema.safeParse({
+      ...course,
+      teams: true,
+      timed: false,
+      timeLimitSeconds: null,
+    });
+    expect(result.success).toBe(false);
   });
 });

@@ -100,3 +100,20 @@ export function formatTimeLimit(totalSeconds: number, units: DurationUnits): str
   ].filter(Boolean);
   return parts.length > 0 ? parts.join(' ') : `0\u00a0${units.second}`;
 }
+
+function clock(totalSeconds: number): string {
+  const hours = Math.floor(totalSeconds / 3600);
+  const minutes = Math.floor((totalSeconds % 3600) / 60);
+  const seconds = String(totalSeconds % 60).padStart(2, '0');
+  return hours > 0
+    ? `${hours}:${String(minutes).padStart(2, '0')}:${seconds}`
+    : `${minutes}:${seconds}`;
+}
+
+export function formatFinishTime(totalSeconds: number): string {
+  return clock(totalSeconds);
+}
+
+export function formatBehind(secondsBehind: number): string | null {
+  return secondsBehind === 0 ? null : `+${clock(secondsBehind)}`;
+}

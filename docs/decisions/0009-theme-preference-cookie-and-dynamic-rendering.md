@@ -8,7 +8,7 @@ The apps have light, dark and high-contrast themes, and a visitor can choose one
 
 ## Options considered
 1. A cookie written on user action, read on the server and rendered as `data-theme` on `<html>`. Chosen: the first response already has the right theme, and the cookie holds one allow-listed word.
-2. `localStorage` with an inline script before first paint. Rejected: the inline script would conflict with the CSP nonces planned for the security slice, and the server would render the wrong theme first.
+2. `localStorage` with an inline script before first paint. Rejected: the inline script would conflict with the CSP nonces planned for a later security step, and the server would render the wrong theme first.
 3. Applying the stored theme after hydration. Rejected: the page flashes the default theme.
 4. System setting only. Rejected: the high-contrast theme and a visible choice are requirements.
 

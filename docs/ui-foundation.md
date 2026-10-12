@@ -12,7 +12,7 @@ The public site and the CMS share one visual and accessibility foundation, so la
 
 The CMS still shows a placeholder home page that proves the foundation. The public site builds its data pages on it ([public pages](public-pages.md)).
 
-![Home page at 1280 px in the light theme](media/home-1280-light.png)
+![Home page at 1280 px in the default theme](media/home-1280-default.png)
 
 ## How it works
 
@@ -52,7 +52,7 @@ The theme cookie has `Path=/`, a one-year `Max-Age`, `SameSite=Lax`, and `Secure
 ### Components
 
 - **Button** has a primary variant (yellow fill, anthracite text and a border) and a secondary one (outlined). Both are at least 44 px high and wide, and default to `type="button"`.
-- **ResultsTable** has a visible caption, `scope` on every header, names as row headers, tabular numbers, and a sticky header in a labelled scroll region that takes keyboard focus. Status codes are `<abbr>` elements with a hover title and a visually hidden expansion, marked `lang="en"` when the page is not English. The status handling is a mapped type over `ResultStatus`, so adding a status is a compile error here.
+- **ResultsTable** has a visible caption, `scope` on every header, names as row headers, tabular numbers, and a sticky header in a labelled scroll region that takes keyboard focus. Status codes are `<abbr>` elements with a hover title, hidden from assistive technology, next to a visually hidden expansion in the page language, so a screen reader reads the expansion once. Empty cells show a dash that is hidden from assistive technology ([decision 0024](decisions/0024-no-legend-status-codes-explained-in-place.md)). The status handling is a mapped type over `ResultStatus`, so adding a status is a compile error here.
 - **ThemeSwitch** is a client component: a native fieldset with a visually hidden legend and three icon-only toggle buttons (Lucide sun, moon and contrast, inline SVG). Each has an `aria-label` with the theme name in the page language, `aria-pressed` and a 2 px focus ring with a 2 px gap. Each button is drawn 32 px square with a 1 px border and an 18 px icon, with a 44 px hit area made by an invisible extension and 12 px spacing ([decision 0014](decisions/0014-theme-icon-toggles-without-a-system-option.md)). No button pressed means the page follows the device setting, and pressing the pressed button clears the choice. It writes `data-theme` and the cookie only in its click handler. The icon shapes are from [Lucide](https://lucide.dev) (ISC licence).
 - **LanguageSwitch** is a labelled navigation with one text link per language, shown as "TR" and "EN" without boxes. Each link has its own `lang` and `hreflang`, an accessible name that contains the visible text and the language name (for example "TR Türkçe"), `aria-current` on the current one (bold and underlined, with no other underline), the same 32 px drawn size as the theme buttons and a 44 px hit area made the same way.
 - **Page building blocks** added for the data pages: `Card` (an article or list item with one stretched link and a card-wide focus ring), `EntryTile`, `Hero`, `WaveDivider`, `KeyDates`, `FactList`, `Breadcrumbs`, `ScheduleDay` (a labelled region with an empty-day message), `Badge`, `CourseStatusBadge` (text and an icon, never colour alone), `StatusAbbr`, `Skeleton` and `ErrorPanel`. Each has component tests.
@@ -70,21 +70,20 @@ Open `/` and the browser's language decides between `/tr` and `/en`. To try it b
 
 | | 360 px | 1280 px |
 | --- | --- | --- |
-| Light | ![Home page at 360 px in the light theme](media/home-360-light.png) | ![Home page at 1280 px in the light theme](media/home-1280-light.png) |
-| Dark | ![Home page at 360 px in the dark theme](media/home-360-dark.png) | ![Home page at 1280 px in the dark theme](media/home-1280-dark.png) |
+| Default | ![Home page at 360 px in the default theme](media/home-360-default.png) | ![Home page at 1280 px in the default theme](media/home-1280-default.png) |
 | High contrast | ![Home page at 360 px in the high-contrast theme](media/home-360-high-contrast.png) | ![Home page at 1280 px in the high-contrast theme](media/home-1280-high-contrast.png) |
 
-To capture the images again: `npm run capture:home` (builds the web app, starts the API on port 3302 with a fixed clock and the web app on port 3300, and writes six PNGs to `docs/media/`).
+To capture the images again: `npm run capture:screenshots` (builds the web app, starts the API on port 3302 with a fixed clock and the web app on port 3300, and writes twelve PNGs to `docs/media/`: the home page, the 6 km course page and the results page, in the default and the high-contrast theme).
 
 ## How it is tested and what the measured results are
 
-All numbers below were measured on 2026-10-11 on a laptop with Node 24.
+All numbers below were measured on 2026-10-12 on a laptop with Node 24.13.0.
 
-- **Unit and component tests.** `npm run test:coverage` (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 99 files) runs two projects: 55 files and 702 tests in Node, and 29 files and 272 tests in jsdom with Testing Library. Total: 84 test files and 974 tests pass with no type errors. Statements 95.07% (675/710), branches 92.23% (392/425), functions 96.69% (234/242), lines 95.58% (606/634). Ten files have no covered lines; they are listed in the [README](../README.md#testing).
+- **Unit and component tests.** `npm run test:coverage` (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 123 files) runs two projects: 61 files and 855 tests in Node, and 39 files and 508 tests in jsdom with Testing Library. Total: 100 test files and 1363 tests pass with no type errors. Statements 94.30% (928/984), branches 90.62% (522/576), functions 96.99% (323/333), lines 95.18% (830/872). Twelve files with executable lines have none covered; they are listed in the [README](../README.md#testing).
 - **Contrast.** [`contrast-pairs.ts`](../packages/ui/src/tokens/contrast-pairs.ts) lists each text and background pair. The tests read the real `tokens.css` and require 4.5:1 for text and 3:1 for interface parts, and 7:1 for everything in high contrast, in all three themes. `iconButtonStates` in the same file lists the parts of the theme buttons in their unpressed, pressed and focused states, and the same tests check them. The ratio function is checked against fixed references. Tests also keep yellow text on dark surfaces only, keep the system-preference blocks equal to the theme blocks, and scan the sources for raw colours, default palette classes and yellow misuse.
 - **Fonts.** Tests read the installed stylesheets, require local font files and the Turkish letters in the declared ranges, and reject any remote URL or font service.
 - **Locale.** Tests cover negotiation (quality values, fallback, a stale locale cookie, no cookie set), the matcher, the layout's `lang`, message parity and message use.
-- **Browser tests.** `npm run test:e2e:full` builds both apps and runs 141 Playwright tests in Chromium against production builds: 115 for the site, 16 for a site instance with no API behind it, and 10 for the CMS. For this foundation they cover the locale redirect, the language and theme switches and their sizes, cookies, the one-row header, no horizontal scroll at 360 px in three themes and two languages, fonts, the absence of third-party requests, the skip link, the 404 page and axe scans of every page in three themes. Two runs took 37.7 s and 36.9 s after the builds. The checks of the results table (keyboard scrolling, sticky header, last-row border) were removed with the sample table and return with the results page.
+- **Browser tests.** `npm run test:e2e:full` builds both apps and runs the Playwright tests in Chromium against production builds (572 in the last run; the counts are in the [README](../README.md#testing)). For the foundation they cover the locale redirect, the language and theme switches and their sizes, cookies, the header, no horizontal scroll at 360 px in three themes and two languages, fonts, the absence of third-party requests, the skip link, the 404 page and axe scans of every page in three themes. The results table checks (keyboard scrolling, sticky header, last-row border and the 360 px containment) run on the results page.
 - **Do the tests fail?** Removing `relative` from the table region and hard-coding `lang="en"` made 8 browser tests fail, and swapping the workflow's cache conditions failed the CI structure test; each change was reverted.
 - **Other checks.** `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run build` pass.
 
@@ -93,12 +92,12 @@ All numbers below were measured on 2026-10-11 on a laptop with Node 24.
 - The pages render per request because they read the theme cookie. Static rendering is not possible with this design.
 - `experimental.globalNotFound` is an experimental Next.js setting. The 404 page cannot know the locale, so it shows both languages, and paths excluded by the proxy matcher, such as `/xx.png`, still get the default error shell.
 - A visitor cannot choose the "system" theme explicitly; pressing the pressed theme button again is the only way back to the device setting.
-- The results page does not exist yet. Hover is the only sighted way to see what a status code means on the results table; a legend is planned for the results page.
+- Hover is the only sighted way to see what a status code means on the results table, so a touch user gets no visible expansion ([decision 0024](decisions/0024-no-legend-status-codes-explained-in-place.md)).
 - The high-contrast theme meets 7:1 for the listed pairs, and axe scans of the data pages pass in all three themes, but there is no manual screen-reader pass. Forced-colours mode is not handled for the theme buttons.
 - The scans read class names in source, so a colour passed as a prop is not tied to its surface.
 - The dark and high-contrast values are repeated in `tokens.css` for the system preference; a test keeps the copies equal.
 - The CMS is English only. Dialog, combobox, input, toast and stepper components are not built.
-- The CI job has not yet run for this slice on GitHub, and the browser tests cover Chromium only.
+- The browser tests cover Chromium only.
 
 ## Related diagrams and decisions
 

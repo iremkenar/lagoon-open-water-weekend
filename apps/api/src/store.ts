@@ -5,7 +5,7 @@ import {
   type Session,
   type Store,
 } from '@lagoon/router';
-import { beach, courses, entrants, results } from './seed';
+import { beach, courses, entrants, results, untimedFinishers } from './seed';
 
 const event: EventInfo = {
   name: 'Lagoon Open Water Weekend',
@@ -110,5 +110,6 @@ export function createStore(data: Partial<StoreData> = {}): Store {
     listCourses: () => current.courses,
     listResults: () => results,
     listEntrants: () => entrants,
+    listUntimedFinishers: () => untimedFinishers,
   };
 }

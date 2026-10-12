@@ -3,6 +3,7 @@ import { coursesRouter } from './routers/courses';
 import { eventRouter } from './routers/event';
 import { resultsRouter } from './routers/results';
 import { scheduleRouter } from './routers/schedule';
+import { startListRouter } from './routers/start-list';
 import { createCallerFactory, router } from './trpc';
 
 export const appRouter = router({
@@ -10,6 +11,7 @@ export const appRouter = router({
   courses: coursesRouter,
   schedule: scheduleRouter,
   results: resultsRouter,
+  startList: startListRouter,
 });
 
 export type AppRouter = typeof appRouter;

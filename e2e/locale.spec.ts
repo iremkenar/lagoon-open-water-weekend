@@ -60,13 +60,14 @@ test('the language switch changes the URL, the lang attribute and the text', asy
   await expect(page.locator('html')).toHaveAttribute('lang', 'en');
 });
 
-test('marks the English status code as English on the Turkish course page only', async ({
+test('reads the status code on a course page as its expansion in the page language', async ({
   page,
 }) => {
   await page.goto('/tr/courses/3km');
-  await expect(page.locator('abbr', { hasText: 'OTL' })).toHaveAttribute('lang', 'en');
+  await expect(page.locator('abbr', { hasText: 'OTL' })).toHaveAttribute('aria-hidden', 'true');
+  await expect(page.locator('main .sr-only', { hasText: 'Süre sınırı aşıldı' })).toHaveCount(1);
   await page.goto('/en/courses/3km');
-  await expect(page.locator('abbr', { hasText: 'OTL' })).not.toHaveAttribute('lang', /.*/);
+  await expect(page.locator('main .sr-only', { hasText: 'Over the time limit' })).toHaveCount(1);
 });
 
 for (const path of ['/en/nope', '/tr/nope', '/de']) {

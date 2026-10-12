@@ -45,6 +45,7 @@ const courseDefaults = {
   maximumAge: null,
   mandatoryBuoy: false,
   timed: true,
+  teams: false,
   description: text('A test course'),
   startLocation: text('Test beach'),
   finishLocation: text('Test beach'),
@@ -87,15 +88,15 @@ export const testResults: Result[] = [
 ];
 
 export const testEntrants: Entrant[] = [
-  { bib: 1, name: 'Test One', sex: 'women', age: 30 },
-  { bib: 2, name: 'Test Two', sex: 'men', age: 41 },
-  { bib: 3, name: 'Test Three', sex: 'men', age: 52 },
-  { bib: 4, name: 'Test Four', sex: 'women', age: 19 },
-  { bib: 11, name: 'Test Eleven', sex: 'men', age: 27 },
-  { bib: 12, name: 'Test Twelve', sex: 'women', age: 27 },
-  { bib: 13, name: 'Test Thirteen', sex: 'men', age: 28 },
-  { bib: 14, name: 'Test Fourteen', sex: 'men', age: 44 },
-  { bib: 15, name: 'Test Fifteen', sex: 'women', age: 16 },
+  { bib: 1, name: 'Test One', courseId: 'c1', sex: 'women', age: 30 },
+  { bib: 2, name: 'Test Two', courseId: 'c1', sex: 'men', age: 41 },
+  { bib: 3, name: 'Test Three', courseId: 'c1', sex: 'men', age: 52 },
+  { bib: 4, name: 'Test Four', courseId: 'c2', sex: 'women', age: 19 },
+  { bib: 11, name: 'Test Eleven', courseId: 'c3', sex: 'men', age: 27 },
+  { bib: 12, name: 'Test Twelve', courseId: 'c3', sex: 'women', age: 27 },
+  { bib: 13, name: 'Test Thirteen', courseId: 'c3', sex: 'men', age: 28 },
+  { bib: 14, name: 'Test Fourteen', courseId: 'c3', sex: 'men', age: 44 },
+  { bib: 15, name: 'Test Fifteen', courseId: 'c3', sex: 'women', age: 16 },
 ];
 
 export function createTestStore(overrides: Partial<Store> = {}): Store {
@@ -105,6 +106,7 @@ export function createTestStore(overrides: Partial<Store> = {}): Store {
     listCourses: () => testCourses,
     listResults: () => testResults,
     listEntrants: () => testEntrants,
+    listUntimedFinishers: () => [],
     ...overrides,
   };
 }

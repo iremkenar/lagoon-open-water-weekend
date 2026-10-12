@@ -18,6 +18,8 @@ const statusLabels = {
   OTL: 'Over the time limit',
 };
 
+const awardLabels = { medal: 'Medal', plaque: 'Plaque' };
+
 const rows: ResultsTableRow[] = [
   {
     id: 'a',
@@ -28,6 +30,8 @@ const rows: ResultsTableRow[] = [
     status: 'finished',
     time: '28:41',
     timeBehind: null,
+    medal: false,
+    plaque: false,
   },
   {
     id: 'b',
@@ -38,6 +42,8 @@ const rows: ResultsTableRow[] = [
     status: 'finished',
     time: '29:13',
     timeBehind: '+0:32',
+    medal: false,
+    plaque: false,
   },
   {
     id: 'c',
@@ -48,6 +54,8 @@ const rows: ResultsTableRow[] = [
     status: 'DNF',
     time: null,
     timeBehind: null,
+    medal: false,
+    plaque: false,
   },
   {
     id: 'd',
@@ -58,6 +66,8 @@ const rows: ResultsTableRow[] = [
     status: 'OTL',
     time: null,
     timeBehind: null,
+    medal: false,
+    plaque: false,
   },
   {
     id: 'e',
@@ -68,6 +78,8 @@ const rows: ResultsTableRow[] = [
     status: 'DNS',
     time: null,
     timeBehind: null,
+    medal: false,
+    plaque: false,
   },
   {
     id: 'f',
@@ -78,17 +90,18 @@ const rows: ResultsTableRow[] = [
     status: 'DSQ',
     time: null,
     timeBehind: null,
+    medal: false,
+    plaque: false,
   },
 ];
 
-function renderTable(data: readonly ResultsTableRow[] = rows, lang = 'en') {
+function renderTable(data: readonly ResultsTableRow[] = rows) {
   return render(
     <ResultsTable
-      lang={lang}
       caption="Sample results"
       headers={headers}
       statusLabels={statusLabels}
-      emptyLabel="no value"
+      awardLabels={awardLabels}
       rows={data}
     />,
   );
@@ -162,21 +175,14 @@ describe('ResultsTable status codes', () => {
     expect(cellFor('Cem Test').querySelector('abbr')?.getAttribute('title')).toBe('Did not finish');
   });
 
-  it('are marked as English when the page is Turkish, so a Turkish voice does not mispronounce them', () => {
-    renderTable(rows, 'tr');
-    expect(cellFor('Cem Test').querySelector('abbr')?.getAttribute('lang')).toBe('en');
-  });
-
-  it('need no lang attribute when the page is already English', () => {
-    renderTable(rows, 'en');
-    expect(cellFor('Cem Test').querySelector('abbr')?.hasAttribute('lang')).toBe(false);
-  });
-
-  it('keep the translated expansion in the page language, outside the English abbreviation', () => {
-    renderTable(rows, 'tr');
+  it('hide the visible code from assistive technology, so the expansion is the only thing read', () => {
+    renderTable();
     const abbr = cellFor('Cem Test').querySelector('abbr');
+    expect(abbr?.getAttribute('aria-hidden')).toBe('true');
     expect(abbr?.textContent).toBe('DNF');
-    expect(cellFor('Cem Test').querySelector('.sr-only')?.closest('abbr')).toBeNull();
+    expect(
+      cellFor('Cem Test').querySelector('.sr-only')?.closest('[aria-hidden="true"]'),
+    ).toBeNull();
   });
 });
 
@@ -215,10 +221,11 @@ describe('ResultsTable content', () => {
     expect(cells).toEqual(['2', '102', 'M30', '29:13', '+0:32']);
   });
 
-  it('shows a labelled empty value where a finisher has no time behind', () => {
+  it('shows a dash hidden from screen readers where a finisher has no time behind', () => {
     renderTable();
-    const cells = within(rowFor('Ada Test')).getAllByRole('cell');
-    expect(cells[4]?.textContent).toContain('no value');
+    const cell = within(rowFor('Ada Test')).getAllByRole('cell')[4] as HTMLElement;
+    expect(cell.querySelector('[aria-hidden="true"]')?.textContent).toBe('–');
+    expect(cell.querySelector('.sr-only')).toBeNull();
   });
 
   it.each([
@@ -239,8 +246,10 @@ describe('ResultsTable content', () => {
   it('shows no time and no gap for a swimmer who did not finish', () => {
     renderTable();
     const cells = within(rowFor('Cem Test')).getAllByRole('cell');
-    expect(cells[0]?.textContent).toContain('no value');
-    expect(cells[4]?.textContent).toContain('no value');
+    for (const index of [0, 4]) {
+      expect(cells[index]?.querySelector('[aria-hidden="true"]')?.textContent).toBe('–');
+      expect(cells[index]?.querySelector('.sr-only')).toBeNull();
+    }
   });
 
   it('does not use an abbreviation for finishers', () => {
@@ -251,5 +260,34 @@ describe('ResultsTable content', () => {
   it('uses tabular numbers so times line up', () => {
     renderTable();
     expect(within(rowFor('Ada Test')).getAllByRole('cell')[3]?.className).toContain('tabular-nums');
+  });
+});
+
+describe('ResultsTable awards', () => {
+  const awarded: ResultsTableRow[] = [
+    { ...(rows[0] as ResultsTableRow), medal: true, plaque: true },
+    { ...(rows[1] as ResultsTableRow), medal: true, plaque: false },
+    rows[2] as ResultsTableRow,
+  ];
+
+  function nameCell(name: string): HTMLElement {
+    return screen.getByRole('rowheader', { name: new RegExp(name) });
+  }
+
+  it('shows a plaque and a medal as words next to the name, not as colour alone', () => {
+    renderTable(awarded);
+    expect(nameCell('Ada Test').textContent).toContain('Plaque');
+    expect(nameCell('Ada Test').textContent).toContain('Medal');
+  });
+
+  it('shows only a medal when there is no plaque', () => {
+    renderTable(awarded);
+    expect(nameCell('Bora Test').textContent).toContain('Medal');
+    expect(nameCell('Bora Test').textContent).not.toContain('Plaque');
+  });
+
+  it('shows no award for a swimmer without one', () => {
+    renderTable(awarded);
+    expect(nameCell('Cem Test').textContent).toBe('Cem Test');
   });
 });

@@ -13,10 +13,10 @@ Ranking and age-group classification need each swimmer's age and sex, and the ra
 4. Give OTL results a finish time. Rejected: the existing rule that only finished results have a time would need an exception.
 5. Ties broken silently by bib. Rejected: equal times are equal results.
 6. Equal times share a rank and the next rank is skipped (1, 2, 2, 4). Chosen. Display order for equal times still falls back to bib so output is stable.
-7. Model untimed courses now by relaxing the finish-time rule. Rejected for this slice: it would change the rule that finished results need a time before anything uses it.
+7. Model untimed courses now by relaxing the finish-time rule. Rejected at the time: it would change the rule that finished results need a time before anything uses it.
 
 ## Decision
-Entrants are a separate schema, OTL joins the status union, and equal finish times share a rank and skip the next. The relay and the kids' swim exist as course entries only, with no results in this slice.
+Entrants are a separate schema, OTL joins the status union, and equal finish times share a rank and skip the next. The relay and the kids' swim exist as course entries only, with no results at the time.
 
 ## Consequences
 - Good: adding OTL failed the typecheck in five files until each handled it, which shows the exhaustive handling works.
@@ -28,3 +28,5 @@ Entrants are a separate schema, OTL joins the status union, and equal finish tim
 ## Links
 - [domain-model.md](../domain-model.md), [result statuses](../diagrams/result-statuses.md), [classification flow](../diagrams/classification-flow.md)
 - Commits `8a750b7`, `14cb833` (OTL), `167aa90` (entrant), `237eab2` (ranking), `f08e058` (classification)
+
+Superseded in part by [decision 0022](0022-untimed-finisher-list-as-a-separate-type.md), which models the untimed course as a separate finisher list.

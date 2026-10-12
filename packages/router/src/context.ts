@@ -1,4 +1,4 @@
-import type { Course, Entrant, EventInfo, Result, Session } from './domain';
+import type { Course, Entrant, EventInfo, Result, Session, UntimedFinisher } from './domain';
 
 export interface Store {
   getEvent(): EventInfo;
@@ -6,6 +6,7 @@ export interface Store {
   listSessions(): Session[];
   listResults(): Result[];
   listEntrants(): Entrant[];
+  listUntimedFinishers(): UntimedFinisher[];
 }
 
 export interface Context {

@@ -6,7 +6,7 @@ import { defaultHost } from './config';
 import { createApiServer } from './server';
 import { createStore } from './store';
 
-const server = createApiServer(createStore());
+const server = createApiServer(createStore(), { now: new Date('2027-05-31T00:00:00+03:00') });
 let baseUrl = '';
 
 beforeAll(async () => {

@@ -2,7 +2,7 @@
 
 ## Overview
 
-The project has two Next.js apps (a public site and a CMS) that read the same data. They share one typed API built with [tRPC](https://trpc.io/docs): the procedures are defined once in the `@lagoon/router` package, a small Node server (`apps/api`) hosts them over HTTP, and both apps call that server with a client typed by the router. Input and output types are inferred from the router, so no API types are written by hand, and the result status is a typed union (`finished`, `DNF`, `DNS`, `DSQ`, `OTL`) that the compiler checks wherever the exhaustive helpers are used. The public site's pages now call the API ([public pages](public-pages.md)). No page uses `matchResultStatus` yet, because the results pages come in the next slice; the course status union is handled by a typed record in `CourseStatusBadge`.
+The project has two Next.js apps (a public site and a CMS) that read the same data. They share one typed API built with [tRPC](https://trpc.io/docs): the procedures are defined once in the `@lagoon/router` package, a small Node server (`apps/api`) hosts them over HTTP, and both apps call that server with a client typed by the router. Input and output types are inferred from the router, so no API types are written by hand, and the result status is a typed union (`finished`, `DNF`, `DNS`, `DSQ`, `OTL`) that the compiler checks wherever the exhaustive helpers are used. The public site's pages now call the API ([public pages](public-pages.md)). The results page maps every `ResultStatus` with a typed record in `ResultsTable`, the `standings` and `startList` unions are handled with exhaustive switches, and the course status union is handled by a typed record in `CourseStatusBadge`.
 
 The data is synthetic and kept in memory. This is a demonstration of the API structure, not a timing or safety system.
 
@@ -13,7 +13,7 @@ Three layers, from the data upward ([diagram](diagrams/three-tier-request-flow.m
 1. **The router package** ([`packages/router`](../packages/router/src)) defines procedures and validation but owns no data.
    - [`trpc.ts`](../packages/router/src/trpc.ts) initialises tRPC with a `Context` type and exports `router`, `publicProcedure` and `createCallerFactory`.
    - [`context.ts`](../packages/router/src/context.ts) declares the `Store` interface the router reads through. Whoever hosts the router supplies the store and a clock (`now`) per request.
-   - [`routers/event.ts`](../packages/router/src/routers/event.ts), [`courses.ts`](../packages/router/src/routers/courses.ts), [`schedule.ts`](../packages/router/src/routers/schedule.ts) and [`results.ts`](../packages/router/src/routers/results.ts) define `event.get`, `courses.list`, `courses.byId`, `schedule.list`, `results.list` and `results.standings`. Each has a Zod `.input()` and `.output()`, so bad requests and bad responses are rejected. An unknown course id answers `NOT_FOUND`.
+   - [`routers/event.ts`](../packages/router/src/routers/event.ts), [`courses.ts`](../packages/router/src/routers/courses.ts), [`schedule.ts`](../packages/router/src/routers/schedule.ts), [`results.ts`](../packages/router/src/routers/results.ts) and [`start-list.ts`](../packages/router/src/routers/start-list.ts) define `event.get`, `courses.list`, `courses.byId`, `schedule.list`, `results.list`, `results.standings` and `startList.byCourse`. Each has a Zod `.input()` and `.output()`, so bad requests and bad responses are rejected. An unknown course id answers `NOT_FOUND`.
    - [`router.ts`](../packages/router/src/router.ts) combines them into `appRouter` and exports `AppRouter`, plus `RouterInputs` and `RouterOutputs` inferred from it.
    - [`status.ts`](../packages/router/src/status.ts) defines `ResultStatus` from one Zod enum, with `assertNever`, `matchResultStatus` and `isRanked`. `matchResultStatus` takes an object with one handler per status, so adding a status is a compile error until it is handled.
 
@@ -52,7 +52,7 @@ curl 'http://localhost:4000/schedule.list?input=%7B%22day%22%3A%22sunday%22%7D'
 curl 'http://localhost:4000/results.list?input=%7B%22courseId%22%3A%223km%22%2C%22status%22%3A%22DNS%22%7D'
 ```
 
-The first returns the Sunday sessions and the second returns one 3 km result with status `DNS`. `curl http://localhost:4000/event.get` returns the event with its key dates. An invalid status, for example `"LOST"`, returns HTTP 400.
+The first returns the Sunday sessions. The second returns an empty list with the real clock, because results stay hidden until the course has started; start the API with `TEST_CONTROLS=1 NOW=2027-05-30T11:00:00+03:00` and it returns one 3 km result with status `DNS`. `curl http://localhost:4000/event.get` returns the event with its key dates. An invalid status, for example `"LOST"`, returns HTTP 400.
 
 ### Configuring the API
 
@@ -90,18 +90,18 @@ What the tests cover:
 
 Further tests added with the public pages: the router tests cover `event.get`, `courses.list` and `courses.byId` (including `NOT_FOUND` and the three course states for a fixed clock), the API tests start the server with a fixed clock and a delay and check that a clock sent by the caller is ignored, and the settings tests check every `NOW`, delay and `TEST_CONTROLS` message.
 
-Measured results (2026-10-11, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
+Measured results (2026-10-12, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
-- 84 test files, 974 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 99 files): statements 95.07% (675/710), branches 92.23% (392/425), functions 96.69% (234/242), lines 95.58% (606/634).
-- Files with no covered lines: `apps/api/src/main.ts` (started by tests in a child process, which the coverage counters do not see), the two `lib/trpc.ts` files, `apps/cms/src/app/page.tsx`, `apps/web/src/i18n/request.ts`, `EventStructuredData.tsx` and the four `error.tsx` files. Only the browser tests exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
+- 100 test files, 1363 tests, all passing, no type errors.
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 123 files): statements 94.30% (928/984), branches 90.62% (522/576), functions 96.99% (323/333), lines 95.18% (830/872).
+- Files with executable lines and none covered: twelve, listed in the [README](../README.md#testing). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
 - The remaining gaps in the domain code are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch in `non-finishers.ts`, which is never reached because finished results are filtered out first.
 
 ## Limitations and known gaps
 
-- Six read procedures exist (`event.get`, `courses.list`, `courses.byId`, `schedule.list`, `results.list`, `results.standings`). There are no mutations.
+- Seven read procedures exist (`event.get`, `courses.list`, `courses.byId`, `schedule.list`, `results.list`, `results.standings`, `startList.byCourse`). There are no mutations.
 - There is no authentication, role check or rate limiting. Every procedure is public.
-- The store is in memory and resets when the API restarts. The data model is a small subset of the planned one.
+- The store is in memory and resets when the API restarts. The data model covers only what the pages show.
 - The pages are covered by browser tests that start the API, and by component tests that replace the API helpers. Only the browser tests exercise the page entry files and the typed client files, so the coverage counters show them at 0%.
 - That `httpBatchLink` batches concurrent calls is verified in the smoke test by counting `fetch` calls, not by inspecting browser traffic.
 - The router package ships TypeScript source. Production builds of both apps succeeded with Next.js 16.4.0 and its default bundler; other bundler configurations were not tested.

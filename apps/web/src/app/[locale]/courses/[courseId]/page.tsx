@@ -6,8 +6,11 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CourseDetails } from '../../../../components/CourseDetails';
+import { CourseMap } from '../../../../components/maps/CourseMap';
 import { CourseSessions } from '../../../../components/CourseSessions';
 import { JsonLd } from '../../../../components/JsonLd';
+import { PhotoBackground } from '../../../../components/PhotoBackground';
+import { courseImageId } from '../../../../lib/images';
 import { routing } from '../../../../i18n/routing';
 import { getCourse, getEvent } from '../../../../lib/api';
 import { metadataFor } from '../../../../lib/page-metadata';
@@ -37,6 +40,7 @@ export default async function CoursePage({ params }: CourseProps) {
   const t = await getTranslations({ locale });
   const [course, event] = await Promise.all([getCourse(courseId), getEvent()]);
   const title = pickLocalized(course.title, locale);
+  const photo = courseImageId(course.id);
 
   return (
     <>
@@ -58,9 +62,15 @@ export default async function CoursePage({ params }: CourseProps) {
           ]}
         />
       </div>
-      <Hero compact eyebrow={t('course.details')} title={title} />
+      <Hero
+        compact
+        eyebrow={t('course.details')}
+        title={title}
+        background={photo === null ? undefined : <PhotoBackground imageId={photo} priority />}
+      />
       <div className="mx-auto max-w-5xl space-y-10 px-4 py-10">
         <CourseDetails course={course} event={event} locale={locale} />
+        <CourseMap course={course} locale={locale} />
         <Suspense fallback={<Skeleton label={t('course.loadingSessions')} lines={2} />}>
           <CourseSessions courseId={course.id} locale={locale} />
         </Suspense>

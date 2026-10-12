@@ -1,4 +1,4 @@
-import { SkipLink, ThemeSwitch, parseThemeCookie, themeCookie } from '@lagoon/ui';
+import { SiteFooter, SkipLink, ThemeSwitch, parseThemeCookie, themeCookie } from '@lagoon/ui';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { cookies } from 'next/headers';
@@ -7,9 +7,12 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { NavStateProvider } from '../../components/NavState';
 import { PathLanguageSwitch } from '../../components/PathLanguageSwitch';
+import { PhotoBackground } from '../../components/PhotoBackground';
+import { PhotoSourcesNote } from '../../components/PhotoSourcesNote';
 import { SiteNav } from '../../components/SiteNav';
 import { localeLabels } from '../../i18n/locales';
 import { routing } from '../../i18n/routing';
+import { footerImageId } from '../../lib/images';
 import { indexingAllowed, siteUrl } from '../../lib/site';
 import '../globals.css';
 
@@ -58,6 +61,8 @@ export default async function LocaleLayout({
                     { href: `/${locale}`, label: t('nav.home') },
                     { href: `/${locale}/courses`, label: t('nav.courses') },
                     { href: `/${locale}/schedule`, label: t('nav.schedule') },
+                    { href: `/${locale}/start-lists`, label: t('nav.startLists') },
+                    { href: `/${locale}/results`, label: t('nav.results') },
                   ]}
                 />
                 <div className="ml-auto flex items-center gap-3">
@@ -81,6 +86,19 @@ export default async function LocaleLayout({
             <main id="main-content" tabIndex={-1}>
               {children}
             </main>
+            <SiteFooter
+              label={t('footer.label')}
+              background={<PhotoBackground imageId={footerImageId} />}
+              sourcesNote={<PhotoSourcesNote locale={locale} />}
+              notices={[t('site.demoNotice'), t('people.syntheticNote')]}
+              links={[
+                { href: `/${locale}`, label: t('nav.home') },
+                { href: `/${locale}/courses`, label: t('nav.courses') },
+                { href: `/${locale}/schedule`, label: t('nav.schedule') },
+                { href: `/${locale}/start-lists`, label: t('nav.startLists') },
+                { href: `/${locale}/results`, label: t('nav.results') },
+              ]}
+            />
           </NavStateProvider>
         </NextIntlClientProvider>
       </body>

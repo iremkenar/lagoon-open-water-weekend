@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { contrastRatio, relativeLuminance } from '../contrast';
 import { findBlock, parseCssBlocks, readTokensCss } from './css-blocks.test-helper';
-import { contrastPairs, iconButtonStates, requiredRatio } from './contrast-pairs';
+import { contrastPairs, iconButtonStates, mapGraphicPairs, requiredRatio } from './contrast-pairs';
 import { themeNames, tokenNames, type ThemeName } from './tokens';
 
 const blocks = parseCssBlocks(readTokensCss());
@@ -154,5 +154,58 @@ describe('icon buttons of the theme switch', () => {
     }
     expect(requiredRatio('high-contrast', 'ui')).toBe(7);
     expect(requiredRatio('light', 'ui')).toBe(3);
+  });
+});
+
+describe('map graphics', () => {
+  it('are graphics, so they need 3:1 and 7:1 in high contrast', () => {
+    expect(mapGraphicPairs.length).toBeGreaterThanOrEqual(4);
+    for (const pair of mapGraphicPairs) expect(pair.kind).toBe('ui');
+    expect(requiredRatio('light', 'ui')).toBe(3);
+    expect(requiredRatio('high-contrast', 'ui')).toBe(7);
+  });
+
+  for (const theme of themeNames) {
+    for (const pair of mapGraphicPairs) {
+      const needed = requiredRatio(theme, pair.kind);
+      it(`${theme}: ${pair.foreground} on ${pair.background} reaches ${needed}:1`, () => {
+        expect(
+          contrastRatio(colour(theme, pair.foreground), colour(theme, pair.background)),
+        ).toBeGreaterThanOrEqual(needed);
+      });
+    }
+  }
+
+  it('include white lines and markers on the dark band and its dark outline', () => {
+    const keys = mapGraphicPairs.map((p) => `${p.foreground}|${p.background}`);
+    expect(keys).toContain('--lg-color-text-inverse|--lg-color-surface-inverse');
+  });
+
+  it('are exactly the five pairs of the photo-backed maps and their legends', () => {
+    expect(mapGraphicPairs.map((p) => `${p.foreground}|${p.background}`).sort()).toEqual(
+      [
+        '--lg-color-border-strong|--lg-color-surface',
+        '--lg-color-border-strong|--lg-color-surface-subtle',
+        '--lg-color-text-inverse|--lg-color-surface-inverse',
+        '--lg-color-text|--lg-color-surface',
+        '--lg-color-text|--lg-color-surface-subtle',
+      ].sort(),
+    );
+  });
+
+  it('keep the entries for the plain diagram colours', () => {
+    const backgrounds = new Set<string>(mapGraphicPairs.map((p) => p.background));
+    for (const token of [
+      '--lg-color-surface-subtle',
+      '--lg-color-surface',
+      '--lg-color-surface-inverse',
+    ]) {
+      expect(backgrounds.has(token), token).toBe(true);
+    }
+  });
+
+  it('lists each pair only once', () => {
+    const keys = mapGraphicPairs.map((p) => `${p.foreground}|${p.background}`);
+    expect(new Set(keys).size).toBe(keys.length);
   });
 });

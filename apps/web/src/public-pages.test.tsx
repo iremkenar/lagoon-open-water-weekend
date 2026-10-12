@@ -92,10 +92,10 @@ describe('the home page', () => {
     expect(named(tree, 'KeyDatesSection')[0]?.props.locale).toBe('en');
   });
 
-  it('shows the demo notice and no sample results', async () => {
+  it('shows no sample results and leaves the demo notice to the footer', async () => {
     const tree = await homeTree();
     expect(named(tree, 'ResultsTable')).toHaveLength(0);
-    expect(JSON.stringify(tree.map((e) => e.props.children))).toContain(
+    expect(JSON.stringify(tree.map((e) => e.props.children))).not.toContain(
       'Demo only. This is not a timing or safety system.',
     );
   });
@@ -312,5 +312,65 @@ describe('structured data on the pages', () => {
     expect(course).toMatchObject({ '@type': 'SportsEvent', name: '1.5 km swim' });
     expect(trail?.['@type']).toBe('BreadcrumbList');
     expect((trail?.itemListElement as unknown[]).length).toBe(3);
+  });
+});
+
+const backgroundOf = (tree: FoundElement[]) => {
+  const [hero] = named(tree, 'Hero');
+  return elementsOf(hero?.props.background)[0];
+};
+
+describe('photos in the page headers', () => {
+  it('shows the home photo, loaded early', async () => {
+    const background = backgroundOf(await homeTree());
+    expect(name(background as FoundElement)).toBe('PhotoBackground');
+    expect(background?.props.imageId).toBe('home');
+    expect(background?.props.priority).toBe(true);
+  });
+
+  it.each([
+    ['1500m', 'course-1500m'],
+    ['3km', 'course-3km'],
+    ['6km', 'course-6km'],
+    ['relay', 'course-relay'],
+    ['kids', 'course-kids'],
+  ])('shows its own photo on the %s course page', async (courseId, imageId) => {
+    api.getCourse.mockResolvedValue({ ...courseFinished, id: courseId });
+    const background = backgroundOf(await courseTree(courseId));
+    expect(background?.props.imageId).toBe(imageId);
+    expect(background?.props.priority).toBe(true);
+  });
+
+  it('shows no photo on a course without one', async () => {
+    api.getCourse.mockResolvedValue({ ...courseFinished, id: 'orphan' });
+    const [hero] = named(await courseTree('orphan'), 'Hero');
+    expect(hero?.props.background).toBeUndefined();
+  });
+
+  it('shows its own photo on the courses and schedule pages', async () => {
+    expect(backgroundOf(await coursesTree())?.props.imageId).toBe('courses');
+    expect(backgroundOf(await scheduleTree())?.props.imageId).toBe('schedule');
+  });
+});
+
+describe('the map on the course page', () => {
+  beforeEach(() => {
+    api.getCourse.mockResolvedValue(courseFinished);
+  });
+
+  it('sits between the facts and the sessions', async () => {
+    const order = (await courseTree('1500m')).map(name);
+    const details = order.indexOf('CourseDetails');
+    const map = order.indexOf('CourseMap');
+    const sessions = order.indexOf('CourseSessions');
+    expect(details).toBeGreaterThan(-1);
+    expect(map).toBeGreaterThan(details);
+    expect(sessions).toBeGreaterThan(map);
+  });
+
+  it('gets the course and the locale of the page', async () => {
+    const [map] = named(await courseTree('1500m', 'tr'), 'CourseMap');
+    expect(map?.props.course).toBe(courseFinished);
+    expect(map?.props.locale).toBe('tr');
   });
 });

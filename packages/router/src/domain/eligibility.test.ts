@@ -15,9 +15,16 @@ const course: Course = {
   maximumAge: null,
   mandatoryBuoy: true,
   timed: true,
+  teams: false,
 };
 
-const entrantAged = (age: number): Entrant => ({ bib: 1, name: 'Test One', sex: 'men', age });
+const entrantAged = (age: number): Entrant => ({
+  bib: 1,
+  name: 'Test One',
+  courseId: 'c1',
+  sex: 'men',
+  age,
+});
 
 describe('isEligible', () => {
   it('rejects an entrant one year below the minimum age', () => {

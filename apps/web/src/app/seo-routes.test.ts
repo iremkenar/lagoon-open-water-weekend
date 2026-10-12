@@ -36,7 +36,8 @@ describe('sitemap.xml', () => {
   it('lists both languages of every page and every course the API knows', async () => {
     api.getCourses.mockResolvedValue([{ id: '1500m' }, { id: '6km' }]);
     const urls = (await sitemap()).map((entry) => entry.url);
-    expect(urls).toHaveLength(10);
+    expect(urls).toHaveLength(16);
+    expect(urls).toContain('https://lagoon.example/en/results');
     expect(urls).toContain('https://lagoon.example/tr/courses/6km');
     expect(urls).toContain('https://lagoon.example/en');
   });
