@@ -22,6 +22,7 @@ const base = {
   maximumAge: null,
   mandatoryBuoy: false,
   timed: true,
+  teams: false,
   startLocation: text('Beach No. 1', '1 No’lu Plaj'),
   finishLocation: text('Beach No. 1', '1 No’lu Plaj'),
 };

@@ -6,7 +6,11 @@ export {
   ageGroupFor,
   assertSessionsFitEvent,
   classifyStandings,
+  courseFormat,
   courseSchema,
+  matchCourseFormat,
+  untimedFinisherSchema,
+  listUntimedFinishers,
   courseStatus,
   courseStatusSchema,
   courseViewSchema,
@@ -28,6 +32,9 @@ export {
 } from './domain';
 export type {
   Course,
+  CourseFormat,
+  FinisherListEntry,
+  UntimedFinisher,
   CourseStatus,
   CourseView,
   Day,
