@@ -7,7 +7,7 @@
   --lg-text-display: clamp(1.875rem, 8vw, 3.5rem);
   --lg-space-touch: 2.75rem;
   --lg-radius: 0.5rem;
-  --lg-scrim-opacity: 0.8;
+  --lg-scrim-opacity: 0.6;
 }
 
 :root,
