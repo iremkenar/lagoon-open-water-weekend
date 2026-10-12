@@ -29,7 +29,7 @@ const images = [
     file: 'pexels-dudu-karaca-277045019-37426500.jpg',
     crop: [0, 1408, 1920, 720],
   },
-  { id: 'course-1500m', file: 'pexels-mahmutyilmaz-35175522.jpg', crop: [0, 490, 1228, 461] },
+  { id: 'course-1500m', file: 'pexels-mahmutyilmaz-35175522.jpg', crop: [118, 450, 1228, 461] },
   {
     id: 'course-3km',
     file: 'pexels-celio-junior-106557696-38223492.jpg',
