@@ -126,6 +126,102 @@ describe('the course data and the maps', () => {
   });
 });
 
+function polylineOf(d: string): Array<[number, number]> {
+  const tokens = d.match(/[MLC]|-?\d+(?:\.\d+)?/g) ?? [];
+  const points: Array<[number, number]> = [];
+  let index = 0;
+  let command = 'M';
+  while (index < tokens.length) {
+    if (/[MLC]/.test(tokens[index] as string)) {
+      command = tokens[index] as string;
+      index += 1;
+    }
+    if (command === 'C') {
+      const [x1, y1, x2, y2, x3, y3] = tokens.slice(index, index + 6).map(Number) as number[];
+      const [x0, y0] = points[points.length - 1] as [number, number];
+      for (let step = 1; step <= 20; step += 1) {
+        const t = step / 20;
+        const u = 1 - t;
+        points.push([
+          u ** 3 * x0 +
+            3 * u ** 2 * t * (x1 as number) +
+            3 * u * t ** 2 * (x2 as number) +
+            t ** 3 * (x3 as number),
+          u ** 3 * y0 +
+            3 * u ** 2 * t * (y1 as number) +
+            3 * u * t ** 2 * (y2 as number) +
+            t ** 3 * (y3 as number),
+        ]);
+      }
+      index += 6;
+    } else {
+      points.push([Number(tokens[index]), Number(tokens[index + 1])]);
+      index += 2;
+    }
+  }
+  return points;
+}
+
+function distanceToSegment(
+  px: number,
+  py: number,
+  a: [number, number],
+  b: [number, number],
+): number {
+  const dx = b[0] - a[0];
+  const dy = b[1] - a[1];
+  const length = dx * dx + dy * dy;
+  const t =
+    length === 0 ? 0 : Math.max(0, Math.min(1, ((px - a[0]) * dx + (py - a[1]) * dy) / length));
+  return Math.hypot(px - (a[0] + t * dx), py - (a[1] + t * dy));
+}
+
+describe('the number labels', () => {
+  const labelCentre = (point: { x: number; y: number; dx?: number; dy?: number }) => {
+    const dx = point.dx ?? 11;
+    const dy = point.dy ?? -9;
+    return { x: point.x + dx + (dx < 0 ? -4 : 4), y: point.y + dy - 4 };
+  };
+
+  it('keep at least 8 px away from every line of their map', () => {
+    for (const map of Object.values(courseMaps)) {
+      for (const [index, point] of map.points.entries()) {
+        const centre = labelCentre(point);
+        for (const line of map.lines) {
+          const vertices = polylineOf(line.d);
+          const nearest = Math.min(
+            ...vertices
+              .slice(1)
+              .map((vertex, i) =>
+                distanceToSegment(centre.x, centre.y, vertices[i] as [number, number], vertex),
+              ),
+          );
+          expect(
+            nearest,
+            `${map.courseId} label ${index + 1} and ${line.kind}`,
+          ).toBeGreaterThanOrEqual(8);
+        }
+      }
+    }
+  });
+
+  it('keep at least 14 px away from every other marker', () => {
+    for (const map of Object.values(courseMaps)) {
+      for (const [index, point] of map.points.entries()) {
+        const centre = labelCentre(point);
+        for (const [otherIndex, other] of map.points.entries()) {
+          if (otherIndex === index) continue;
+          const distance = Math.hypot(centre.x - other.x, centre.y - other.y);
+          expect(
+            distance,
+            `${map.courseId} label ${index + 1} and marker ${otherIndex + 1}`,
+          ).toBeGreaterThanOrEqual(14);
+        }
+      }
+    }
+  });
+});
+
 describe('what each kind of item looks like', () => {
   it('gives each kind of point its own shape', () => {
     const shapes = Object.values(pointShape);

@@ -239,3 +239,38 @@ describe('what is on each course', () => {
     expect(page.querySelector('h2')?.textContent).toBe('Course map');
   });
 });
+
+describe('the structure around the drawing', () => {
+  it('names the legend list', async () => {
+    for (const locale of ['en', 'tr'] as const) {
+      const { page } = await render(courseFinished, locale);
+      const label = page.querySelector('ol')?.getAttribute('aria-label') ?? '';
+      expect(label).toBe(locale === 'en' ? 'Legend' : 'Gösterge');
+    }
+  });
+
+  it('prints its own numbers, so the browser must not number the list again', async () => {
+    const { page } = await render(courseFinished);
+    expect(page.querySelector('ol')?.className).toContain('list-none');
+  });
+
+  it('announces the title of the map once, not again in a caption', async () => {
+    const { page } = await render(courseFinished);
+    expect(page.querySelector('figcaption')).toBeNull();
+    expect(page.querySelectorAll('[role="img"]')).toHaveLength(1);
+  });
+
+  it('points the drawing at its own title and description', async () => {
+    const { page } = await render(courseInProgress);
+    const svg = page.querySelector('svg[role="img"]') as Element;
+    const [titleId, descId] = (svg.getAttribute('aria-labelledby') ?? '').split(' ');
+    expect(page.getElementById(titleId ?? '')?.tagName.toLowerCase()).toBe('title');
+    expect(page.getElementById(descId ?? '')?.tagName.toLowerCase()).toBe('desc');
+    expect(page.getElementById(titleId ?? '')?.closest('svg')).toBe(svg);
+  });
+
+  it('puts the Turkish shuttle legend in plain words', async () => {
+    const { page } = await render(courseInProgress, 'tr');
+    expect(page.body.textContent).toContain('kesik noktalı çizgi');
+  });
+});
