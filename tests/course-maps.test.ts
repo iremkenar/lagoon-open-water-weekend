@@ -258,10 +258,58 @@ describe('the photo behind each map', () => {
     expect(new Set(regions).size).toBe(regions.length);
   });
 
+  it('shows regions of the photo that overlap by at most 70 percent', () => {
+    const visible = (b: { x: number; y: number; zoom: number }) => {
+      const width = 1 / b.zoom;
+      const height = 240 / ((400 * b.zoom * 1066) / 1600);
+      return { left: b.x * (1 - width), top: b.y * (1 - height), width, height };
+    };
+    const maps = Object.values(courseMaps);
+    for (const [i, a] of maps.entries()) {
+      for (const b of maps.slice(i + 1)) {
+        const [r, q] = [visible(a.backdrop), visible(b.backdrop)];
+        const overlapWidth = Math.max(
+          0,
+          Math.min(r.left + r.width, q.left + q.width) - Math.max(r.left, q.left),
+        );
+        const overlapHeight = Math.max(
+          0,
+          Math.min(r.top + r.height, q.top + q.height) - Math.max(r.top, q.top),
+        );
+        const overlap = overlapWidth * overlapHeight;
+        const union = r.width * r.height + q.width * q.height - overlap;
+        expect(overlap / union, `${a.courseId} and ${b.courseId}`).toBeLessThanOrEqual(0.7);
+      }
+    }
+  });
+
   it('has no drawn shore or land, because the photo shows them', () => {
     for (const map of Object.values(courseMaps)) {
       expect(map).not.toHaveProperty('shore');
       expect(map).not.toHaveProperty('land');
+    }
+  });
+});
+
+describe('the markers and the lines other than the swim route', () => {
+  it('keep at least 14 px apart, so a safety line or shuttle route never touches a marker', () => {
+    for (const map of Object.values(courseMaps)) {
+      for (const line of map.lines.filter((l) => l.kind !== 'swimRoute')) {
+        const vertices = polylineOf(line.d);
+        for (const [index, point] of map.points.entries()) {
+          const nearest = Math.min(
+            ...vertices
+              .slice(1)
+              .map((vertex, i) =>
+                distanceToSegment(point.x, point.y, vertices[i] as [number, number], vertex),
+              ),
+          );
+          expect(
+            nearest,
+            `${map.courseId} marker ${index + 1} and ${line.kind}`,
+          ).toBeGreaterThanOrEqual(14);
+        }
+      }
     }
   });
 });

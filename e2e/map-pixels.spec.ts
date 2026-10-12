@@ -20,6 +20,7 @@ interface Measured {
   markerRays: number;
   markerMinContrast: number;
   markerFillMinLuminance: number;
+  photoMeanLuminance: number;
 }
 
 async function measure(page: Page): Promise<Measured> {
@@ -56,6 +57,8 @@ async function measure(page: Page): Promise<Measured> {
         const s = v / 255;
         return s <= 0.03928 ? s / 12.92 : ((s + 0.055) / 1.055) ** 2.4;
       };
+      const luminance = (r: number, g: number, b: number) =>
+        0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
       const lumAt = (px: number, py: number) => {
         const [r, g, b] = context.getImageData(Math.round(px), Math.round(py), 1, 1).data;
         return (
@@ -96,6 +99,16 @@ async function measure(page: Page): Promise<Measured> {
           }
           return points;
         });
+      const whole = context.getImageData(0, 0, canvas.width, canvas.height).data;
+      let luminanceSum = 0;
+      for (let i = 0; i < whole.length; i += 64) {
+        luminanceSum += luminance(
+          whole[i] as number,
+          whole[i + 1] as number,
+          whole[i + 2] as number,
+        );
+      }
+      const photoMeanLuminance = luminanceSum / (whole.length / 64);
       const total = route.getTotalLength();
       const pixelRatios: number[] = [];
       let routeSamples = 0;
@@ -213,6 +226,7 @@ async function measure(page: Page): Promise<Measured> {
         markerRays,
         markerMinContrast,
         markerFillMinLuminance,
+        photoMeanLuminance,
       };
     },
     { picture, clip },
@@ -229,7 +243,11 @@ for (const theme of themes) {
       }) => {
         await setThemeCookie(context, theme as Theme, baseURL ?? '');
         await page.setViewportSize({ width, height: 800 });
+        const backdrop = page.waitForResponse((response) =>
+          response.url().endsWith('/images/map-backdrop.webp'),
+        );
         await page.goto(`/en/courses/${courseId}`);
+        expect((await backdrop).status()).toBe(200);
         const svg = page.locator('main svg[role="img"]');
         await expect(svg).toBeVisible();
         await page.waitForFunction(() => {
@@ -247,6 +265,7 @@ for (const theme of themes) {
           JSON.stringify(result),
         );
 
+        expect(result.photoMeanLuminance).toBeGreaterThan(0.04);
         expect(result.routeSamples).toBeGreaterThan(20);
         expect(result.routeCentreMinLuminance).toBeGreaterThan(0.6);
         expect(result.routeMinContrast).toBeGreaterThanOrEqual(3);

@@ -395,4 +395,23 @@ describe('the photo behind the drawing', () => {
       expect(lastOutline).toBeLessThan(firstLine);
     },
   );
+
+  it('keeps the gaps of the dashed lines open: dashed outlines have flat ends, the solid outline a round one', async () => {
+    const { page } = await render(courseInProgress);
+    for (const outline of page.querySelectorAll('svg[role="img"] path[data-outline]')) {
+      const dashed = outline.hasAttribute('stroke-dasharray');
+      expect(outline.getAttribute('stroke-linecap')).toBe(dashed ? 'butt' : 'round');
+    }
+  });
+
+  it.each(allCourses.map((c) => [c.id, c] as const))(
+    '%s: shows each legend symbol on a dark chip, so white symbols stay visible on any page background',
+    async (_id, course) => {
+      const { page } = await render(course);
+      for (const symbol of page.querySelectorAll('ol li > svg')) {
+        const chip = symbol.querySelector('rect[data-chip]');
+        expect(chip?.getAttribute('class')).toContain('fill-surface-inverse');
+      }
+    },
+  );
 });

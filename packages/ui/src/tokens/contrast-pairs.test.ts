@@ -181,6 +181,18 @@ describe('map graphics', () => {
     expect(keys).toContain('--lg-color-text-inverse|--lg-color-surface-inverse');
   });
 
+  it('are exactly the five pairs of the photo-backed maps and their legends', () => {
+    expect(mapGraphicPairs.map((p) => `${p.foreground}|${p.background}`).sort()).toEqual(
+      [
+        '--lg-color-border-strong|--lg-color-surface',
+        '--lg-color-border-strong|--lg-color-surface-subtle',
+        '--lg-color-text-inverse|--lg-color-surface-inverse',
+        '--lg-color-text|--lg-color-surface',
+        '--lg-color-text|--lg-color-surface-subtle',
+      ].sort(),
+    );
+  });
+
   it('keep the entries for the plain diagram colours', () => {
     const backgrounds = new Set<string>(mapGraphicPairs.map((p) => p.background));
     for (const token of [
