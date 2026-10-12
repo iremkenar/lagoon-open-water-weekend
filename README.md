@@ -48,7 +48,7 @@ npm run test:coverage
 npm run test:e2e:full
 ```
 
-Open http://localhost:3000 for the public site (it redirects to `/tr` or `/en` from the browser language) and http://localhost:3001 for the CMS. The API listens on `127.0.0.1` by default because it has no authentication. Set `HOST` to change that and `PORT` to change its port (see [docs/trpc.md](docs/trpc.md#configuring-the-api)). If another process already uses one of the three ports, `npm run dev` stops; free the port first. To see the course status in each state, start the API with a fixed clock (see [docs/public-pages.md](docs/public-pages.md#how-to-run-and-try-it)).
+Open http://localhost:3000 for the public site (it redirects to `/tr` or `/en` from the browser language) and http://localhost:3001 for the CMS. The API listens on `127.0.0.1` by default because it has no authentication. Set `HOST` to change that and `PORT` to change its port (see [docs/trpc.md](docs/trpc.md#configuring-the-api)). If another process already uses one of the three ports, `npm run dev` stops; free the port first. To see the course status in each state, start the API with a fixed clock (see [docs/public-pages.md](docs/public-pages.md#how-to-run-and-try-it)). Two settings exist only for demos and tests: `TEST_CONTROLS=1` allows them, and `NOW=<date and time with a UTC offset>` fixes the API clock, which decides course status, whether start lists are published and whether results are shown (see [docs/trpc.md](docs/trpc.md#configuring-the-api)).
 
 ## Testing
 
