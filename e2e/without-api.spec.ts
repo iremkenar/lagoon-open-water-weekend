@@ -61,7 +61,7 @@ test.describe('with the API stopped', () => {
   }) => {
     const course = await page.goto('/en/courses/3km');
     expect(course?.status()).toBe(500);
-    for (const path of ['/en', '/en/schedule', '/en/courses']) {
+    for (const path of ['/en', '/en/schedule', '/en/courses', '/en/results', '/en/start-lists']) {
       const response = await page.goto(path);
       expect(response?.status(), path).toBe(200);
     }

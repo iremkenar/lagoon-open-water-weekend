@@ -137,14 +137,14 @@
   },
   "results": {
     "title": "Sonuçlar",
-    "lead": "Her parkurun sonuçları, yarış başladıktan sonra gösterilir. Önce bitirenler, ardından bitiremeyenler listelenir.",
+    "lead": "Her parkurun sonuçları, o parkur başladıktan sonra gösterilir. Önce bitirenler, ardından bitiremeyenler listelenir.",
     "description": "Her parkur için sıralama, süre ve yaş grubu madalyalarıyla sonuçlar.",
     "loading": "Sonuçlar yükleniyor",
     "loadingCourse": "{course} sonuçları yükleniyor",
     "caption": "Sonuçlar: {course}",
     "untimedCaption": "Bitirenler: {course}",
-    "untimedNote": "Bu parkur süresizdir. Liste yalnızca bitirenleri, göğüs numarası sırasıyla gösterir.",
-    "notStarted": "Sonuçlar yarış başladıktan sonra görünecek. Başlangıç: {moment}.",
+    "untimedNote": "Bu parkurda süre tutulmaz. Liste yalnızca bitirenleri, göğüs numarası sırasıyla gösterir.",
+    "notStarted": "Sonuçlar parkur başladıktan sonra görünecek. Başlangıç: {moment}.",
     "notScheduled": "Sonuçlar, parkura bir başlangıç saati verildiğinde görünecek.",
     "teams": "Bayrak takım sonuçları bu demonun kapsamı dışındadır.",
     "empty": "Henüz sonuç yok"

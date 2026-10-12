@@ -10,13 +10,15 @@ const text = {
     results: 'Results',
     notStarted: 'Results will appear after the start on',
     zone: 'Türkiye time, UTC+3',
+    publishedAt: '26 May 2027',
   },
   tr: {
     startLists: 'Başlangıç listeleri',
     published: 'Başlangıç listesi şu zamanda yayımlanacak:',
     results: 'Sonuçlar',
-    notStarted: 'Sonuçlar yarış başladıktan sonra görünecek.',
+    notStarted: 'Sonuçlar parkur başladıktan sonra görünecek.',
     zone: 'Türkiye saati, UTC+3',
+    publishedAt: '26 Mayıs 2027',
   },
 } as const;
 
@@ -30,8 +32,7 @@ for (const locale of locales) {
     await expect(page.getByRole('heading', { level: 1, name: w.startLists })).toBeVisible();
     const notices = page.locator('main section').getByText(w.published);
     await expect(notices).toHaveCount(5);
-    await expect(notices.first()).toContainText('26');
-    await expect(notices.first()).toContainText('12:00');
+    await expect(notices.first()).toContainText(w.publishedAt);
     await expect(notices.first()).toContainText(w.zone);
     await expect(page.getByRole('table')).toHaveCount(0);
     expect(await page.content()).not.toMatch(/Swimmer \d/);

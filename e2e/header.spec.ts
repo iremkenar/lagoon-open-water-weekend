@@ -295,7 +295,7 @@ function overlaps(a: Box, b: Box): boolean {
 }
 
 for (const locale of ['en', 'tr'] as const) {
-  for (const width of [360, 800, 1280]) {
+  for (const width of [360, 640, 800, 1280]) {
     test.describe(`the five navigation links in ${locale} at ${width} px wide`, () => {
       test.use({ viewport: { width, height: 800 } });
 

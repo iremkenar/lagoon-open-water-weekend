@@ -137,7 +137,7 @@
   },
   "results": {
     "title": "Results",
-    "lead": "Results for every course, shown once the race has started. Finishers come first, then everyone who did not finish.",
+    "lead": "Results for every course, shown once that course has started. Finishers come first, then everyone who did not finish.",
     "description": "Results for every course, with ranks, times and age-group medals.",
     "loading": "Loading the results",
     "loadingCourse": "Loading the results for {course}",

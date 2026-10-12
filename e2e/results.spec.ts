@@ -23,7 +23,7 @@ const words = {
     legend: 'Tablolar nasıl okunur',
     relayResults: 'Bayrak takım sonuçları bu demonun kapsamı dışındadır.',
     relayStart: 'Bayrak takım başlangıç listeleri bu demonun kapsamı dışındadır.',
-    notStarted: 'Sonuçlar yarış başladıktan sonra görünecek.',
+    notStarted: 'Sonuçlar parkur başladıktan sonra görünecek.',
     medal: 'Madalya',
     plaque: 'Plaket',
   },
@@ -242,7 +242,8 @@ test('the header row stays at the top of the table region while the rows scroll'
     el.getBoundingClientRect().top,
     el.querySelector('th')?.getBoundingClientRect().top ?? -1,
   ]);
-  expect(Math.abs(headerTop - regionTop - 1)).toBeLessThanOrEqual(40);
+  expect(headerTop - regionTop).toBeGreaterThanOrEqual(0);
+  expect(headerTop - regionTop).toBeLessThanOrEqual(2);
 });
 
 test('the last table row does not double the outer border of the region', async ({ page }) => {
@@ -250,13 +251,21 @@ test('the last table row does not double the outer border of the region', async 
   const region = page.getByRole('region', { name: resultsCaption('en', '1.5 km swim') });
   await expect(region).toBeVisible();
   const widths = await region.evaluate((el) => {
-    const cell = el.querySelector('tbody tr:last-child th') as Element;
-    const previous = el.querySelector('tbody tr:nth-last-child(2) th') as Element;
+    const width = (selector: string) =>
+      getComputedStyle(el.querySelector(selector) as Element).borderBottomWidth;
     return {
       region: getComputedStyle(el).borderBottomWidth,
-      last: getComputedStyle(cell).borderBottomWidth,
-      previous: getComputedStyle(previous).borderBottomWidth,
+      lastHeader: width('tbody tr:last-child th'),
+      lastCell: width('tbody tr:last-child td'),
+      previousHeader: width('tbody tr:nth-last-child(2) th'),
+      previousCell: width('tbody tr:nth-last-child(2) td'),
     };
   });
-  expect(widths).toEqual({ region: '1px', last: '0px', previous: '1px' });
+  expect(widths).toEqual({
+    region: '1px',
+    lastHeader: '0px',
+    lastCell: '0px',
+    previousHeader: '1px',
+    previousCell: '1px',
+  });
 });

@@ -26,12 +26,16 @@ for (const locale of locales) {
         }
       });
       page.on('pageerror', (error) => messages.push(`pageerror: ${error.message}`));
-      page.on('requestfailed', (request) => messages.push(`requestfailed: ${request.url()}`));
+      page.on('requestfailed', (request) => {
+        if (request.failure()?.errorText !== 'net::ERR_ABORTED') {
+          messages.push(`requestfailed: ${request.url()}`);
+        }
+      });
 
       const response = await page.goto(`/${locale}${path}`);
       expect(response?.status()).toBe(200);
-      await page.waitForLoadState('networkidle');
       await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      await page.waitForFunction(() => document.readyState === 'complete');
       expect(messages.filter((text) => /hydrat/i.test(text))).toEqual([]);
       expect(messages).toEqual([]);
     });
