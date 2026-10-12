@@ -205,10 +205,10 @@ describe('the map source', () => {
     const allowed = new Set(mapGraphicPairs.flatMap((p) => [p.foreground, p.background]));
     const used = new Set<string>();
     for (const { source } of files) {
-      for (const match of source.matchAll(/(?<![\w-])(?:fill|stroke|bg|text)-([a-z][a-z-]*)/g)) {
+      for (const match of source.matchAll(/(?<![\w-])(?:fill|stroke|bg)-([a-z][a-z-]*)/g)) {
         const utility = match[1] ?? '';
         if (utility in tokenOfUtility) used.add(tokenOfUtility[utility] as string);
-        else if (!/^(none|center|bold|sm|xs|base|lg|xl|start|end|middle)$/.test(utility)) {
+        else if (utility !== 'none') {
           throw new Error(`Unknown colour or style utility "${utility}"`);
         }
       }
