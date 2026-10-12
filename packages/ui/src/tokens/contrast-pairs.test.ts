@@ -176,11 +176,20 @@ describe('map graphics', () => {
     }
   }
 
-  it('draw on the map background and on the shore, with the main text and border colours', () => {
+  it('include white lines and markers on the dark band and its dark outline', () => {
+    const keys = mapGraphicPairs.map((p) => `${p.foreground}|${p.background}`);
+    expect(keys).toContain('--lg-color-text-inverse|--lg-color-surface-inverse');
+  });
+
+  it('keep the entries for the plain diagram colours', () => {
     const backgrounds = new Set<string>(mapGraphicPairs.map((p) => p.background));
-    expect(backgrounds).toEqual(new Set(['--lg-color-surface-subtle', '--lg-color-surface']));
-    const foregrounds = new Set<string>(mapGraphicPairs.map((p) => p.foreground));
-    expect(foregrounds).toEqual(new Set(['--lg-color-text', '--lg-color-border-strong']));
+    for (const token of [
+      '--lg-color-surface-subtle',
+      '--lg-color-surface',
+      '--lg-color-surface-inverse',
+    ]) {
+      expect(backgrounds.has(token), token).toBe(true);
+    }
   });
 
   it('lists each pair only once', () => {

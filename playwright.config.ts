@@ -24,7 +24,7 @@ export default defineConfig({
     {
       name: 'web',
       testMatch:
-        /(locale|theme|layout|pages|seo|header|results|console|images|maps|legibility)\.spec\.ts$/,
+        /(locale|theme|layout|pages|seo|header|results|console|images|maps|map-pixels|legibility)\.spec\.ts$/,
       use: { ...devices['Desktop Chrome'], baseURL: webUrl },
     },
     {

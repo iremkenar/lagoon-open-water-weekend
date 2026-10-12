@@ -66,7 +66,7 @@ for (const locale of locales) {
         expect(sessions).toBeGreaterThan(map);
       });
 
-      test('is plain markup: no script, image, link or event handler in the map section', async ({
+      test('is plain markup: one same-origin image, no script, link or event handler in the map section', async ({
         page,
       }) => {
         await open(page, locale, courseId);
@@ -74,7 +74,9 @@ for (const locale of locales) {
           has: page.getByRole('heading', { level: 2, name: mapHeading[locale] }),
         });
         const html = await section.innerHTML();
-        expect(html).not.toMatch(/<(script|image|img|foreignObject|iframe|a)\b/);
+        expect(html).not.toMatch(/<(script|img|foreignObject|iframe|a)\b/);
+        expect(html.match(/<image\b/g)).toHaveLength(1);
+        expect(html).toContain('href="/images/map-backdrop.webp"');
         expect(html).not.toMatch(/\bon[a-z]+=/);
         expect(html).not.toMatch(/https?:\/\//);
         await expect(section.locator('svg[role="img"] text')).toHaveText(
@@ -135,53 +137,24 @@ test('says in the legend that a swim buoy is mandatory on the 3 km and the 6 km 
   }
 });
 
-function luminance(rgb: string): number {
-  const [r, g, b] = (rgb.match(/\d+(\.\d+)?/g) ?? []).slice(0, 3).map(Number) as [
-    number,
-    number,
-    number,
-  ];
-  const channel = (value: number) => {
-    const scaled = value / 255;
-    return scaled <= 0.03928 ? scaled / 12.92 : ((scaled + 0.055) / 1.055) ** 2.4;
-  };
-  return 0.2126 * channel(r) + 0.7152 * channel(g) + 0.0722 * channel(b);
-}
-
-function contrast(a: string, b: string): number {
-  const [light, dark] = [luminance(a), luminance(b)].sort((x, y) => y - x) as [number, number];
-  return (light + 0.05) / (dark + 0.05);
-}
-
 for (const theme of themes) {
-  const needed = theme === 'high-contrast' ? 7 : 3;
-
-  test(`the drawn graphics reach ${needed}:1 against the map in the ${theme} theme`, async ({
+  test(`the photo behind the map is ${theme === 'high-contrast' ? 'not shown' : 'shown'} in the ${theme} theme`, async ({
     page,
     context,
     baseURL,
   }) => {
     await setThemeCookie(context, theme as Theme, baseURL ?? '');
     await open(page, 'en', '6km');
-    const colours = await page.evaluate(() => {
-      const svg = document.querySelector('main svg[role="img"]') as SVGElement;
-      const style = (selector: string, property: 'fill' | 'stroke') =>
-        getComputedStyle(svg.querySelector(selector) as Element)[property];
-      return {
-        map: style('rect', 'fill'),
-        shore: style('path:not([data-line])', 'fill'),
-        swimRoute: style('[data-line="swimRoute"]', 'stroke'),
-        safetyLine: style('[data-line="safetyLine"]', 'stroke'),
-        shuttle: style('[data-line="shuttle"]', 'stroke'),
-        marker: style('[data-kind="feeding"] [data-shape]', 'fill'),
-        outline: style('[data-shape="square"]', 'stroke'),
-      };
-    });
-    for (const line of ['swimRoute', 'safetyLine', 'shuttle', 'marker'] as const) {
-      expect(contrast(colours[line], colours.map), line).toBeGreaterThanOrEqual(needed);
-    }
-    expect(contrast(colours.marker, colours.shore)).toBeGreaterThanOrEqual(needed);
-    expect(contrast(colours.safetyLine, colours.shore)).toBeGreaterThanOrEqual(needed);
+    const display = await page
+      .locator('main svg[role="img"] image')
+      .evaluate((el) => getComputedStyle(el).display);
+    expect(display === 'none').toBe(theme === 'high-contrast');
+    const band = await page
+      .locator('main svg[role="img"] rect')
+      .first()
+      .evaluate((el) => getComputedStyle(el).fill);
+    expect(band).not.toBe('none');
+    if (theme === 'high-contrast') expect(band).toBe('rgb(0, 0, 0)');
   });
 
   for (const locale of locales) {

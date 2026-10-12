@@ -1,7 +1,15 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { bannerPages, courseImageId, footerImageId, images, imageUrl, pageImageId } from './images';
+import {
+  bannerPages,
+  courseImageId,
+  footerImageId,
+  images,
+  imageUrl,
+  mapBackdropImageId,
+  pageImageId,
+} from './images';
 
 const imageDir = join(import.meta.dirname, '..', '..', 'public', 'images');
 const appDir = join(import.meta.dirname, '..', 'app');
@@ -70,10 +78,15 @@ describe('the image manifest', () => {
     expect([...files].sort()).toEqual(images.map((i) => `${i.id}.webp`).sort());
   });
 
-  it('commits only wide WebP copies at 1920 px, never an original', () => {
+  it('commits only WebP copies, never an original: banners at 1920 px wide, the map backdrop at 1600 px', () => {
     for (const file of files) expect(file).toMatch(/\.webp$/);
-    for (const image of images) expect(image.width, image.id).toBe(1920);
-    for (const image of images) expect(image.width / image.height, image.id).toBeGreaterThan(2);
+    for (const image of images.filter((i) => i.id !== mapBackdropImageId)) {
+      expect(image.width, image.id).toBe(1920);
+      expect(image.width / image.height, image.id).toBeGreaterThan(2);
+    }
+    const backdrop = images.find((i) => i.id === mapBackdropImageId);
+    expect(backdrop?.width).toBe(1600);
+    expect(backdrop?.width).toBeLessThanOrEqual(1600);
   });
 
   it('records the real size of each file', () => {
@@ -99,9 +112,10 @@ describe('the weight budgets', () => {
     expect(files.reduce((sum, file) => sum + weight(file), 0)).toBeLessThanOrEqual(3 * 1024 * 1024);
   });
 
-  it('keeps the home hero at 250 KB or less and every other file at 150 KB or less', () => {
+  it('keeps the home hero at 250 KB or less, the map backdrop at 140 KB or less and every other file at 150 KB or less', () => {
     for (const image of images) {
-      const limit = image.id === pageImageId('home') ? 250 : 150;
+      const limit =
+        image.id === pageImageId('home') ? 250 : image.id === mapBackdropImageId ? 140 : 150;
       expect(weightOf(image.id), image.id).toBeLessThanOrEqual(kilobytes(limit));
     }
   });
@@ -113,11 +127,20 @@ describe('the weight budgets', () => {
       expect(total).toBeLessThanOrEqual(kilobytes(400));
     },
   );
+
+  it.each(['course1500m', 'course3km', 'course6km', 'courseRelay', 'courseKids'] as const)(
+    'keeps the banner, the footer image and the map backdrop of %s together at 540 KB or less',
+    (page) => {
+      const total =
+        weightOf(pageImageId(page)) + weightOf(footerImageId) + weightOf(mapBackdropImageId);
+      expect(total).toBeLessThanOrEqual(kilobytes(540));
+    },
+  );
 });
 
 describe('where the images are used', () => {
-  it('gives every banner page its own image, and the footer a different one', () => {
-    const ids = [...bannerPages.map(pageImageId), footerImageId];
+  it('gives every banner page its own image, and the footer and the map backdrop their own files', () => {
+    const ids = [...bannerPages.map(pageImageId), footerImageId, mapBackdropImageId];
     expect(new Set(ids).size).toBe(ids.length);
     for (const id of ids)
       expect(
@@ -127,7 +150,7 @@ describe('where the images are used', () => {
   });
 
   it('uses every image in the manifest', () => {
-    const used = new Set([...bannerPages.map(pageImageId), footerImageId]);
+    const used = new Set([...bannerPages.map(pageImageId), footerImageId, mapBackdropImageId]);
     expect([...used].sort()).toEqual(images.map((i) => i.id).sort());
   });
 
@@ -137,6 +160,15 @@ describe('where the images are used', () => {
       expect(image?.focal, page).toBeDefined();
     }
     expect(images.find((i) => i.id === footerImageId)?.focal).toBeDefined();
+  });
+
+  it('credits the map backdrop to the same photographer and source as the footer photo', () => {
+    const footer = images.find((i) => i.id === footerImageId);
+    const backdrop = images.find((i) => i.id === mapBackdropImageId);
+    expect(backdrop?.author).toBe(footer?.author);
+    expect(backdrop?.sourceUrl).toBe(footer?.sourceUrl);
+    expect(backdrop?.site).toBe(footer?.site);
+    expect(backdrop?.usage).toBe('mapBackdrop');
   });
 
   it('gives each course page its own image', () => {

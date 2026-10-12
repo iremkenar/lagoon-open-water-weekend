@@ -7,6 +7,7 @@ import {
   descriptionKind,
   lineDash,
   legendEntries,
+  mapBackdropFile,
   mapRules,
   mapViewBox,
   pointShape,
@@ -222,6 +223,32 @@ describe('the number labels', () => {
   });
 });
 
+describe('the photo behind each map', () => {
+  it('has a position and a zoom of at least 1 in every spec', () => {
+    for (const map of Object.values(courseMaps)) {
+      expect(map.backdrop.zoom, map.courseId).toBeGreaterThanOrEqual(1);
+      expect(map.backdrop.x, map.courseId).toBeGreaterThanOrEqual(0);
+      expect(map.backdrop.x, map.courseId).toBeLessThanOrEqual(1);
+      expect(map.backdrop.y, map.courseId).toBeGreaterThanOrEqual(0);
+      expect(map.backdrop.y, map.courseId).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('shows a different region of the photo on each of the five maps', () => {
+    const regions = Object.values(courseMaps).map(
+      (m) => `${m.backdrop.x}|${m.backdrop.y}|${m.backdrop.zoom}`,
+    );
+    expect(new Set(regions).size).toBe(regions.length);
+  });
+
+  it('has no drawn shore or land, because the photo shows them', () => {
+    for (const map of Object.values(courseMaps)) {
+      expect(map).not.toHaveProperty('shore');
+      expect(map).not.toHaveProperty('land');
+    }
+  });
+});
+
 describe('what each kind of item looks like', () => {
   it('gives each kind of point its own shape', () => {
     const shapes = Object.values(pointShape);
@@ -281,18 +308,31 @@ describe('the map source', () => {
     expect(files.map((f) => f.name).sort()).toEqual(['CourseMap.tsx', 'MapMarker.tsx']);
   });
 
-  it('is plain server markup: no client code, no scripts, no images and no external addresses', () => {
+  it('is plain server markup: no client code, no scripts, no external addresses and no event handlers', () => {
     for (const { name, source } of files) {
       expect(source, name).not.toMatch(/['"]use client['"]/);
       expect(source, name).not.toMatch(/\buse(State|Effect|Ref|Layout|Reducer)\b/);
-      expect(source, name).not.toMatch(/<(script|image|foreignObject|iframe|style)\b/);
+      expect(source, name).not.toMatch(/<(script|img|foreignObject|iframe|style)\b/);
       expect(source, name).not.toMatch(/https?:\/\//);
       expect(source, name).not.toMatch(/\burl\(/);
+      expect(source, name).not.toMatch(/\bon[A-Z]\w*=/);
     }
+  });
+
+  it('draws exactly one same-origin image, the shared backdrop, in the map component', () => {
+    const map = files.find((f) => f.name === 'CourseMap.tsx');
+    expect(map?.source.match(/<image\b/g)).toHaveLength(1);
+    expect(mapBackdropFile).toBe('/images/map-backdrop.webp');
+    expect(mapBackdropFile.startsWith('/')).toBe(true);
+    expect(map?.source).toContain('mapBackdropFile');
+    const others = files.filter((f) => f.name !== 'CourseMap.tsx');
+    for (const { name, source } of others) expect(source, name).not.toMatch(/<image\b/);
   });
 
   it('takes its colours only from the tokens that the map graphic pairs cover', () => {
     const tokenOfUtility: Record<string, string> = {
+      'fg-inverse': '--lg-color-text-inverse',
+      'surface-inverse': '--lg-color-surface-inverse',
       fg: '--lg-color-text',
       surface: '--lg-color-surface',
       'surface-subtle': '--lg-color-surface-subtle',

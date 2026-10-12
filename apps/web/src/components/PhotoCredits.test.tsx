@@ -16,16 +16,23 @@ async function render(locale: 'en' | 'tr' = 'en') {
 }
 
 describe('PhotoCredits', () => {
-  it('lists every image in the manifest once', async () => {
+  it('lists every photo once, with the footer photo and the map backdrop together because they come from the same source', async () => {
     const page = await render();
-    expect(page.querySelectorAll('li')).toHaveLength(images.length);
+    const sources = new Set(images.map((i) => i.sourceUrl));
+    expect(page.querySelectorAll('li')).toHaveLength(sources.size);
+    expect(sources.size).toBe(images.length - 1);
   });
 
   it('names the photographer and the site, and links to the source address, for every image', async () => {
     const page = await render();
     const links = [...page.querySelectorAll('li a')];
-    expect(links.map((a) => a.getAttribute('href'))).toEqual(images.map((i) => i.sourceUrl));
-    images.forEach((image, index) => {
+    expect(links.map((a) => a.getAttribute('href'))).toEqual([
+      ...new Set(images.map((i) => i.sourceUrl)),
+    ]);
+    const unique = images.filter(
+      (image, index) => images.findIndex((i) => i.sourceUrl === image.sourceUrl) === index,
+    );
+    unique.forEach((image, index) => {
       expect(links[index]?.textContent).toBe(`Photo by ${image.author} on ${image.site}`);
     });
   });
@@ -43,7 +50,7 @@ describe('PhotoCredits', () => {
     const used = items.map((li) => li.querySelector('p')?.textContent);
     expect(used).toEqual([
       'Used on: Home page banner',
-      'Used on: Footer on every page',
+      'Used on: Footer on every page; Map backdrop on the five course pages',
       'Used on: Courses page banner',
       'Used on: Schedule page banner',
       'Used on: Start lists page banner',

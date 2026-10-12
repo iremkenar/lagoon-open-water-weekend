@@ -179,7 +179,7 @@ describe('the drawing', () => {
     '%s: has no script, image, link or external address',
     async (_id, course) => {
       const { markup } = await render(course);
-      expect(markup).not.toMatch(/<(script|image|img|foreignObject|iframe|a)\b/);
+      expect(markup).not.toMatch(/<(script|img|foreignObject|iframe|a)\b/);
       expect(markup).not.toMatch(/https?:\/\//);
       expect(markup).not.toMatch(/\bon[a-z]+=/);
     },
@@ -273,4 +273,109 @@ describe('the structure around the drawing', () => {
     const { page } = await render(courseInProgress, 'tr');
     expect(page.body.textContent).toContain('kesik noktalı çizgi');
   });
+});
+
+describe('the photo behind the drawing', () => {
+  it.each(allCourses.map((c) => [c.id, c] as const))(
+    '%s: has exactly one image, a decorative same-origin copy of the backdrop',
+    async (_id, course) => {
+      const { page, markup } = await render(course);
+      const images = page.querySelectorAll('svg[role="img"] image');
+      expect(images).toHaveLength(1);
+      expect(markup.match(/<image\b/g)).toHaveLength(1);
+      expect(images[0]?.getAttribute('href')).toBe('/images/map-backdrop.webp');
+      expect(images[0]?.getAttribute('aria-hidden')).toBe('true');
+      expect(images[0]?.getAttribute('data-slot')).toBe('background');
+      expect(markup).not.toMatch(/https?:\/\//);
+    },
+  );
+
+  it.each(allCourses.map((c) => [c.id, c] as const))(
+    '%s: has a dark band behind the photo, so the diagram stands alone without it',
+    async (_id, course) => {
+      const { page } = await render(course);
+      const svg = page.querySelector('svg[role="img"]') as Element;
+      const band = svg.querySelector('rect');
+      expect(band?.getAttribute('class')).toContain('fill-surface-inverse');
+      const children = [...svg.children];
+      expect(children.indexOf(band as Element)).toBeLessThan(
+        children.findIndex((c) => c.tagName === 'image'),
+      );
+    },
+  );
+
+  it('shows a different part of the photo on each of the five maps', async () => {
+    const places = new Set<string>();
+    for (const course of allCourses) {
+      const { page } = await render(course);
+      const image = page.querySelector('svg[role="img"] image') as Element;
+      places.add(['x', 'y', 'width', 'height'].map((a) => image.getAttribute(a)).join('|'));
+    }
+    expect(places.size).toBe(5);
+  });
+
+  it('covers the whole drawing with the photo, at any zoom', async () => {
+    for (const course of allCourses) {
+      const { page } = await render(course);
+      const image = page.querySelector('svg[role="img"] image') as Element;
+      const [x, y, width, height] = ['x', 'y', 'width', 'height'].map((a) =>
+        Number(image.getAttribute(a)),
+      );
+      expect(x).toBeLessThanOrEqual(0);
+      expect(y).toBeLessThanOrEqual(0);
+      expect((x as number) + (width as number)).toBeGreaterThanOrEqual(400);
+      expect((y as number) + (height as number)).toBeGreaterThanOrEqual(240);
+    }
+  });
+
+  it.each(allCourses.map((c) => [c.id, c] as const))(
+    '%s: draws every line as a white line over a wider dark outline',
+    async (_id, course) => {
+      const { page } = await render(course);
+      for (const line of page.querySelectorAll('svg[role="img"] path[data-line]')) {
+        const kind = line.getAttribute('data-line');
+        const outline = page.querySelector(
+          `svg[role="img"] path[data-outline="${kind}"]`,
+        ) as Element;
+        expect(outline, String(kind)).not.toBeNull();
+        expect(outline.getAttribute('d')).toBe(line.getAttribute('d'));
+        expect(outline.getAttribute('class')).toContain('stroke-surface-inverse');
+        expect(line.getAttribute('class')).toContain('stroke-fg-inverse');
+        expect(Number(outline.getAttribute('stroke-width'))).toBeGreaterThanOrEqual(
+          1.5 * Number(line.getAttribute('stroke-width')),
+        );
+        expect(outline.getAttribute('stroke-dasharray')).toBe(
+          line.getAttribute('stroke-dasharray'),
+        );
+      }
+    },
+  );
+
+  it.each(allCourses.map((c) => [c.id, c] as const))(
+    '%s: gives every marker a dark outline',
+    async (_id, course) => {
+      const { page } = await render(course);
+      for (const marker of page.querySelectorAll('svg[role="img"] [data-point] [data-shape]')) {
+        expect(marker.outerHTML, marker.getAttribute('data-shape') ?? '').toContain(
+          'stroke-surface-inverse',
+        );
+        expect(marker.outerHTML).toContain('fill-fg-inverse');
+      }
+    },
+  );
+
+  it.each(locales)(
+    'says in the description in %s that the route is drawn over an aerial photograph and is schematic',
+    async (locale) => {
+      for (const course of allCourses) {
+        const { page } = await render(course, locale);
+        const description = page.querySelector('svg desc')?.textContent ?? '';
+        expect(description).toContain(
+          locale === 'en'
+            ? 'The route is drawn over an aerial photograph and is schematic.'
+            : 'Rota bir hava fotoğrafının üzerine çizilmiştir ve şematiktir.',
+        );
+      }
+    },
+  );
 });
