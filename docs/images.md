@@ -5,7 +5,7 @@ The site uses photos only as decorative backgrounds: one in each page banner and
 ## Rules
 
 - Every photo is an `<img>` with `alt=""` and `aria-hidden="true"`, served by `next/image` from the site itself. No request goes to another host.
-- Text over a photo sits on a scrim. The scrim is the inverse surface colour at the opacity of the `--lg-scrim-opacity` token (0.8). A unit test checks that white and yellow text keep a contrast of at least 4.5:1 over a white pixel under that scrim.
+- Text over a photo sits on a scrim. The scrim is the inverse surface colour at the opacity of the `--lg-scrim-opacity` token (0.6). Legibility is measured from real pixels, not derived from the token: for every page with a banner and for the footer, at 360, 800 and 1280 px in the light and dark themes, a browser test makes the text transparent, screenshots each text box, decodes the picture on a canvas and compares the actual text colour with the 95th percentile luminance of the pixels behind that text. It requires 4.5:1 for text under 24 px (or under 18.66 px when bold) and 3:1 for larger text, reading size and weight from the computed style. A second test removes the scrim and expects the measurement to fail, which shows that it can. No page needed a gradient or a per-image override at 0.6.
 - The high-contrast theme shows no photo. The slot is hidden and the solid band remains.
 - Only resized WebP copies are committed, never the originals, and they carry no EXIF, XMP or colour-profile chunk. A unit test reads the files to check this.
 
