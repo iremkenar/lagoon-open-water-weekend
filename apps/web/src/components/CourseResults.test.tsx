@@ -161,7 +161,7 @@ describe('CourseResults for a team course', () => {
   it('shows the note in Turkish', async () => {
     api.getStandings.mockResolvedValue(teamStandings);
     expect((await render('tr')).body.textContent).toContain(
-      'Bayrak takım sonuçları bu gösterimin kapsamında değildir.',
+      'Bayrak takım sonuçları bu demonun kapsamı dışındadır.',
     );
   });
 });
