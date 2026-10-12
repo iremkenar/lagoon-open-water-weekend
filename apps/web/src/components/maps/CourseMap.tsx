@@ -14,7 +14,7 @@ import {
   type LineKind,
   type PointKind,
 } from '../../lib/course-maps';
-import { LineSample, MapLine, MarkerShape } from './MapMarker';
+import { LineSample, MapLine, MapLineOutline, MarkerShape } from './MapMarker';
 
 export interface CourseMapProps {
   course: CourseView;
@@ -110,6 +110,9 @@ export async function CourseMap({ course, locale }: CourseMapProps) {
             height={backdrop.height}
             preserveAspectRatio="none"
           />
+          {spec.lines.map((line) => (
+            <MapLineOutline key={`outline-${line.kind}`} kind={line.kind} d={line.d} />
+          ))}
           {spec.lines.map((line) => (
             <MapLine key={line.kind} kind={line.kind} d={line.d} />
           ))}

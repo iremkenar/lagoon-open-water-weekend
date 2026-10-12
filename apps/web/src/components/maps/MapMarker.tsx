@@ -61,30 +61,32 @@ export function MarkerShape({ kind }: { kind: PointKind }) {
 const lineWidth: Record<LineKind, number> = { swimRoute: 3, safetyLine: 2.5, shuttle: 2.5 };
 const outlineExtra = 4;
 
-export function MapLine({ kind, d }: { kind: LineKind; d: string }) {
-  const dash = lineDash[kind] ?? undefined;
+export function MapLineOutline({ kind, d }: { kind: LineKind; d: string }) {
   return (
-    <>
-      <path
-        data-outline={kind}
-        d={d}
-        fill="none"
-        strokeWidth={lineWidth[kind] + outlineExtra}
-        strokeDasharray={dash}
-        strokeLinejoin="round"
-        strokeLinecap="round"
-        className="stroke-surface-inverse"
-      />
-      <path
-        data-line={kind}
-        d={d}
-        fill="none"
-        strokeWidth={lineWidth[kind]}
-        strokeDasharray={dash}
-        strokeLinejoin="round"
-        className="stroke-fg-inverse"
-      />
-    </>
+    <path
+      data-outline={kind}
+      d={d}
+      fill="none"
+      strokeWidth={lineWidth[kind] + outlineExtra}
+      strokeDasharray={lineDash[kind] ?? undefined}
+      strokeLinejoin="round"
+      strokeLinecap="round"
+      className="stroke-surface-inverse"
+    />
+  );
+}
+
+export function MapLine({ kind, d }: { kind: LineKind; d: string }) {
+  return (
+    <path
+      data-line={kind}
+      d={d}
+      fill="none"
+      strokeWidth={lineWidth[kind]}
+      strokeDasharray={lineDash[kind] ?? undefined}
+      strokeLinejoin="round"
+      className="stroke-fg-inverse"
+    />
   );
 }
 
