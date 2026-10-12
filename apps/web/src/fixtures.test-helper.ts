@@ -97,3 +97,68 @@ export const sessions: SessionView[] = [
     startsAt: '2027-05-29T08:30:00+03:00',
   },
 ];
+
+export type StandingsView = RouterOutputs['results']['standings'];
+export type StartListView = RouterOutputs['startList']['byCourse'];
+
+const standing = (
+  bib: number,
+  rank: number,
+  finishSeconds: number,
+  secondsBehind: number,
+  ageGroup: string,
+  awards: { medal: boolean; plaque: boolean },
+) => ({
+  bib,
+  name: `Swimmer ${bib}`,
+  finishSeconds,
+  rank,
+  secondsBehind,
+  ageGroup,
+  ageGroupRank: 1,
+  ...awards,
+});
+
+export const timedStandings: StandingsView = {
+  kind: 'timed',
+  finishers: [
+    standing(101, 1, 1500, 0, 'W 14-15', { medal: true, plaque: true }),
+    standing(102, 2, 1560, 60, 'M 14-15', { medal: true, plaque: true }),
+    standing(110, 3, 7000, 5500, 'M 70+', { medal: true, plaque: true }),
+    standing(117, 4, 7060, 5560, 'M 30-34', { medal: false, plaque: false }),
+  ],
+  nonFinishers: [
+    { bib: 113, name: 'Swimmer 113', ageGroup: 'W 30-34', status: 'DNF' },
+    { bib: 116, name: 'Swimmer 116', ageGroup: 'M 55-59', status: 'OTL' },
+    { bib: 115, name: 'Swimmer 115', ageGroup: 'W 40-44', status: 'DSQ' },
+    { bib: 114, name: 'Swimmer 114', ageGroup: 'M 35-39', status: 'DNS' },
+  ],
+};
+
+export const untimedStandings: StandingsView = {
+  kind: 'untimed',
+  finishers: [
+    { bib: 401, name: 'Swimmer 401', ageGroup: 'W U14' },
+    { bib: 402, name: 'Swimmer 402', ageGroup: 'M U14' },
+  ],
+};
+
+export const teamStandings: StandingsView = { kind: 'teams' };
+
+export const notStartedStandings: StandingsView = {
+  kind: 'notStarted',
+  startsAt: '2027-05-30T10:00:00+03:00',
+};
+
+export const publishedStartList: StartListView = {
+  kind: 'published',
+  entrants: [
+    { bib: 101, name: 'Swimmer 101', ageGroup: 'W 14-15' },
+    { bib: 102, name: 'Swimmer 102', ageGroup: 'M 14-15' },
+  ],
+};
+
+export const unpublishedStartList: StartListView = {
+  kind: 'unpublished',
+  publishesAt: '2027-05-26T12:00:00+03:00',
+};
