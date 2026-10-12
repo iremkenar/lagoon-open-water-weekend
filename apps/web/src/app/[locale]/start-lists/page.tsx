@@ -6,7 +6,6 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CourseSections } from '../../../components/CourseSections';
 import { JsonLd } from '../../../components/JsonLd';
-import { SyntheticNote } from '../../../components/SyntheticNote';
 import { routing } from '../../../i18n/routing';
 import { metadataFor } from '../../../lib/page-metadata';
 import { siteUrl } from '../../../lib/site';
@@ -44,7 +43,6 @@ export default async function StartListsPage({ params }: StartListsProps) {
       />
       <Hero compact title={t('startLists.title')} lead={t('startLists.lead')} />
       <div className="mx-auto max-w-5xl space-y-10 px-4 py-10">
-        <SyntheticNote locale={locale} />
         <Suspense fallback={<Skeleton label={t('startLists.loading')} lines={6} />}>
           <CourseSections locale={locale} view="startLists" />
         </Suspense>

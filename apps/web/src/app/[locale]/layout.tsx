@@ -85,15 +85,13 @@ export default async function LocaleLayout({
             </main>
             <SiteFooter
               label={t('footer.label')}
-              notice={t('site.demoNotice')}
+              notices={[t('site.demoNotice'), t('people.syntheticNote')]}
               links={[
                 { href: `/${locale}`, label: t('nav.home') },
                 { href: `/${locale}/courses`, label: t('nav.courses') },
                 { href: `/${locale}/schedule`, label: t('nav.schedule') },
                 { href: `/${locale}/start-lists`, label: t('nav.startLists') },
                 { href: `/${locale}/results`, label: t('nav.results') },
-                { href: `/${locale}/how-this-site-works`, label: t('nav.howItWorks') },
-                { href: `/${locale}/photo-credits`, label: t('nav.photoCredits') },
               ]}
             />
           </NavStateProvider>

@@ -63,9 +63,6 @@ export default async function HomePage({ params }: HomeProps) {
             <CourseCards locale={locale} />
           </Suspense>
         </section>
-        <p className="bg-surface-subtle border-border-strong text-fg-muted rounded-(--lg-radius) border p-4">
-          {t('site.demoNotice')}
-        </p>
       </div>
       <Suspense
         fallback={

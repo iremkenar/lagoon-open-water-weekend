@@ -40,9 +40,7 @@
     "schedule": "Schedule",
     "breadcrumb": "Breadcrumb",
     "startLists": "Start lists",
-    "results": "Results",
-    "howItWorks": "How this site works",
-    "photoCredits": "Photo credits"
+    "results": "Results"
   },
   "schedule": {
     "title": "Schedule",
@@ -128,8 +126,7 @@
     "name": "Name",
     "ageGroup": "Age group",
     "time": "Time",
-    "behind": "Time behind",
-    "noValue": "no value"
+    "behind": "Time behind"
   },
   "awards": {
     "medal": "Medal",
@@ -160,19 +157,8 @@
     "teams": "Team start lists for the relay are not part of this demo.",
     "empty": "No entrants on this course yet"
   },
-  "legend": {
-    "heading": "How to read the tables",
-    "rank": "Place among the finishers. Swimmers with the same time share a rank.",
-    "bib": "The race number worn by the swimmer.",
-    "ageGroup": "W for women or M for men, then the age band on race day, for example W 25-29.",
-    "time": "Finish time in minutes and seconds, with hours when it is over an hour.",
-    "behind": "How far behind the winner, for example +1:00.",
-    "medal": "The top three of each age group.",
-    "plaque": "The top three overall.",
-    "codesHeading": "Status codes",
-    "DNF": "Did not finish: the swimmer started but did not complete the course.",
-    "DNS": "Did not start: the swimmer was entered but did not start.",
-    "DSQ": "Disqualified: the swimmer broke a rule and is not ranked.",
-    "OTL": "Over the time limit: the swimmer passed the time limit of the course and was taken out of the water."
+  "ageGroup": {
+    "women": "W",
+    "men": "M"
   }
 }

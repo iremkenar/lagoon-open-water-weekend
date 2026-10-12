@@ -2,6 +2,7 @@ import { assertNever, type RouterInputs } from '@lagoon/router';
 import { EntrantTable, ResultsTable, type ResultsTableRow } from '@lagoon/ui';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { getEvent, getStandings } from '../lib/api';
+import { formatAgeGroup } from '../lib/age-group';
 import { formatBehind, formatFinishTime, type SiteLocale } from '../lib/format';
 import { momentText } from '../lib/moment-text';
 
@@ -15,6 +16,8 @@ export async function CourseResults({ courseId, courseTitle, locale }: CourseRes
   const t = await getTranslations({ locale });
   const { timeZones } = await getMessages({ locale });
   const [event, standings] = await Promise.all([getEvent(), getStandings(courseId)]);
+  const sexLabels = { women: t('ageGroup.women'), men: t('ageGroup.men') };
+  const ageGroup = (code: string) => formatAgeGroup(code, sexLabels);
 
   switch (standings.kind) {
     case 'notStarted':
@@ -36,8 +39,8 @@ export async function CourseResults({ courseId, courseTitle, locale }: CourseRes
           <EntrantTable
             caption={t('results.untimedCaption', { course: courseTitle })}
             headers={{ bib: t('table.bib'), name: t('table.name'), ageGroup: t('table.ageGroup') }}
-            emptyLabel={t('results.empty')}
-            rows={standings.finishers}
+            emptyMessage={t('results.empty')}
+            rows={standings.finishers.map((f) => ({ ...f, ageGroup: ageGroup(f.ageGroup) }))}
           />
         </div>
       );
@@ -48,7 +51,7 @@ export async function CourseResults({ courseId, courseTitle, locale }: CourseRes
           rank: finisher.rank,
           bib: finisher.bib,
           name: finisher.name,
-          ageGroup: finisher.ageGroup,
+          ageGroup: ageGroup(finisher.ageGroup),
           status: 'finished' as const,
           time: formatFinishTime(finisher.finishSeconds),
           timeBehind: formatBehind(finisher.secondsBehind),
@@ -60,7 +63,7 @@ export async function CourseResults({ courseId, courseTitle, locale }: CourseRes
           rank: null,
           bib: swimmer.bib,
           name: swimmer.name,
-          ageGroup: swimmer.ageGroup,
+          ageGroup: ageGroup(swimmer.ageGroup),
           status: swimmer.status,
           time: null,
           timeBehind: null,
@@ -71,7 +74,6 @@ export async function CourseResults({ courseId, courseTitle, locale }: CourseRes
       if (rows.length === 0) return <p>{t('results.empty')}</p>;
       return (
         <ResultsTable
-          lang={locale}
           caption={t('results.caption', { course: courseTitle })}
           headers={{
             rank: t('table.rank'),
@@ -88,7 +90,6 @@ export async function CourseResults({ courseId, courseTitle, locale }: CourseRes
             OTL: t('status.OTL'),
           }}
           awardLabels={{ medal: t('awards.medal'), plaque: t('awards.plaque') }}
-          emptyLabel={t('table.noValue')}
           rows={rows}
         />
       );

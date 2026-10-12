@@ -2,6 +2,7 @@ import { assertNever, type RouterInputs } from '@lagoon/router';
 import { EntrantTable } from '@lagoon/ui';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { getEvent, getStartList } from '../lib/api';
+import { formatAgeGroup } from '../lib/age-group';
 import type { SiteLocale } from '../lib/format';
 import { momentText } from '../lib/moment-text';
 
@@ -15,6 +16,7 @@ export async function CourseStartList({ courseId, courseTitle, locale }: CourseS
   const t = await getTranslations({ locale });
   const { timeZones } = await getMessages({ locale });
   const [event, startList] = await Promise.all([getEvent(), getStartList(courseId)]);
+  const sexLabels = { women: t('ageGroup.women'), men: t('ageGroup.men') };
 
   switch (startList.kind) {
     case 'unpublished':
@@ -32,8 +34,11 @@ export async function CourseStartList({ courseId, courseTitle, locale }: CourseS
         <EntrantTable
           caption={t('startLists.caption', { course: courseTitle })}
           headers={{ bib: t('table.bib'), name: t('table.name'), ageGroup: t('table.ageGroup') }}
-          emptyLabel={t('startLists.empty')}
-          rows={startList.entrants}
+          emptyMessage={t('startLists.empty')}
+          rows={startList.entrants.map((e) => ({
+            ...e,
+            ageGroup: formatAgeGroup(e.ageGroup, sexLabels),
+          }))}
         />
       );
     default:

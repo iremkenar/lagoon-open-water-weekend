@@ -40,9 +40,7 @@
     "schedule": "Program",
     "breadcrumb": "Sayfa yolu",
     "startLists": "Başlangıç listeleri",
-    "results": "Sonuçlar",
-    "howItWorks": "Bu site nasıl çalışır",
-    "photoCredits": "Fotoğraf kaynakları"
+    "results": "Sonuçlar"
   },
   "schedule": {
     "title": "Program",
@@ -128,8 +126,7 @@
     "name": "Ad",
     "ageGroup": "Yaş grubu",
     "time": "Süre",
-    "behind": "Fark",
-    "noValue": "değer yok"
+    "behind": "Fark"
   },
   "awards": {
     "medal": "Madalya",
@@ -160,19 +157,8 @@
     "teams": "Bayrak takım başlangıç listeleri bu demonun kapsamı dışındadır.",
     "empty": "Bu parkurda henüz kayıtlı yüzücü yok"
   },
-  "legend": {
-    "heading": "Tablolar nasıl okunur",
-    "rank": "Bitirenler arasındaki yer. Aynı süreyi yapanlar aynı sırayı paylaşır.",
-    "bib": "Yüzücünün taktığı yarış numarası.",
-    "ageGroup": "Kadınlar için W, erkekler için M, ardından yarış günündeki yaş aralığı; örneğin W 25-29.",
-    "time": "Bitiş süresi; dakika ve saniye, bir saati aşınca saatle birlikte.",
-    "behind": "Birinciden ne kadar geride olduğu; örneğin +1:00.",
-    "medal": "Her yaş grubunun ilk üçü.",
-    "plaque": "Genel sıralamada ilk üç.",
-    "codesHeading": "Durum kodları",
-    "DNF": "Bitiremedi: yüzücü başladı ama parkuru tamamlayamadı.",
-    "DNS": "Başlamadı: yüzücü kayıtlıydı ama başlamadı.",
-    "DSQ": "Diskalifiye: yüzücü bir kuralı ihlal etti ve sıralamaya alınmadı.",
-    "OTL": "Süre sınırı aşıldı: yüzücü parkurun süre sınırını geçti ve sudan çıkarıldı."
+  "ageGroup": {
+    "women": "K",
+    "men": "E"
   }
 }
