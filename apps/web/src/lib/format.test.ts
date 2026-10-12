@@ -2,7 +2,9 @@ import { describe, expect, it, vi } from 'vitest';
 import {
   formatDateRange,
   formatDay,
+  formatBehind,
   formatDistance,
+  formatFinishTime,
   formatTimeLimit,
   formatMoment,
   formatTime,
@@ -176,5 +178,35 @@ describe('formatTimeLimit', () => {
 
   it('shows zero as zero seconds', () => {
     expect(formatTimeLimit(0, english)).toBe(`0${nb}s`);
+  });
+});
+
+describe('formatFinishTime', () => {
+  it.each([
+    [0, '0:00'],
+    [59, '0:59'],
+    [1500, '25:00'],
+    [3599, '59:59'],
+    [3600, '1:00:00'],
+    [7000, '1:56:40'],
+    [36000, '10:00:00'],
+  ])('shows %i seconds as %s', (seconds, expected) => {
+    expect(formatFinishTime(seconds)).toBe(expected);
+  });
+});
+
+describe('formatBehind', () => {
+  it.each([
+    [1, '+0:01'],
+    [60, '+1:00'],
+    [3599, '+59:59'],
+    [3600, '+1:00:00'],
+    [4000, '+1:06:40'],
+  ])('shows %i seconds behind as %s', (seconds, expected) => {
+    expect(formatBehind(seconds)).toBe(expected);
+  });
+
+  it('shows nothing for the winner time', () => {
+    expect(formatBehind(0)).toBeNull();
   });
 });
