@@ -1,0 +1,55 @@
+import { render, screen, within } from '@testing-library/react';
+import { describe, expect, it } from 'vitest';
+import { SiteFooter } from './SiteFooter';
+
+const links = [
+  { href: '/en', label: 'Home' },
+  { href: '/en/results', label: 'Results' },
+];
+
+describe('SiteFooter', () => {
+  it('is a contentinfo landmark with a named navigation of links', () => {
+    render(<SiteFooter label="Footer" links={links} notice="Demo only" />);
+    const footer = screen.getByRole('contentinfo');
+    const nav = within(footer).getByRole('navigation', { name: 'Footer' });
+    expect(
+      within(nav)
+        .getAllByRole('link')
+        .map((a) => a.getAttribute('href')),
+    ).toEqual(['/en', '/en/results']);
+  });
+
+  it('shows the demo notice as text', () => {
+    render(<SiteFooter label="Footer" links={links} notice="Demo only" />);
+    expect(screen.getByText('Demo only')).toBeTruthy();
+  });
+
+  it('has no background by default', () => {
+    const { container } = render(<SiteFooter label="Footer" links={links} notice="Demo only" />);
+    expect(container.querySelector('[data-slot="background"]')).toBeNull();
+  });
+
+  it('can hold a decorative background that screen readers skip', () => {
+    const { container } = render(
+      <SiteFooter
+        label="Footer"
+        links={links}
+        notice="Demo only"
+        background={<span data-testid="bg" />}
+      />,
+    );
+    const slot = container.querySelector('[data-slot="background"]');
+    expect(slot?.getAttribute('aria-hidden')).toBe('true');
+    expect(slot?.querySelector('[data-testid="bg"]')).not.toBeNull();
+  });
+
+  it('keeps the links above the background', () => {
+    const { container } = render(
+      <SiteFooter label="Footer" links={links} notice="N" background={<span />} />,
+    );
+    const slot = container.querySelector('[data-slot="background"]') as HTMLElement;
+    expect(slot.className).toContain('absolute');
+    expect(slot.className).toContain('inset-0');
+    expect(screen.getByRole('navigation').closest('.relative')).not.toBeNull();
+  });
+});

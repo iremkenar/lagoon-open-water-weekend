@@ -47,4 +47,18 @@ describe('Hero', () => {
     );
     expect(screen.getByRole('link', { name: 'Go' })).toBeTruthy();
   });
+
+  it('has no background slot unless one is given', () => {
+    const { container } = render(<Hero title="T" />);
+    expect(container.querySelector('[data-slot="background"]')).toBeNull();
+  });
+
+  it('can hold a decorative background behind the text that screen readers skip', () => {
+    const { container } = render(<Hero title="T" background={<span data-testid="bg" />} />);
+    const slot = container.querySelector('[data-slot="background"]');
+    expect(slot?.getAttribute('aria-hidden')).toBe('true');
+    expect(slot?.className).toContain('absolute');
+    expect(slot?.querySelector('[data-testid="bg"]')).not.toBeNull();
+    expect(screen.getByRole('heading', { level: 1 }).closest('.relative')).not.toBeNull();
+  });
 });

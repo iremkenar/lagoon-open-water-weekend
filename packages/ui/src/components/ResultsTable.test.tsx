@@ -18,6 +18,8 @@ const statusLabels = {
   OTL: 'Over the time limit',
 };
 
+const awardLabels = { medal: 'Medal', plaque: 'Plaque' };
+
 const rows: ResultsTableRow[] = [
   {
     id: 'a',
@@ -28,6 +30,8 @@ const rows: ResultsTableRow[] = [
     status: 'finished',
     time: '28:41',
     timeBehind: null,
+    medal: false,
+    plaque: false,
   },
   {
     id: 'b',
@@ -38,6 +42,8 @@ const rows: ResultsTableRow[] = [
     status: 'finished',
     time: '29:13',
     timeBehind: '+0:32',
+    medal: false,
+    plaque: false,
   },
   {
     id: 'c',
@@ -48,6 +54,8 @@ const rows: ResultsTableRow[] = [
     status: 'DNF',
     time: null,
     timeBehind: null,
+    medal: false,
+    plaque: false,
   },
   {
     id: 'd',
@@ -58,6 +66,8 @@ const rows: ResultsTableRow[] = [
     status: 'OTL',
     time: null,
     timeBehind: null,
+    medal: false,
+    plaque: false,
   },
   {
     id: 'e',
@@ -68,6 +78,8 @@ const rows: ResultsTableRow[] = [
     status: 'DNS',
     time: null,
     timeBehind: null,
+    medal: false,
+    plaque: false,
   },
   {
     id: 'f',
@@ -78,6 +90,8 @@ const rows: ResultsTableRow[] = [
     status: 'DSQ',
     time: null,
     timeBehind: null,
+    medal: false,
+    plaque: false,
   },
 ];
 
@@ -88,6 +102,7 @@ function renderTable(data: readonly ResultsTableRow[] = rows, lang = 'en') {
       caption="Sample results"
       headers={headers}
       statusLabels={statusLabels}
+      awardLabels={awardLabels}
       emptyLabel="no value"
       rows={data}
     />,
@@ -251,5 +266,34 @@ describe('ResultsTable content', () => {
   it('uses tabular numbers so times line up', () => {
     renderTable();
     expect(within(rowFor('Ada Test')).getAllByRole('cell')[3]?.className).toContain('tabular-nums');
+  });
+});
+
+describe('ResultsTable awards', () => {
+  const awarded: ResultsTableRow[] = [
+    { ...(rows[0] as ResultsTableRow), medal: true, plaque: true },
+    { ...(rows[1] as ResultsTableRow), medal: true, plaque: false },
+    rows[2] as ResultsTableRow,
+  ];
+
+  function nameCell(name: string): HTMLElement {
+    return screen.getByRole('rowheader', { name: new RegExp(name) });
+  }
+
+  it('shows a plaque and a medal as words next to the name, not as colour alone', () => {
+    renderTable(awarded);
+    expect(nameCell('Ada Test').textContent).toContain('Plaque');
+    expect(nameCell('Ada Test').textContent).toContain('Medal');
+  });
+
+  it('shows only a medal when there is no plaque', () => {
+    renderTable(awarded);
+    expect(nameCell('Bora Test').textContent).toContain('Medal');
+    expect(nameCell('Bora Test').textContent).not.toContain('Plaque');
+  });
+
+  it('shows no award for a swimmer without one', () => {
+    renderTable(awarded);
+    expect(nameCell('Cem Test').textContent).toBe('Cem Test');
   });
 });
