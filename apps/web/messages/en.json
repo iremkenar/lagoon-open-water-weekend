@@ -40,8 +40,7 @@
     "schedule": "Schedule",
     "breadcrumb": "Breadcrumb",
     "startLists": "Start lists",
-    "results": "Results",
-    "photoCredits": "Photo credits"
+    "results": "Results"
   },
   "schedule": {
     "title": "Schedule",
@@ -116,7 +115,8 @@
     "second": "s"
   },
   "footer": {
-    "label": "Footer"
+    "label": "Footer",
+    "photos": "Photos come from <link>these sources</link>."
   },
   "people": {
     "syntheticNote": "All people on this site are synthetic. No real swimmer, name or result is shown."
@@ -169,14 +169,18 @@
     "by": "Photo by {author} on {site}",
     "usedOn": "Used on: {usage}",
     "usage": {
-      "homeHero": "Home page header",
-      "homeHeroVariant": "Home page header (alternative)",
-      "footer": "Footer",
-      "course1500m": "1.5 km swim page",
-      "course3km": "3 km swim page",
-      "course6km": "6 km swim page",
-      "courseRelay": "4x500 m relay page",
-      "courseKids": "Kids' fun swim page"
+      "home": "Home page banner",
+      "footer": "Footer on every page",
+      "courses": "Courses page banner",
+      "schedule": "Schedule page banner",
+      "startLists": "Start lists page banner",
+      "results": "Results page banner",
+      "photoCredits": "Photo credits page banner",
+      "course1500m": "1.5 km swim page banner",
+      "course3km": "3 km swim page banner",
+      "course6km": "6 km swim page banner",
+      "courseRelay": "4x500 m relay page banner",
+      "courseKids": "Kids' fun swim page banner"
     }
   }
 }

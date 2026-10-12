@@ -6,6 +6,8 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CourseSections } from '../../../components/CourseSections';
 import { JsonLd } from '../../../components/JsonLd';
+import { PhotoBackground } from '../../../components/PhotoBackground';
+import { pageImageId } from '../../../lib/images';
 import { routing } from '../../../i18n/routing';
 import { metadataFor } from '../../../lib/page-metadata';
 import { siteUrl } from '../../../lib/site';
@@ -41,7 +43,12 @@ export default async function StartListsPage({ params }: StartListsProps) {
           { name: t('startLists.title'), url: `${siteUrl()}/${locale}/start-lists` },
         ])}
       />
-      <Hero compact title={t('startLists.title')} lead={t('startLists.lead')} />
+      <Hero
+        compact
+        title={t('startLists.title')}
+        lead={t('startLists.lead')}
+        background={<PhotoBackground imageId={pageImageId('startLists')} priority />}
+      />
       <div className="mx-auto max-w-5xl space-y-10 px-4 py-10">
         <Suspense fallback={<Skeleton label={t('startLists.loading')} lines={6} />}>
           <CourseSections locale={locale} view="startLists" />

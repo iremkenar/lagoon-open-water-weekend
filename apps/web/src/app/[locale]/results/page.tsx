@@ -6,6 +6,8 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CourseSections } from '../../../components/CourseSections';
 import { JsonLd } from '../../../components/JsonLd';
+import { PhotoBackground } from '../../../components/PhotoBackground';
+import { pageImageId } from '../../../lib/images';
 import { routing } from '../../../i18n/routing';
 import { metadataFor } from '../../../lib/page-metadata';
 import { siteUrl } from '../../../lib/site';
@@ -41,7 +43,12 @@ export default async function ResultsPage({ params }: ResultsProps) {
           { name: t('results.title'), url: `${siteUrl()}/${locale}/results` },
         ])}
       />
-      <Hero compact title={t('results.title')} lead={t('results.lead')} />
+      <Hero
+        compact
+        title={t('results.title')}
+        lead={t('results.lead')}
+        background={<PhotoBackground imageId={pageImageId('results')} priority />}
+      />
       <div className="mx-auto max-w-5xl space-y-10 px-4 py-10">
         <Suspense fallback={<Skeleton label={t('results.loading')} lines={6} />}>
           <CourseSections locale={locale} view="results" />

@@ -4,10 +4,11 @@ export interface SiteFooterProps {
   label: string;
   links: readonly { href: string; label: string }[];
   notices: readonly string[];
+  sourcesNote?: ReactNode;
   background?: ReactNode;
 }
 
-export function SiteFooter({ label, links, notices, background }: SiteFooterProps) {
+export function SiteFooter({ label, links, notices, sourcesNote, background }: SiteFooterProps) {
   return (
     <footer className="bg-surface-inverse text-fg-inverse relative mt-16 overflow-hidden">
       {background ? (
@@ -40,6 +41,7 @@ export function SiteFooter({ label, links, notices, background }: SiteFooterProp
             {notice}
           </p>
         ))}
+        {sourcesNote ? <p className="mt-4 px-3">{sourcesNote}</p> : null}
       </div>
     </footer>
   );

@@ -5,6 +5,8 @@ import type { Metadata } from 'next';
 import { notFound } from 'next/navigation';
 import { JsonLd } from '../../../components/JsonLd';
 import { PhotoCredits } from '../../../components/PhotoCredits';
+import { PhotoBackground } from '../../../components/PhotoBackground';
+import { pageImageId } from '../../../lib/images';
 import { routing } from '../../../i18n/routing';
 import { metadataFor } from '../../../lib/page-metadata';
 import { siteUrl } from '../../../lib/site';
@@ -40,7 +42,12 @@ export default async function PhotoCreditsPage({ params }: CreditsProps) {
           { name: t('credits.title'), url: `${siteUrl()}/${locale}/photo-credits` },
         ])}
       />
-      <Hero compact title={t('credits.title')} lead={t('credits.lead')} />
+      <Hero
+        compact
+        title={t('credits.title')}
+        lead={t('credits.lead')}
+        background={<PhotoBackground imageId={pageImageId('photoCredits')} priority />}
+      />
       <div className="mx-auto max-w-5xl px-4 py-10">
         <PhotoCredits locale={locale} />
       </div>

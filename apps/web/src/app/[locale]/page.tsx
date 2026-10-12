@@ -8,7 +8,7 @@ import { CourseCards } from '../../components/CourseCards';
 import { EventStructuredData } from '../../components/EventStructuredData';
 import { KeyDatesSection } from '../../components/KeyDatesSection';
 import { PhotoBackground } from '../../components/PhotoBackground';
-import { heroImageId } from '../../lib/images';
+import { pageImageId } from '../../lib/images';
 import { routing } from '../../i18n/routing';
 import { metadataFor } from '../../lib/page-metadata';
 
@@ -23,12 +23,8 @@ export async function generateMetadata({ params }: HomeProps): Promise<Metadata>
   return metadataFor({ locale, path: '', description: t('home.description') });
 }
 
-export default async function HomePage({
-  params,
-  searchParams,
-}: HomeProps & { searchParams: Promise<{ hero?: string | string[] }> }) {
+export default async function HomePage({ params }: HomeProps) {
   const { locale } = await params;
-  const { hero } = await searchParams;
   if (!hasLocale(routing.locales, locale)) notFound();
   setRequestLocale(locale);
   const t = await getTranslations({ locale });
@@ -42,12 +38,7 @@ export default async function HomePage({
         eyebrow={t('home.eyebrow')}
         title={t('site.name')}
         lead={t('home.lead')}
-        background={
-          <PhotoBackground
-            imageId={heroImageId(typeof hero === 'string' ? hero : undefined)}
-            priority
-          />
-        }
+        background={<PhotoBackground imageId={pageImageId('home')} priority />}
       />
       <div className="bg-surface-inverse">
         <WaveDivider tone="surface" />
