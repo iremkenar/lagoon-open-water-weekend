@@ -1,9 +1,12 @@
+import { ageGroupFor } from './age-groups';
+import type { Entrant } from './entrants';
 import { assertNever, type ResultStatus } from '../status';
 import type { Result } from './schemas';
 
 export interface NonFinisher {
   bib: number;
   name: string;
+  ageGroup: string;
   status: Exclude<ResultStatus, 'finished'>;
 }
 
@@ -24,14 +27,23 @@ function statusPriority(status: ResultStatus): number {
   }
 }
 
-function nonFinisherOf(result: Result): NonFinisher[] {
-  return result.status === 'finished'
-    ? []
-    : [{ bib: result.bib, name: result.name, status: result.status }];
+function nonFinisherOf(result: Result, entrantByBib: Map<number, Entrant>): NonFinisher[] {
+  if (result.status === 'finished') return [];
+  const entrant = entrantByBib.get(result.bib);
+  if (!entrant) throw new Error(`No entrant with bib ${result.bib}`);
+  return [
+    {
+      bib: result.bib,
+      name: result.name,
+      ageGroup: ageGroupFor(entrant.age, entrant.sex),
+      status: result.status,
+    },
+  ];
 }
 
-export function orderNonFinishers(results: Result[]): NonFinisher[] {
+export function orderNonFinishers(entrants: Entrant[], results: Result[]): NonFinisher[] {
+  const entrantByBib = new Map(entrants.map((e) => [e.bib, e]));
   return results
-    .flatMap(nonFinisherOf)
+    .flatMap((result) => nonFinisherOf(result, entrantByBib))
     .sort((a, b) => statusPriority(a.status) - statusPriority(b.status) || a.bib - b.bib);
 }
