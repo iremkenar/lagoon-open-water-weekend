@@ -43,7 +43,9 @@ export async function fontsLoaded(page: Page): Promise<string[]> {
 }
 
 export function foreignRequests(requested: string[], origin: string): string[] {
-  return requested.filter((url) => !url.startsWith(origin) && !/^(data|blob):/.test(url));
+  return requested.filter(
+    (url) => !/^(data|blob):/.test(url) && new URL(url).origin !== new URL(origin).origin,
+  );
 }
 
 export async function expectNoAccessibilityViolations(page: Page) {

@@ -164,7 +164,7 @@
   },
   "credits": {
     "title": "Fotoğraf kaynakları",
-    "lead": "Bu sitedeki fotoğraflar süs amaçlı arka planlardır. Her biri fotoğrafçısı ve geldiği sayfayla burada listelenir.",
+    "lead": "Bu sitedeki fotoğraflar süs amaçlı arka planlardır. Her biri fotoğrafçısı, geldiği site ve kullanıldığı yerle burada listelenir.",
     "description": "Sitedeki her fotoğrafın fotoğrafçısı ve kaynağı.",
     "by": "Fotoğraf: {author} ({site})",
     "usedOn": "Kullanıldığı yer: {usage}",

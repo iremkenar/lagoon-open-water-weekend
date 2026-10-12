@@ -164,7 +164,7 @@
   },
   "credits": {
     "title": "Photo credits",
-    "lead": "The photos on this site are decorative backgrounds. Each one is listed here with its photographer and the page it came from.",
+    "lead": "The photos on this site are decorative backgrounds. Each one is listed here with its photographer, the site it came from and where it is used.",
     "description": "The photographers and sources of every photo on the site.",
     "by": "Photo by {author} on {site}",
     "usedOn": "Used on: {usage}",

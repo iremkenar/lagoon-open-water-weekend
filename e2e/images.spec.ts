@@ -36,6 +36,7 @@ test.describe('the home page hero', () => {
 
   test('is served by the site itself in a modern format of about 250 KB or less', async ({
     page,
+    baseURL,
   }) => {
     const served: { type: string; bytes: number; url: string }[] = [];
     page.on('response', async (response) => {
@@ -50,7 +51,7 @@ test.describe('the home page hero', () => {
     await page.goto('/en');
     await expect.poll(() => served.length).toBeGreaterThan(0);
     for (const item of served) {
-      expect(item.url.startsWith('http://localhost:3200/_next/image')).toBe(true);
+      expect(item.url.startsWith(`${baseURL}/_next/image`)).toBe(true);
       expect(['image/avif', 'image/webp']).toContain(item.type);
       expect(item.bytes).toBeLessThanOrEqual(250 * 1024);
     }
