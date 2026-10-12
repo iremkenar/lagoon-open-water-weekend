@@ -13,6 +13,11 @@ export function SiteFooter({ label, links, notices, background }: SiteFooterProp
       {background ? (
         <div data-slot="background" aria-hidden="true" className="absolute inset-0">
           {background}
+          <div
+            data-scrim
+            className="bg-surface-inverse absolute inset-0"
+            style={{ opacity: 'var(--lg-scrim-opacity)' }}
+          />
         </div>
       ) : null}
       <div className="relative mx-auto max-w-5xl px-4 py-8">

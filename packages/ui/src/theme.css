@@ -53,6 +53,16 @@
   }
 }
 
+[data-theme='high-contrast'] [data-slot='background'] {
+  display: none;
+}
+
+@media (prefers-contrast: more) {
+  :root:not([data-theme]) [data-slot='background'] {
+    display: none;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *,
   *::before,
