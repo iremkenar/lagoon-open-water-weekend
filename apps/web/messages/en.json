@@ -38,7 +38,11 @@
     "home": "Home",
     "courses": "Courses",
     "schedule": "Schedule",
-    "breadcrumb": "Breadcrumb"
+    "breadcrumb": "Breadcrumb",
+    "startLists": "Start lists",
+    "results": "Results",
+    "howItWorks": "How this site works",
+    "photoCredits": "Photo credits"
   },
   "schedule": {
     "title": "Schedule",
@@ -102,11 +106,73 @@
     "reference": "Reference: {code}"
   },
   "status": {
-    "OTL": "Over the time limit"
+    "OTL": "Over the time limit",
+    "DNF": "Did not finish",
+    "DNS": "Did not start",
+    "DSQ": "Disqualified"
   },
   "duration": {
     "hour": "h",
     "minute": "min",
     "second": "s"
+  },
+  "footer": {
+    "label": "Footer"
+  },
+  "people": {
+    "syntheticNote": "All people on this site are synthetic. No real swimmer, name or result is shown."
+  },
+  "table": {
+    "rank": "Rank",
+    "bib": "Bib",
+    "name": "Name",
+    "ageGroup": "Age group",
+    "time": "Time",
+    "behind": "Time behind",
+    "noValue": "no value"
+  },
+  "awards": {
+    "medal": "Medal",
+    "plaque": "Plaque"
+  },
+  "results": {
+    "title": "Results",
+    "lead": "Results for every course, shown once the race has started. Finishers come first, then everyone who did not finish.",
+    "description": "Results for every course, with ranks, times and age-group medals.",
+    "loading": "Loading the results",
+    "loadingCourse": "Loading the results for {course}",
+    "caption": "Results: {course}",
+    "untimedCaption": "Finishers: {course}",
+    "untimedNote": "This course is untimed. The list shows finishers only, in bib order.",
+    "notStarted": "Results will appear after the start on {moment}.",
+    "notScheduled": "Results will appear once the course has a start time.",
+    "teams": "Team results for the relay are not part of this demo.",
+    "empty": "No results yet"
+  },
+  "startLists": {
+    "title": "Start lists",
+    "lead": "Who is entered on each course, in bib order. Lists are published on the date under key dates.",
+    "description": "Start lists for every course, with bib numbers and age groups.",
+    "loading": "Loading the start lists",
+    "loadingCourse": "Loading the start list for {course}",
+    "caption": "Start list: {course}",
+    "unpublished": "The start list will be published on {moment}.",
+    "teams": "Team start lists for the relay are not part of this demo.",
+    "empty": "No entrants on this course yet"
+  },
+  "legend": {
+    "heading": "How to read the tables",
+    "rank": "Place among the finishers. Swimmers with the same time share a rank.",
+    "bib": "The race number worn by the swimmer.",
+    "ageGroup": "W for women or M for men, then the age band on race day, for example W 25-29.",
+    "time": "Finish time in minutes and seconds, with hours when it is over an hour.",
+    "behind": "How far behind the winner, for example +1:00.",
+    "medal": "The top three of each age group.",
+    "plaque": "The top three overall.",
+    "codesHeading": "Status codes",
+    "DNF": "Did not finish: the swimmer started but did not complete the course.",
+    "DNS": "Did not start: the swimmer was entered but did not start.",
+    "DSQ": "Disqualified: the swimmer broke a rule and is not ranked.",
+    "OTL": "Over the time limit: the swimmer passed the time limit of the course and was taken out of the water."
   }
 }

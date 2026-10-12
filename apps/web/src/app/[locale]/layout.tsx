@@ -1,4 +1,4 @@
-import { SkipLink, ThemeSwitch, parseThemeCookie, themeCookie } from '@lagoon/ui';
+import { SiteFooter, SkipLink, ThemeSwitch, parseThemeCookie, themeCookie } from '@lagoon/ui';
 import { NextIntlClientProvider, hasLocale } from 'next-intl';
 import { getMessages, getTranslations, setRequestLocale } from 'next-intl/server';
 import { cookies } from 'next/headers';
@@ -58,6 +58,8 @@ export default async function LocaleLayout({
                     { href: `/${locale}`, label: t('nav.home') },
                     { href: `/${locale}/courses`, label: t('nav.courses') },
                     { href: `/${locale}/schedule`, label: t('nav.schedule') },
+                    { href: `/${locale}/start-lists`, label: t('nav.startLists') },
+                    { href: `/${locale}/results`, label: t('nav.results') },
                   ]}
                 />
                 <div className="ml-auto flex items-center gap-3">
@@ -81,6 +83,19 @@ export default async function LocaleLayout({
             <main id="main-content" tabIndex={-1}>
               {children}
             </main>
+            <SiteFooter
+              label={t('footer.label')}
+              notice={t('site.demoNotice')}
+              links={[
+                { href: `/${locale}`, label: t('nav.home') },
+                { href: `/${locale}/courses`, label: t('nav.courses') },
+                { href: `/${locale}/schedule`, label: t('nav.schedule') },
+                { href: `/${locale}/start-lists`, label: t('nav.startLists') },
+                { href: `/${locale}/results`, label: t('nav.results') },
+                { href: `/${locale}/how-this-site-works`, label: t('nav.howItWorks') },
+                { href: `/${locale}/photo-credits`, label: t('nav.photoCredits') },
+              ]}
+            />
           </NavStateProvider>
         </NextIntlClientProvider>
       </body>

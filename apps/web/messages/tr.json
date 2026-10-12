@@ -38,7 +38,11 @@
     "home": "Ana sayfa",
     "courses": "Parkurlar",
     "schedule": "Program",
-    "breadcrumb": "Sayfa yolu"
+    "breadcrumb": "Sayfa yolu",
+    "startLists": "Başlangıç listeleri",
+    "results": "Sonuçlar",
+    "howItWorks": "Bu site nasıl çalışır",
+    "photoCredits": "Fotoğraf kaynakları"
   },
   "schedule": {
     "title": "Program",
@@ -102,11 +106,73 @@
     "reference": "Referans: {code}"
   },
   "status": {
-    "OTL": "Süre sınırı aşıldı"
+    "OTL": "Süre sınırı aşıldı",
+    "DNF": "Bitiremedi",
+    "DNS": "Başlamadı",
+    "DSQ": "Diskalifiye"
   },
   "duration": {
     "hour": "sa",
     "minute": "dk",
     "second": "sn"
+  },
+  "footer": {
+    "label": "Alt bilgi"
+  },
+  "people": {
+    "syntheticNote": "Bu sitedeki tüm kişiler kurgusaldır. Gerçek bir yüzücü, isim ya da sonuç gösterilmez."
+  },
+  "table": {
+    "rank": "Sıra",
+    "bib": "Göğüs no",
+    "name": "Ad",
+    "ageGroup": "Yaş grubu",
+    "time": "Süre",
+    "behind": "Fark",
+    "noValue": "değer yok"
+  },
+  "awards": {
+    "medal": "Madalya",
+    "plaque": "Plaket"
+  },
+  "results": {
+    "title": "Sonuçlar",
+    "lead": "Her parkurun sonuçları, yarış başladıktan sonra gösterilir. Önce bitirenler, ardından bitiremeyenler listelenir.",
+    "description": "Her parkur için sıralama, süre ve yaş grubu madalyalarıyla sonuçlar.",
+    "loading": "Sonuçlar yükleniyor",
+    "loadingCourse": "{course} sonuçları yükleniyor",
+    "caption": "Sonuçlar: {course}",
+    "untimedCaption": "Bitirenler: {course}",
+    "untimedNote": "Bu parkur süresizdir. Liste yalnızca bitirenleri, göğüs numarası sırasıyla gösterir.",
+    "notStarted": "Sonuçlar yarış başladıktan sonra görünecek. Başlangıç: {moment}.",
+    "notScheduled": "Sonuçlar, parkura bir başlangıç saati verildiğinde görünecek.",
+    "teams": "Bayrak takım sonuçları bu demonun kapsamı dışındadır.",
+    "empty": "Henüz sonuç yok"
+  },
+  "startLists": {
+    "title": "Başlangıç listeleri",
+    "lead": "Her parkura kimlerin kayıtlı olduğu, göğüs numarası sırasıyla. Listeler önemli tarihlerde belirtilen günde yayımlanır.",
+    "description": "Her parkur için göğüs numaraları ve yaş gruplarıyla başlangıç listeleri.",
+    "loading": "Başlangıç listeleri yükleniyor",
+    "loadingCourse": "{course} başlangıç listesi yükleniyor",
+    "caption": "Başlangıç listesi: {course}",
+    "unpublished": "Başlangıç listesi şu zamanda yayımlanacak: {moment}.",
+    "teams": "Bayrak takım başlangıç listeleri bu demonun kapsamı dışındadır.",
+    "empty": "Bu parkurda henüz kayıtlı yüzücü yok"
+  },
+  "legend": {
+    "heading": "Tablolar nasıl okunur",
+    "rank": "Bitirenler arasındaki yer. Aynı süreyi yapanlar aynı sırayı paylaşır.",
+    "bib": "Yüzücünün taktığı yarış numarası.",
+    "ageGroup": "Kadınlar için W, erkekler için M, ardından yarış günündeki yaş aralığı; örneğin W 25-29.",
+    "time": "Bitiş süresi; dakika ve saniye, bir saati aşınca saatle birlikte.",
+    "behind": "Birinciden ne kadar geride olduğu; örneğin +1:00.",
+    "medal": "Her yaş grubunun ilk üçü.",
+    "plaque": "Genel sıralamada ilk üç.",
+    "codesHeading": "Durum kodları",
+    "DNF": "Bitiremedi: yüzücü başladı ama parkuru tamamlayamadı.",
+    "DNS": "Başlamadı: yüzücü kayıtlıydı ama başlamadı.",
+    "DSQ": "Diskalifiye: yüzücü bir kuralı ihlal etti ve sıralamaya alınmadı.",
+    "OTL": "Süre sınırı aşıldı: yüzücü parkurun süre sınırını geçti ve sudan çıkarıldı."
   }
 }
