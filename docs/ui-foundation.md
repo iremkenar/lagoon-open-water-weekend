@@ -12,7 +12,7 @@ The public site and the CMS share one visual and accessibility foundation, so la
 
 The CMS still shows a placeholder home page that proves the foundation. The public site builds its data pages on it ([public pages](public-pages.md)).
 
-![Home page at 1280 px in the light theme](media/home-1280-light.png)
+![Home page at 1280 px in the default theme](media/home-1280-default.png)
 
 ## How it works
 
@@ -70,21 +70,20 @@ Open `/` and the browser's language decides between `/tr` and `/en`. To try it b
 
 | | 360 px | 1280 px |
 | --- | --- | --- |
-| Light | ![Home page at 360 px in the light theme](media/home-360-light.png) | ![Home page at 1280 px in the light theme](media/home-1280-light.png) |
-| Dark | ![Home page at 360 px in the dark theme](media/home-360-dark.png) | ![Home page at 1280 px in the dark theme](media/home-1280-dark.png) |
+| Default | ![Home page at 360 px in the default theme](media/home-360-default.png) | ![Home page at 1280 px in the default theme](media/home-1280-default.png) |
 | High contrast | ![Home page at 360 px in the high-contrast theme](media/home-360-high-contrast.png) | ![Home page at 1280 px in the high-contrast theme](media/home-1280-high-contrast.png) |
 
-To capture the images again: `npm run capture:home` (builds the web app, starts the API on port 3302 with a fixed clock and the web app on port 3300, and writes six PNGs to `docs/media/`).
+To capture the images again: `npm run capture:screenshots` (builds the web app, starts the API on port 3302 with a fixed clock and the web app on port 3300, and writes twelve PNGs to `docs/media/`: the home page, the 6 km course page and the results page, in the default and the high-contrast theme).
 
 ## How it is tested and what the measured results are
 
 All numbers below were measured on 2026-10-11 on a laptop with Node 24.
 
-- **Unit and component tests.** `npm run test:coverage` (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 99 files) runs two projects: 55 files and 702 tests in Node, and 29 files and 272 tests in jsdom with Testing Library. Total: 84 test files and 974 tests pass with no type errors. Statements 95.07% (675/710), branches 92.23% (392/425), functions 96.69% (234/242), lines 95.58% (606/634). Ten files have no covered lines; they are listed in the [README](../README.md#testing).
+- **Unit and component tests.** `npm run test:coverage` (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 123 files) runs two projects: 61 files and 855 tests in Node, and 39 files and 508 tests in jsdom with Testing Library. Total: 100 test files and 1363 tests pass with no type errors. Statements 94.30% (928/984), branches 90.62% (522/576), functions 96.99% (323/333), lines 95.18% (830/872). Twelve files have no covered lines; they are listed in the [README](../README.md#testing).
 - **Contrast.** [`contrast-pairs.ts`](../packages/ui/src/tokens/contrast-pairs.ts) lists each text and background pair. The tests read the real `tokens.css` and require 4.5:1 for text and 3:1 for interface parts, and 7:1 for everything in high contrast, in all three themes. `iconButtonStates` in the same file lists the parts of the theme buttons in their unpressed, pressed and focused states, and the same tests check them. The ratio function is checked against fixed references. Tests also keep yellow text on dark surfaces only, keep the system-preference blocks equal to the theme blocks, and scan the sources for raw colours, default palette classes and yellow misuse.
 - **Fonts.** Tests read the installed stylesheets, require local font files and the Turkish letters in the declared ranges, and reject any remote URL or font service.
 - **Locale.** Tests cover negotiation (quality values, fallback, a stale locale cookie, no cookie set), the matcher, the layout's `lang`, message parity and message use.
-- **Browser tests.** `npm run test:e2e:full` builds both apps and runs 141 Playwright tests in Chromium against production builds: 115 for the site, 16 for a site instance with no API behind it, and 10 for the CMS. For this foundation they cover the locale redirect, the language and theme switches and their sizes, cookies, the one-row header, no horizontal scroll at 360 px in three themes and two languages, fonts, the absence of third-party requests, the skip link, the 404 page and axe scans of every page in three themes. Two runs took 37.7 s and 36.9 s after the builds. The checks of the results table (keyboard scrolling, sticky header, last-row border) were removed with the sample table and return with the results page.
+- **Browser tests.** `npm run test:e2e:full` builds both apps and runs the Playwright tests in Chromium against production builds (572 in the last run; the counts are in the [README](../README.md#testing)). For the foundation they cover the locale redirect, the language and theme switches and their sizes, cookies, the header, no horizontal scroll at 360 px in three themes and two languages, fonts, the absence of third-party requests, the skip link, the 404 page and axe scans of every page in three themes. The results table checks (keyboard scrolling, sticky header, last-row border and the 360 px containment) run on the results page.
 - **Do the tests fail?** Removing `relative` from the table region and hard-coding `lang="en"` made 8 browser tests fail, and swapping the workflow's cache conditions failed the CI structure test; each change was reverted.
 - **Other checks.** `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run build` pass.
 
@@ -98,7 +97,7 @@ All numbers below were measured on 2026-10-11 on a laptop with Node 24.
 - The scans read class names in source, so a colour passed as a prop is not tied to its surface.
 - The dark and high-contrast values are repeated in `tokens.css` for the system preference; a test keeps the copies equal.
 - The CMS is English only. Dialog, combobox, input, toast and stepper components are not built.
-- The CI job has not yet run for this slice on GitHub, and the browser tests cover Chromium only.
+- The browser tests cover Chromium only.
 
 ## Related diagrams and decisions
 

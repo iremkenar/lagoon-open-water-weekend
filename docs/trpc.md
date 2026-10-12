@@ -2,7 +2,7 @@
 
 ## Overview
 
-The project has two Next.js apps (a public site and a CMS) that read the same data. They share one typed API built with [tRPC](https://trpc.io/docs): the procedures are defined once in the `@lagoon/router` package, a small Node server (`apps/api`) hosts them over HTTP, and both apps call that server with a client typed by the router. Input and output types are inferred from the router, so no API types are written by hand, and the result status is a typed union (`finished`, `DNF`, `DNS`, `DSQ`, `OTL`) that the compiler checks wherever the exhaustive helpers are used. The public site's pages now call the API ([public pages](public-pages.md)). No page uses `matchResultStatus` yet, because the results pages come in the next slice; the course status union is handled by a typed record in `CourseStatusBadge`.
+The project has two Next.js apps (a public site and a CMS) that read the same data. They share one typed API built with [tRPC](https://trpc.io/docs): the procedures are defined once in the `@lagoon/router` package, a small Node server (`apps/api`) hosts them over HTTP, and both apps call that server with a client typed by the router. Input and output types are inferred from the router, so no API types are written by hand, and the result status is a typed union (`finished`, `DNF`, `DNS`, `DSQ`, `OTL`) that the compiler checks wherever the exhaustive helpers are used. The public site's pages now call the API ([public pages](public-pages.md)). The results page maps every `ResultStatus` with a typed record in `ResultsTable`, the `standings` and `startList` unions are handled with exhaustive switches, and the course status union is handled by a typed record in `CourseStatusBadge`.
 
 The data is synthetic and kept in memory. This is a demonstration of the API structure, not a timing or safety system.
 
@@ -92,16 +92,16 @@ Further tests added with the public pages: the router tests cover `event.get`, `
 
 Measured results (2026-10-11, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
-- 84 test files, 974 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 99 files): statements 95.07% (675/710), branches 92.23% (392/425), functions 96.69% (234/242), lines 95.58% (606/634).
+- 100 test files, 1363 tests, all passing, no type errors.
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 123 files): statements 94.30% (928/984), branches 90.62% (522/576), functions 96.99% (323/333), lines 95.18% (830/872).
 - Files with no covered lines: `apps/api/src/main.ts` (started by tests in a child process, which the coverage counters do not see), the two `lib/trpc.ts` files, `apps/cms/src/app/page.tsx`, `apps/web/src/i18n/request.ts`, `EventStructuredData.tsx` and the four `error.tsx` files. Only the browser tests exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
 - The remaining gaps in the domain code are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch in `non-finishers.ts`, which is never reached because finished results are filtered out first.
 
 ## Limitations and known gaps
 
-- Six read procedures exist (`event.get`, `courses.list`, `courses.byId`, `schedule.list`, `results.list`, `results.standings`). There are no mutations.
+- Seven read procedures exist (`event.get`, `courses.list`, `courses.byId`, `schedule.list`, `results.list`, `results.standings`, `startList.byCourse`). There are no mutations.
 - There is no authentication, role check or rate limiting. Every procedure is public.
-- The store is in memory and resets when the API restarts. The data model is a small subset of the planned one.
+- The store is in memory and resets when the API restarts. The data model covers only what the pages show.
 - The pages are covered by browser tests that start the API, and by component tests that replace the API helpers. Only the browser tests exercise the page entry files and the typed client files, so the coverage counters show them at 0%.
 - That `httpBatchLink` batches concurrent calls is verified in the smoke test by counting `fetch` calls, not by inspecting browser traffic.
 - The router package ships TypeScript source. Production builds of both apps succeeded with Next.js 16.4.0 and its default bundler; other bundler configurations were not tested.

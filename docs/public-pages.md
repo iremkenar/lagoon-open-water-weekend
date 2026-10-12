@@ -2,17 +2,17 @@
 
 ## Overview
 
-The public site now shows real data from the API: a home page, a schedule, a course list and one page per course, in Turkish and English. The pages are rendered on the server, call the API through the typed tRPC client, stream their data behind loading skeletons, and show a localized error page with a retry button when the API fails. They also carry per-page titles, canonical and alternate addresses, text-only Open Graph tags, structured data, a sitemap and a `robots.txt`. The project needs them to show the typed API, server-side rendering, bilingual content and the event's key dates in one place that visitors can read. Results, start lists and course maps are not part of this slice (see [Limitations](#limitations-and-known-gaps)).
+The public site now shows real data from the API: a home page, a schedule, a course list and one page per course, in Turkish and English. The pages are rendered on the server, call the API through the typed tRPC client, stream their data behind loading skeletons, and show a localized error page with a retry button when the API fails. They also carry per-page titles, canonical and alternate addresses, text-only Open Graph tags, structured data, a sitemap and a `robots.txt`. The project needs them to show the typed API, server-side rendering, bilingual content and the event's key dates in one place that visitors can read. Start lists, results, the course maps and the photo credits page are described in [results and start lists](results-and-start-lists.md), [course maps](course-maps.md) and [photos](images.md), and what runs on the server and in the browser in [server rendering](server-rendering.md).
 
 Course names, descriptions and places exist in both languages in the API data, key dates and session times are shown in the event's local time with the zone named, and every course shows a status (upcoming, in progress or finished) that the API derives from a server-side clock.
 
-![Home page at 1280 px in the light theme](media/home-1280-light.png)
+![Home page at 1280 px in the default theme](media/home-1280-default.png)
 
 ## How it works
 
 | Area | Files |
 | --- | --- |
-| Routes | [`app/[locale]/`](../apps/web/src/app/%5Blocale%5D): `page.tsx`, `schedule/`, `courses/`, `courses/[courseId]/`, `error.tsx` in each, `not-found.tsx`, `layout.tsx` |
+| Routes | [`app/[locale]/`](../apps/web/src/app/%5Blocale%5D): `page.tsx`, `schedule/`, `courses/`, `courses/[courseId]/`, `start-lists/`, `results/`, `photo-credits/`, `error.tsx` in each, `not-found.tsx`, `layout.tsx` |
 | Data sections | [`components/`](../apps/web/src/components): `CourseCards`, `KeyDatesSection`, `ScheduleSection`, `CourseDetails`, `CourseSessions`, `EventStructuredData` |
 | API access | [`lib/api.ts`](../apps/web/src/lib/api.ts), [`lib/trpc.ts`](../apps/web/src/lib/trpc.ts) |
 | Formatting | [`lib/format.ts`](../apps/web/src/lib/format.ts), [`lib/zone-label.ts`](../apps/web/src/lib/zone-label.ts), [`lib/zone-text.ts`](../apps/web/src/lib/zone-text.ts) |
@@ -21,7 +21,7 @@ Course names, descriptions and places exist in both languages in the API data, k
 
 ### What the API provides
 
-Three procedures were added and one extended, all public and validated with Zod:
+The procedures are public and validated with Zod. Three of them serve the data pages:
 
 - `event.get` returns the name, the time zone (`Europe/Istanbul`), the Friday to Sunday dates (28 to 30 May 2027), the key dates `registrationCloses` (24 May 2027, 17:00 +03:00) and `startListsPublished` (26 May 2027, 12:00 +03:00), and a derived `raceWeekend` ([decision 0016](decisions/0016-event-record-with-key-dates-and-zoned-times.md)).
 - `courses.list` and `courses.byId` return a course with its text in both languages, its start instant and its status. An unknown id answers `NOT_FOUND`.
@@ -52,12 +52,13 @@ Times are shown in the event's local time. `formatTime` and `formatMoment` use t
 
 ### What the pages show
 
-- **Home:** a hero, two entry tiles, course cards (distance, status with an icon and text, start time with the zone, time limit), the demo notice, and a key-dates band.
+- **Home:** a hero with a photo, two entry tiles, course cards (distance, status with an icon and text, start time with the zone, time limit) and a key-dates band. Every page ends with a footer that holds the demo notice.
 - **Schedule:** one labelled region for each race day, with local times and the zone, links to courses, and "Time to be announced" for sessions without a time.
 - **Courses:** the same cards under a compact hero.
-- **Course:** a breadcrumb, the title, status and distance, the description, a facts list (places, start time, time limit, ages, swim buoy, timing), a note explaining `OTL` with the time limit, and the sessions of the course.
+- **Course:** a breadcrumb, the title, status and distance, the description, a facts list (places, start time, time limit, ages, swim buoy, timing), a note explaining `OTL` with the time limit, the course map and the sessions of the course.
+- **Start lists, results and photo credits:** see [results and start lists](results-and-start-lists.md) and [photos](images.md).
 
-The header is one row from 640 px: the navigation on the left, and at the right end "TR" and "EN" and three icon theme buttons ([decision 0014](decisions/0014-theme-icon-toggles-without-a-system-option.md)). The language switch keeps the visitor on the same page.
+The header has five links (Home, Courses, Schedule, Start lists, Results), and the links wrap instead of turning into a menu: English fits one row from 800 px, and Turkish wraps to two. At the right end are "TR" and "EN" and three icon theme buttons ([decision 0014](decisions/0014-theme-icon-toggles-without-a-system-option.md)). The language switch keeps the visitor on the same page.
 
 ## How to run and try it
 
@@ -79,17 +80,15 @@ Settings: the API reads `HOST`, `PORT` and, with `TEST_CONTROLS=1`, `NOW` and `T
 
 ## How it is tested and what the measured results are
 
-All numbers were measured on 2026-10-11 on a laptop with Node 24.13.0 (ICU 77.1, CLDR 47.0, time zone data 2025b, from `process.versions`), from one final run of the tree described here.
+The numbers for the whole project (test files, tests, coverage, the browser suite and the commands that produce them) are in the [README](../README.md#testing), measured on 2026-10-12 on Node 24.13.0 (ICU 77.1, CLDR 47.0, time zone data 2025b, from `process.versions`).
 
-- **Unit and component tests.** `npm run test:coverage` (Vitest 5.0.3 with `v8` coverage over every `src` file in `apps` and `packages`, 99 files): 84 test files and 974 tests pass with no type errors, in 11.7 s. The Node project has 55 files and 702 tests, and the jsdom project has 29 files and 272 tests. Coverage: statements 95.07% (675/710), branches 92.23% (392/425), functions 96.69% (234/242), lines 95.58% (606/634). Ten files have no covered lines: `apps/api/src/main.ts` (started in a child process), the two `lib/trpc.ts` files, `apps/cms/src/app/page.tsx`, `apps/web/src/i18n/request.ts`, `EventStructuredData.tsx` and the four `error.tsx` files, which only the browser tests exercise.
-- **What the unit tests cover.** The domain (localized text, event rules, zoned times including clock changes and a 30-minute zone, course status in all three states), the procedures, the API settings (`NOW`, delay, `TEST_CONTROLS`, one-line messages), the formatting, each section component with real messages in both languages, the page trees and their metadata, JSON-LD escaping, the sitemap and robots builders, the focus handling and the contrast of every colour pair.
-- **Browser tests.** `npm run test:e2e:full` builds both apps, then runs 141 Playwright tests in Chromium against production builds: 115 for the site, 16 against a second site instance with no API behind it, and 10 for the CMS. Two runs of the final tree took 37.7 s and 36.9 s after the builds. They cover each page in both languages, axe scans on every page (also in the light, dark and high-contrast themes, with no violations allowed), titles, canonical and alternate addresses, Open Graph tags, structured data (and that no script text contains `<`), `robots.txt` with indexing off and on, the sitemap, the 404, the error page and retry with the API stopped and started, the loading skeletons, the one-row header, the language and theme switches, and the 32 px controls with their 44 px hit areas (measured from the computed box, with hit tests at its corners).
-- **Other checks.** `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run build` pass.
-- **Do the tests fail?** A real defect was caught while building: the hit area of the theme buttons measured 42 px, not 44 px, until the extension was changed from 6 px to 7 px, and a 2 px overlap between the switches and the navigation links at 360 px failed a test before the row spacing was fixed.
+- **Unit and component tests.** The domain (localized text, event rules, zoned times including clock changes and a 30-minute zone, course status in all three states), the procedures, the API settings (`NOW`, delay, `TEST_CONTROLS`, one-line messages), the formatting, each section component with real messages in both languages, the page trees and their metadata, JSON-LD escaping, the sitemap and robots builders, the focus handling and the contrast of every colour pair.
+- **Browser tests.** Each page in both languages, axe scans of every page (also in the light, dark and high-contrast themes, with no violations allowed), titles, canonical and alternate addresses, Open Graph tags, structured data (and that no script text contains `<`), `robots.txt` with indexing off and on, the sitemap, the 404, the error page and retry with the API stopped and started, the loading skeletons, the header with five links at 360, 640, 800 and 1280 px, the language and theme switches, the 32 px controls with their 44 px hit areas (measured from the computed box, with hit tests at its corners), and that no page logs a console error or a hydration warning. The results, start list, course map and photo tests are described in [results and start lists](results-and-start-lists.md#how-it-is-tested), [course maps](course-maps.md#tests) and [photos](images.md#measured-legibility).
+- **Do the tests fail?** Real defects were caught while building: the hit area of the theme buttons measured 42 px, not 44 px, until the extension was changed from 6 px to 7 px; a 2 px overlap between the switches and the navigation links at 360 px failed a test before the row spacing was fixed; and an image cache kept serving an old photo crop, which only a look at the page showed ([decision 0028](decisions/0028-stale-optimised-images-after-a-replacement.md)).
 
 ## Limitations and known gaps
 
-- Results, start lists, Info and News pages, the "Now and next" strip and the course maps are not built. They belong to the next slice, together with three browser checks that were removed with the sample results table (keyboard scrolling of the table, its sticky header and its last-row border). Until then only component tests cover the table.
+- There are no Info or News pages and no "Now and next" strip.
 - The data is in memory and the seed is synthetic. There are no mutations, so the CMS cannot change a course, a session or a key date.
 - On the 404 page for an unknown course the navigation still marks "Courses" as current in the server-sent HTML, and clears it after hydration.
 - The theme buttons are not handled for forced-colours mode, where a pressed button differs from an unpressed one only by `aria-pressed`. This was not checked in a browser.
@@ -100,10 +99,11 @@ All numbers were measured on 2026-10-11 on a laptop with Node 24.13.0 (ICU 77.1,
 - Turkish unit abbreviations ("sa", "dk") have no expansion for screen readers, and there is no manual screen-reader pass.
 - Some visitor-facing text still comes from `Intl` and can differ slightly between Node builds: the weekday and date joiners in `formatMoment` and `formatDay` (for example a comma after the weekday, or "at" before the time), and the space between a number and its unit in `formatDistance`. The tests that read this text check parts of it, or normalize it, and the date ranges no longer use `Intl` range patterns. Time zone offsets and clock changes use the time zone data of the Node build, so a build with older data could disagree for zones that changed recently.
 - The pages do not update while open, and the course status label is fixed at the time of the request.
-- The CI workflow has not run for this slice on GitHub, and the browser tests cover Chromium only.
+- The browser tests cover Chromium only.
 
 ## Related diagrams and decisions
 
 - Diagrams: [public pages data flow](diagrams/public-pages-data-flow.md), [public pages SEO flow](diagrams/public-pages-seo-flow.md), [three-tier request flow](diagrams/three-tier-request-flow.md).
 - Decisions: [0014 theme icon toggles](decisions/0014-theme-icon-toggles-without-a-system-option.md), [0015 bilingual content](decisions/0015-bilingual-content-as-a-tr-en-object.md), [0016 event record](decisions/0016-event-record-with-key-dates-and-zoned-times.md), [0017 test controls](decisions/0017-test-controls-behind-test-controls-1.md), [0018 indexing flag and SITE_URL](decisions/0018-indexing-flag-and-site-url.md), [0019 structured data escaping](decisions/0019-structured-data-escaping.md), [0020 one API call per request](decisions/0020-one-api-call-per-request.md), [0021 course status from a server-side clock](decisions/0021-course-status-from-a-server-side-clock.md).
+- Related documents: [results and start lists](results-and-start-lists.md), [course maps](course-maps.md), [photos](images.md), [server rendering](server-rendering.md).
 - Earlier foundations: [UI foundation](ui-foundation.md), [tRPC in this project](trpc.md), [domain model](domain-model.md).
