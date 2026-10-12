@@ -38,11 +38,12 @@ describe.each(pages)('the %s page', (_name, render) => {
     await expect(render(locale)).rejects.toBe(notFoundSignal);
   });
 
-  it('has a compact hero, the synthetic-people note and the course sections', async () => {
+  it('has a compact hero and the course sections, with no page-level note or legend', async () => {
     const tree = elementsOf(await render('en'));
     expect(named(tree, 'Hero')[0]?.props.compact).toBe(true);
-    expect(named(tree, 'SyntheticNote')[0]?.props.locale).toBe('en');
     expect(named(tree, 'CourseSections')).toHaveLength(1);
+    expect(named(tree, 'SyntheticNote')).toHaveLength(0);
+    expect(named(tree, 'ResultsLegend')).toHaveLength(0);
   });
 
   it('streams the course sections behind a skeleton', async () => {
@@ -50,11 +51,6 @@ describe.each(pages)('the %s page', (_name, render) => {
     const boundary = tree.find((e) => e.type === Suspense);
     expect(boundary).toBeDefined();
     expect(named(elementsOf(boundary?.props.fallback), 'Skeleton')).toHaveLength(1);
-  });
-
-  it('puts the note before the sections', async () => {
-    const order = elementsOf(await render('en')).map(name);
-    expect(order.indexOf('SyntheticNote')).toBeLessThan(order.indexOf('CourseSections'));
   });
 });
 
@@ -65,9 +61,8 @@ describe('the results page', () => {
     expect(named(tree, 'CourseSections')[0]?.props.view).toBe('results');
   });
 
-  it('explains the tables with the legend', async () => {
+  it('has the Turkish title', async () => {
     const tree = elementsOf(await ResultsPage({ params: Promise.resolve({ locale: 'tr' }) }));
-    expect(named(tree, 'ResultsLegend')[0]?.props.locale).toBe('tr');
     expect(named(tree, 'Hero')[0]?.props.title).toBe('Sonuçlar');
   });
 
@@ -87,11 +82,6 @@ describe('the start lists page', () => {
     const tree = elementsOf(await StartListsPage({ params: Promise.resolve({ locale: 'en' }) }));
     expect(named(tree, 'Hero')[0]?.props.title).toBe('Start lists');
     expect(named(tree, 'CourseSections')[0]?.props.view).toBe('startLists');
-  });
-
-  it('has no results legend', async () => {
-    const tree = elementsOf(await StartListsPage({ params: Promise.resolve({ locale: 'en' }) }));
-    expect(named(tree, 'ResultsLegend')).toHaveLength(0);
   });
 
   it('has metadata in Turkish', async () => {

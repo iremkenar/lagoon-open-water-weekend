@@ -192,19 +192,17 @@ describe('locale layout chrome', () => {
     ]);
   });
 
-  it('ends every page with a footer of links and the demo notice, after the main landmark', async () => {
+  it('ends every page with a footer of links, the demo notice and the synthetic-people note, after the main landmark', async () => {
     const { found } = await tree('tr');
     const footer = found.find((e) => typeof e.type === 'function' && e.type.name === 'SiteFooter');
     expect(footer?.props.label).toBe('footer.label');
-    expect(footer?.props.notice).toBe('site.demoNotice');
+    expect(footer?.props.notices).toEqual(['site.demoNotice', 'people.syntheticNote']);
     expect(footer?.props.links).toEqual([
       { href: '/tr', label: 'nav.home' },
       { href: '/tr/courses', label: 'nav.courses' },
       { href: '/tr/schedule', label: 'nav.schedule' },
       { href: '/tr/start-lists', label: 'nav.startLists' },
       { href: '/tr/results', label: 'nav.results' },
-      { href: '/tr/how-this-site-works', label: 'nav.howItWorks' },
-      { href: '/tr/photo-credits', label: 'nav.photoCredits' },
     ]);
     const order = found.map((e) => (e.type === 'main' ? 'main' : e === footer ? 'footer' : ''));
     expect(order.indexOf('main')).toBeLessThan(order.indexOf('footer'));

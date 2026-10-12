@@ -45,6 +45,18 @@ describe('CourseStartList', () => {
     expect(page.querySelectorAll('tbody tr')).toHaveLength(2);
   });
 
+  it('writes the age group with K and E in Turkish and W and M in English', async () => {
+    expect((await render('en')).querySelector('tbody tr td:nth-of-type(2)')?.textContent).toBe(
+      'W 14-15',
+    );
+    const turkish = await render('tr');
+    expect(
+      [...turkish.querySelectorAll('tbody tr')].map(
+        (r) => r.querySelectorAll('td')[1]?.textContent,
+      ),
+    ).toEqual(['K 14-15', 'E 14-15']);
+  });
+
   it('shows the Turkish headings', async () => {
     const page = await render('tr');
     expect(page.querySelector('caption')?.textContent).toBe('Başlangıç listesi: 1.5 km swim');

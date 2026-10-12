@@ -84,6 +84,18 @@ describe('CourseResults for a timed course', () => {
     expect(rows[0]?.querySelectorAll('td')[4]?.textContent).not.toMatch(/\+/);
   });
 
+  it('writes the age group with W and M in English', async () => {
+    const rows = bodyRows(await render());
+    expect(rows[1]?.querySelectorAll('td')[2]?.textContent).toBe('M 14-15');
+  });
+
+  it('writes the age group with K and E in Turkish, for finishers and non-finishers', async () => {
+    const rows = bodyRows(await render('tr', '1,5 km yüzme'));
+    expect(rows[0]?.querySelectorAll('td')[2]?.textContent).toBe('K 14-15');
+    expect(rows[1]?.querySelectorAll('td')[2]?.textContent).toBe('E 14-15');
+    expect(rows[4]?.querySelectorAll('td')[2]?.textContent).toBe('K 30-34');
+  });
+
   it('shows the age group of finishers and of non-finishers', async () => {
     const rows = bodyRows(await render());
     expect(rows[0]?.querySelectorAll('td')[2]?.textContent).toBe('W 14-15');
@@ -119,6 +131,33 @@ describe('CourseResults for a timed course', () => {
     expect(page.querySelectorAll('th[scope="col"]')[5]?.textContent).toBe('Fark');
     expect(page.body.textContent).toContain('Madalya');
     expect(page.body.textContent).toContain('Bitiremedi');
+  });
+
+  it('hides each visible status code from assistive technology and reads the expansion once', async () => {
+    const page = await render();
+    const nonFinishers = bodyRows(page).slice(4);
+    for (const row of nonFinishers) {
+      expect(row.querySelector('abbr')?.getAttribute('aria-hidden')).toBe('true');
+      expect(row.querySelectorAll('.sr-only')).toHaveLength(1);
+    }
+    expect(page.querySelector('abbr[title="Did not finish"]')?.textContent).toBe('DNF');
+  });
+
+  it('gives the expansion in the language of the page', async () => {
+    const page = await render('tr', '1,5 km yüzme');
+    expect(page.querySelector('abbr[title="Bitiremedi"]')?.textContent).toBe('DNF');
+    expect(page.querySelector('.sr-only')?.textContent).toBe('Bitiremedi');
+  });
+
+  it('shows dashes hidden from screen readers for rank and time behind, and never "no value"', async () => {
+    const page = await render();
+    const row = bodyRows(page)[4] as Element;
+    for (const index of [0, 4]) {
+      expect(
+        row.querySelectorAll('td')[index]?.querySelector('[aria-hidden="true"]')?.textContent,
+      ).toBe('–');
+    }
+    expect(page.body.textContent).not.toContain('no value');
   });
 
   it('says so when nobody has a result yet', async () => {

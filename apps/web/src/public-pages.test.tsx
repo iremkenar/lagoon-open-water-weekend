@@ -92,10 +92,10 @@ describe('the home page', () => {
     expect(named(tree, 'KeyDatesSection')[0]?.props.locale).toBe('en');
   });
 
-  it('shows the demo notice and no sample results', async () => {
+  it('shows no sample results and leaves the demo notice to the footer', async () => {
     const tree = await homeTree();
     expect(named(tree, 'ResultsTable')).toHaveLength(0);
-    expect(JSON.stringify(tree.map((e) => e.props.children))).toContain(
+    expect(JSON.stringify(tree.map((e) => e.props.children))).not.toContain(
       'Demo only. This is not a timing or safety system.',
     );
   });
