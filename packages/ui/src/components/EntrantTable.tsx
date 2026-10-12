@@ -9,12 +9,12 @@ export interface EntrantTableRow {
 export interface EntrantTableProps {
   caption: string;
   headers: { bib: string; name: string; ageGroup: string };
-  emptyLabel: string;
+  emptyMessage: string;
   rows: readonly EntrantTableRow[];
 }
 
-export function EntrantTable({ caption, headers, emptyLabel, rows }: EntrantTableProps) {
-  if (rows.length === 0) return <p>{emptyLabel}</p>;
+export function EntrantTable({ caption, headers, emptyMessage, rows }: EntrantTableProps) {
+  if (rows.length === 0) return <p>{emptyMessage}</p>;
   return (
     <TableRegion caption={caption}>
       {() => (

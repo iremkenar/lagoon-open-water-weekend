@@ -3,11 +3,11 @@ import type { ReactNode } from 'react';
 export interface SiteFooterProps {
   label: string;
   links: readonly { href: string; label: string }[];
-  notice: string;
+  notices: readonly string[];
   background?: ReactNode;
 }
 
-export function SiteFooter({ label, links, notice, background }: SiteFooterProps) {
+export function SiteFooter({ label, links, notices, background }: SiteFooterProps) {
   return (
     <footer className="bg-surface-inverse text-fg-inverse relative mt-16 overflow-hidden">
       {background ? (
@@ -30,7 +30,11 @@ export function SiteFooter({ label, links, notice, background }: SiteFooterProps
             ))}
           </ul>
         </nav>
-        <p className="mt-4 px-3">{notice}</p>
+        {notices.map((notice) => (
+          <p key={notice} className="mt-4 px-3">
+            {notice}
+          </p>
+        ))}
       </div>
     </footer>
   );

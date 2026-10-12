@@ -5,16 +5,15 @@ export type StatusCode = Exclude<ResultStatus, 'finished'>;
 export interface StatusAbbrProps {
   code: StatusCode;
   label: string;
-  lang: string;
 }
 
-export function StatusAbbr({ code, label, lang }: StatusAbbrProps) {
+export function StatusAbbr({ code, label }: StatusAbbrProps) {
   return (
     <>
-      <abbr title={label} lang={lang === 'en' ? undefined : 'en'}>
+      <abbr title={label} aria-hidden="true">
         {code}
       </abbr>
-      <span className="sr-only"> ({label})</span>
+      <span className="sr-only">{label}</span>
     </>
   );
 }

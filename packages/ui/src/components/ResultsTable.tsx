@@ -20,7 +20,6 @@ export interface ResultsTableRow {
 }
 
 export interface ResultsTableProps {
-  lang: string;
   caption: string;
   headers: {
     rank: string;
@@ -32,27 +31,19 @@ export interface ResultsTableProps {
   };
   statusLabels: Record<StatusCode, string>;
   awardLabels: { medal: string; plaque: string };
-  emptyLabel: string;
   rows: readonly ResultsTableRow[];
 }
 
 export function ResultsTable({
-  lang,
   caption,
   headers,
   statusLabels,
   awardLabels,
-  emptyLabel,
   rows,
 }: ResultsTableProps) {
-  const empty = (
-    <>
-      <span aria-hidden="true">–</span>
-      <span className="sr-only">{emptyLabel}</span>
-    </>
-  );
+  const empty = <span aria-hidden="true">–</span>;
   const code = (status: StatusCode): ReactNode => (
-    <StatusAbbr code={status} label={statusLabels[status]} lang={lang} />
+    <StatusAbbr code={status} label={statusLabels[status]} />
   );
 
   const timeCell: { [K in ResultStatus]: (row: ResultsTableRow) => ReactNode } = {
