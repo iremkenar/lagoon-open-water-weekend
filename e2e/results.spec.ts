@@ -9,7 +9,8 @@ const words = {
     results: 'Results',
     startLists: 'Start lists',
     note: 'All people on this site are synthetic. No real swimmer, name or result is shown.',
-    legend: 'How to read the tables',
+    demo: 'Demo only. This is not a timing or safety system.',
+    ageGroup: 'W 14-15',
     relayResults: 'Team results for the relay are not part of this demo.',
     relayStart: 'Team start lists for the relay are not part of this demo.',
     notStarted: 'Results will appear after the start on',
@@ -20,7 +21,8 @@ const words = {
     results: 'Sonuçlar',
     startLists: 'Başlangıç listeleri',
     note: 'Bu sitedeki tüm kişiler kurgusaldır. Gerçek bir yüzücü, isim ya da sonuç gösterilmez.',
-    legend: 'Tablolar nasıl okunur',
+    demo: 'Yalnızca demo. Bu bir zamanlama veya güvenlik sistemi değildir.',
+    ageGroup: 'K 14-15',
     relayResults: 'Bayrak takım sonuçları bu demonun kapsamı dışındadır.',
     relayStart: 'Bayrak takım başlangıç listeleri bu demonun kapsamı dışındadır.',
     notStarted: 'Sonuçlar parkur başladıktan sonra görünecek.',
@@ -55,17 +57,14 @@ for (const locale of locales) {
       await waitForSections(page, locale);
     });
 
-    test('says in plain words that all people are synthetic', async ({ page }) => {
-      await expect(page.locator('main').getByText(w.note)).toBeVisible();
-    });
-
-    test('has a legend that explains every column and every status code', async ({ page }) => {
-      const legend = page.getByRole('region', { name: w.legend });
-      await expect(legend).toBeVisible();
-      await expect(legend.locator('dt')).toHaveCount(11);
-      for (const code of ['DNF', 'DNS', 'DSQ', 'OTL']) {
-        await expect(legend.locator('dt', { hasText: code })).toBeVisible();
-      }
+    test('has the demo notice and the synthetic-people note in the footer, and no page-level note or legend', async ({
+      page,
+    }) => {
+      const footer = page.getByRole('contentinfo');
+      await expect(footer.getByText(w.note)).toBeVisible();
+      await expect(footer.getByText(w.demo)).toBeVisible();
+      await expect(page.locator('main').getByText(w.note)).toHaveCount(0);
+      await expect(page.locator('main dl')).toHaveCount(0);
     });
 
     test('has a section for each of the five courses', async ({ page }) => {
@@ -105,11 +104,23 @@ for (const locale of locales) {
       await expect(winner).toContainText(w.medal);
     });
 
-    test('names every status code in text for assistive technology', async ({ page }) => {
+    test('hides each visible status code from assistive technology and reads one expansion, with a hover title', async ({
+      page,
+    }) => {
       const table = page.getByRole('table', { name: resultsCaption(locale, courses[locale][0]) });
-      const dnf = table.locator('tbody tr', { hasText: 'DNF' }).locator('td').nth(3);
-      await expect(dnf.locator('.sr-only')).toHaveCount(1);
-      await expect(dnf.locator('abbr')).toHaveAttribute('title', /.+/);
+      const cell = table.locator('tbody tr', { hasText: 'DNF' }).locator('td').nth(3);
+      await expect(cell.locator('abbr')).toHaveAttribute('aria-hidden', 'true');
+      await expect(cell.locator('abbr')).toHaveAttribute('title', /.+/);
+      await expect(cell.locator('.sr-only')).toHaveCount(1);
+      const title = await cell.locator('abbr').getAttribute('title');
+      await expect(cell.locator('.sr-only')).toHaveText(title ?? '');
+    });
+
+    test('writes the age group in the letters of the language', async ({ page }) => {
+      const table = page.getByRole('table', { name: resultsCaption(locale, courses[locale][0]) });
+      await expect(table.locator('tbody tr').nth(1).locator('td').nth(2)).toHaveText(
+        locale === 'en' ? 'W 14-15' : 'K 14-15',
+      );
     });
 
     test('says the relay has no team results in this demo, without a table', async ({ page }) => {
@@ -136,8 +147,16 @@ for (const locale of locales) {
       await waitForSections(page, locale);
     });
 
-    test('says in plain words that all people are synthetic', async ({ page }) => {
-      await expect(page.locator('main').getByText(w.note)).toBeVisible();
+    test('has the demo notice and the synthetic-people note in the footer', async ({ page }) => {
+      const footer = page.getByRole('contentinfo');
+      await expect(footer.getByText(w.note)).toBeVisible();
+      await expect(footer.getByText(w.demo)).toBeVisible();
+      await expect(page.locator('main').getByText(w.note)).toHaveCount(0);
+    });
+
+    test('writes the age group in the letters of the language', async ({ page }) => {
+      const first = page.getByRole('table', { name: startCaption(locale, courses[locale][0]) });
+      await expect(first.locator('tbody tr').first().locator('td').nth(1)).toHaveText(w.ageGroup);
     });
 
     test('lists the entrants of each individual course by bib', async ({ page }) => {
