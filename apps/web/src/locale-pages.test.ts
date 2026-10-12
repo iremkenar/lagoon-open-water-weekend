@@ -206,8 +206,13 @@ describe('locale layout chrome', () => {
       { href: '/tr/schedule', label: 'nav.schedule' },
       { href: '/tr/start-lists', label: 'nav.startLists' },
       { href: '/tr/results', label: 'nav.results' },
-      { href: '/tr/photo-credits', label: 'nav.photoCredits' },
     ]);
+    expect(footer?.props.links).not.toContainEqual(
+      expect.objectContaining({ href: '/tr/photo-credits' }),
+    );
+    const sources = elementsOf(footer?.props.sourcesNote)[0];
+    expect(typeof sources?.type === 'function' && sources.type.name).toBe('PhotoSourcesNote');
+    expect(sources?.props.locale).toBe('tr');
     const order = found.map((e) => (e.type === 'main' ? 'main' : e === footer ? 'footer' : ''));
     expect(order.indexOf('main')).toBeLessThan(order.indexOf('footer'));
   });

@@ -49,9 +49,10 @@ describe.each(pages)('the %s page', (_name, render) => {
     expect(named(tree, 'ResultsLegend')).toHaveLength(0);
   });
 
-  it('has no photo in its header', async () => {
+  it('has a photo in its header', async () => {
     const tree = elementsOf(await render('en'));
-    expect(named(tree, 'Hero')[0]?.props.background).toBeUndefined();
+    const background = elementsOf(named(tree, 'Hero')[0]?.props.background)[0];
+    expect(name(background as FoundElement)).toBe('PhotoBackground');
   });
 
   it('streams the course sections behind a skeleton', async () => {
@@ -59,6 +60,17 @@ describe.each(pages)('the %s page', (_name, render) => {
     const boundary = tree.find((e) => e.type === Suspense);
     expect(boundary).toBeDefined();
     expect(named(elementsOf(boundary?.props.fallback), 'Skeleton')).toHaveLength(1);
+  });
+});
+
+describe('the banner photo of each data page', () => {
+  it.each([
+    ['results', ResultsPage, 'results'],
+    ['start lists', StartListsPage, 'start-lists'],
+  ])('the %s page uses its own image', async (_label, Page, imageId) => {
+    const tree = elementsOf(await Page({ params: Promise.resolve({ locale: 'en' }) }));
+    const background = elementsOf(named(tree, 'Hero')[0]?.props.background)[0];
+    expect(background?.props.imageId).toBe(imageId);
   });
 });
 
@@ -106,7 +118,7 @@ describe('the photo credits page', () => {
     );
   });
 
-  it('has a compact hero titled Photo credits, the credits list and no photo', async () => {
+  it('has a compact hero titled Photo credits with its photo, and the credits list', async () => {
     const tree = elementsOf(await PhotoCreditsPage({ params: Promise.resolve({ locale: 'en' }) }));
     const [hero] = named(tree, 'Hero');
     expect(hero?.props.title).toBe('Photo credits');

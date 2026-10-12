@@ -1,11 +1,14 @@
 import { readdirSync, readFileSync, statSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { courseImageId, heroImageId, images, imageUrl } from './images';
+import { bannerPages, courseImageId, footerImageId, images, imageUrl, pageImageId } from './images';
 
 const imageDir = join(import.meta.dirname, '..', '..', 'public', 'images');
+const appDir = join(import.meta.dirname, '..', 'app');
 const files = readdirSync(imageDir);
 const weight = (file: string) => statSync(join(imageDir, file)).size;
+const weightOf = (id: string) => weight(`${id}.webp`);
+const kilobytes = (n: number) => n * 1024;
 
 function chunksOf(file: string): string[] {
   const bytes = readFileSync(join(imageDir, file));
@@ -20,6 +23,16 @@ function chunksOf(file: string): string[] {
   return names;
 }
 
+function pageFiles(dir: string): string[] {
+  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
+    entry.isDirectory()
+      ? pageFiles(join(dir, entry.name))
+      : entry.name === 'page.tsx'
+        ? [join(dir, entry.name)]
+        : [],
+  );
+}
+
 describe('the image manifest', () => {
   it('lists each image once, with an id that matches its file', () => {
     expect(new Set(images.map((i) => i.id)).size).toBe(images.length);
@@ -30,15 +43,13 @@ describe('the image manifest', () => {
     for (const image of images) {
       expect(image.author.trim(), image.id).not.toBe('');
       expect(['Unsplash', 'Pexels']).toContain(image.site);
-      const host = image.site === 'Unsplash' ? 'unsplash.com' : 'pexels.com';
-      expect(new URL(image.sourceUrl).hostname, image.id).toBe(
-        `${image.site === 'Unsplash' ? '' : 'www.'}${host}`,
-      );
+      const host = image.site === 'Unsplash' ? 'unsplash.com' : 'www.pexels.com';
+      expect(new URL(image.sourceUrl).hostname, image.id).toBe(host);
       expect(new URL(image.sourceUrl).protocol).toBe('https:');
     }
   });
 
-  it('gives every image a size and a place where it is used', () => {
+  it('gives every image a size and the place where it is used', () => {
     for (const image of images) {
       expect(image.width).toBeGreaterThan(0);
       expect(image.height).toBeGreaterThan(0);
@@ -46,30 +57,30 @@ describe('the image manifest', () => {
     }
   });
 
+  it('gives every image a focal point, as percentages, used as its object position', () => {
+    for (const image of images) {
+      expect(image.focal.x, image.id).toBeGreaterThanOrEqual(0);
+      expect(image.focal.x, image.id).toBeLessThanOrEqual(100);
+      expect(image.focal.y, image.id).toBeGreaterThanOrEqual(0);
+      expect(image.focal.y, image.id).toBeLessThanOrEqual(100);
+    }
+  });
+
   it('has a file for every entry and an entry for every file', () => {
-    expect(files.sort()).toEqual(images.map((i) => `${i.id}.webp`).sort());
+    expect([...files].sort()).toEqual(images.map((i) => `${i.id}.webp`).sort());
   });
 
-  it('commits only resized copies in a modern format, never an original', () => {
+  it('commits only wide WebP copies at 1920 px, never an original', () => {
     for (const file of files) expect(file).toMatch(/\.webp$/);
-    for (const image of images) expect(image.width).toBeLessThanOrEqual(1920);
+    for (const image of images) expect(image.width, image.id).toBe(1920);
+    for (const image of images) expect(image.width / image.height, image.id).toBeGreaterThan(2);
   });
 
-  it('records the real width of each file', () => {
+  it('records the real size of each file', () => {
     for (const image of images) {
       const bytes = readFileSync(join(imageDir, `${image.id}.webp`));
       expect(bytes.readUInt16LE(26) & 0x3fff, image.id).toBe(image.width);
       expect(bytes.readUInt16LE(28) & 0x3fff, image.id).toBe(image.height);
-    }
-  });
-
-  it('weighs 2 MB or less in total', () => {
-    expect(files.reduce((sum, file) => sum + weight(file), 0)).toBeLessThanOrEqual(2 * 1024 * 1024);
-  });
-
-  it('keeps each hero image at about 250 KB or less', () => {
-    for (const id of ['hero-a', 'hero-b']) {
-      expect(weight(`${id}.webp`), id).toBeLessThanOrEqual(250 * 1024);
     }
   });
 
@@ -83,34 +94,79 @@ describe('the image manifest', () => {
   });
 });
 
-describe('where the images are used', () => {
-  it('shows the first hero image by default and the variant when asked', () => {
-    expect(heroImageId(undefined)).toBe('hero-a');
-    expect(heroImageId('a')).toBe('hero-a');
-    expect(heroImageId('b')).toBe('hero-b');
+describe('the weight budgets', () => {
+  it('keeps the whole set at 3 MB or less', () => {
+    expect(files.reduce((sum, file) => sum + weight(file), 0)).toBeLessThanOrEqual(3 * 1024 * 1024);
   });
 
-  it.each(['', 'c', 'B', '../x', 'hero-a'])('ignores the unknown hero choice "%s"', (value) => {
-    expect(heroImageId(value)).toBe('hero-a');
+  it('keeps the home hero at 250 KB or less and every other file at 150 KB or less', () => {
+    for (const image of images) {
+      const limit = image.id === pageImageId('home') ? 250 : 150;
+      expect(weightOf(image.id), image.id).toBeLessThanOrEqual(kilobytes(limit));
+    }
+  });
+
+  it.each(bannerPages)(
+    'keeps the banner and the footer image of %s together at 400 KB or less',
+    (page) => {
+      const total = weightOf(pageImageId(page)) + weightOf(footerImageId);
+      expect(total).toBeLessThanOrEqual(kilobytes(400));
+    },
+  );
+});
+
+describe('where the images are used', () => {
+  it('gives every banner page its own image, and the footer a different one', () => {
+    const ids = [...bannerPages.map(pageImageId), footerImageId];
+    expect(new Set(ids).size).toBe(ids.length);
+    for (const id of ids)
+      expect(
+        images.some((i) => i.id === id),
+        id,
+      ).toBe(true);
+  });
+
+  it('uses every image in the manifest', () => {
+    const used = new Set([...bannerPages.map(pageImageId), footerImageId]);
+    expect([...used].sort()).toEqual(images.map((i) => i.id).sort());
+  });
+
+  it('gives every image used on a page a focal point', () => {
+    for (const page of bannerPages) {
+      const image = images.find((i) => i.id === pageImageId(page));
+      expect(image?.focal, page).toBeDefined();
+    }
+    expect(images.find((i) => i.id === footerImageId)?.focal).toBeDefined();
   });
 
   it('gives each course page its own image', () => {
-    expect(courseImageId('1500m')).toBe('course-1500m');
-    expect(courseImageId('3km')).toBe('course-3km');
-    expect(courseImageId('6km')).toBe('course-6km');
-    expect(courseImageId('relay')).toBe('course-relay');
-    expect(courseImageId('kids')).toBe('course-kids');
+    expect(courseImageId('1500m')).toBe(pageImageId('course1500m'));
+    expect(courseImageId('3km')).toBe(pageImageId('course3km'));
+    expect(courseImageId('6km')).toBe(pageImageId('course6km'));
+    expect(courseImageId('relay')).toBe(pageImageId('courseRelay'));
+    expect(courseImageId('kids')).toBe(pageImageId('courseKids'));
   });
 
   it('gives an unknown course no image', () => {
     expect(courseImageId('nope')).toBeNull();
     expect(courseImageId('')).toBeNull();
+    expect(courseImageId('__proto__')).toBeNull();
   });
 
-  it('never points at an image that is not in the manifest', () => {
-    const known = new Set(images.map((i) => i.id));
-    for (const id of ['1500m', '3km', '6km', 'relay', 'kids']) {
-      expect(known.has(courseImageId(id) ?? '')).toBe(true);
+  it('puts a photo in the banner of every page that has a banner', () => {
+    const withBanner = pageFiles(appDir).filter((file) =>
+      readFileSync(file, 'utf8').includes('<Hero'),
+    );
+    expect(withBanner.length).toBeGreaterThanOrEqual(8);
+    for (const file of withBanner) {
+      expect(readFileSync(file, 'utf8'), file).toContain('background=');
     }
+  });
+
+  it('has no banner on the error and not-found pages', () => {
+    const others = readdirSync(appDir, { recursive: true, encoding: 'utf8' })
+      .filter((name) => /(error|not-found)\.tsx$/.test(name))
+      .map((name) => readFileSync(join(appDir, name), 'utf8'));
+    for (const source of others) expect(source).not.toContain('background=');
   });
 });

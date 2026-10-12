@@ -35,13 +35,8 @@ const name = (e: FoundElement) => (typeof e.type === 'function' ? e.type.name : 
 const named = (tree: FoundElement[], wanted: string) => tree.filter((e) => name(e) === wanted);
 const suspended = (tree: FoundElement[]) => tree.filter((e) => e.type === Suspense);
 
-async function homeTree(locale = 'en', hero?: string) {
-  return elementsOf(
-    await HomePage({
-      params: Promise.resolve({ locale }),
-      searchParams: Promise.resolve(hero === undefined ? {} : { hero }),
-    }),
-  );
+async function homeTree(locale = 'en') {
+  return elementsOf(await HomePage({ params: Promise.resolve({ locale }) }));
 }
 async function coursesTree(locale = 'en') {
   return elementsOf(await CoursesPage({ params: Promise.resolve({ locale }) }));
@@ -67,11 +62,7 @@ beforeEach(() => {
 });
 
 describe.each([
-  [
-    'home',
-    (locale: string) =>
-      HomePage({ params: Promise.resolve({ locale }), searchParams: Promise.resolve({}) }),
-  ],
+  ['home', (locale: string) => HomePage({ params: Promise.resolve({ locale }) })],
   ['courses', (locale: string) => CoursesPage({ params: Promise.resolve({ locale }) })],
   ['schedule', (locale: string) => SchedulePage({ params: Promise.resolve({ locale }) })],
 ])('the %s page', (_name, render) => {
@@ -330,34 +321,19 @@ const backgroundOf = (tree: FoundElement[]) => {
 };
 
 describe('photos in the page headers', () => {
-  it('shows the first hero photo on the home page, loaded early and as wide as the screen', async () => {
+  it('shows the home photo, loaded early', async () => {
     const background = backgroundOf(await homeTree());
     expect(name(background as FoundElement)).toBe('PhotoBackground');
-    expect(background?.props.imageId).toBe('hero-a');
+    expect(background?.props.imageId).toBe('home');
     expect(background?.props.priority).toBe(true);
-  });
-
-  it('shows the alternative hero photo when the address asks for it', async () => {
-    expect(backgroundOf(await homeTree('en', 'b'))?.props.imageId).toBe('hero-b');
-  });
-
-  it.each(['c', '', 'hero-b', '<script>'])('ignores the hero choice "%s"', async (choice) => {
-    expect(backgroundOf(await homeTree('en', choice))?.props.imageId).toBe('hero-a');
-  });
-
-  it('ignores a repeated hero choice it cannot read', async () => {
-    const tree = elementsOf(
-      await HomePage({
-        params: Promise.resolve({ locale: 'en' }),
-        searchParams: Promise.resolve({ hero: ['b', 'a'] }),
-      }),
-    );
-    expect(backgroundOf(tree)?.props.imageId).toBe('hero-a');
   });
 
   it.each([
     ['1500m', 'course-1500m'],
+    ['3km', 'course-3km'],
     ['6km', 'course-6km'],
+    ['relay', 'course-relay'],
+    ['kids', 'course-kids'],
   ])('shows its own photo on the %s course page', async (courseId, imageId) => {
     api.getCourse.mockResolvedValue({ ...courseFinished, id: courseId });
     const background = backgroundOf(await courseTree(courseId));
@@ -371,8 +347,8 @@ describe('photos in the page headers', () => {
     expect(hero?.props.background).toBeUndefined();
   });
 
-  it('shows no photo on the courses and schedule pages', async () => {
-    expect(named(await coursesTree(), 'Hero')[0]?.props.background).toBeUndefined();
-    expect(named(await scheduleTree(), 'Hero')[0]?.props.background).toBeUndefined();
+  it('shows its own photo on the courses and schedule pages', async () => {
+    expect(backgroundOf(await coursesTree())?.props.imageId).toBe('courses');
+    expect(backgroundOf(await scheduleTree())?.props.imageId).toBe('schedule');
   });
 });

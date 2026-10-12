@@ -72,4 +72,27 @@ describe('SiteFooter', () => {
     const { container } = render(<SiteFooter label="Footer" links={links} notices={['N']} />);
     expect(container.querySelector('[data-scrim]')).toBeNull();
   });
+
+  it('shows a sources note after the notices', () => {
+    render(
+      <SiteFooter
+        label="Footer"
+        links={links}
+        notices={['Demo only']}
+        sourcesNote={<a href="/en/photo-credits">Photos come from these sources.</a>}
+      />,
+    );
+    const footer = screen.getByRole('contentinfo');
+    const paragraphs = [...footer.querySelectorAll('p')];
+    expect(paragraphs.map((p) => p.textContent)).toEqual([
+      'Demo only',
+      'Photos come from these sources.',
+    ]);
+    expect(paragraphs[1]?.querySelector('a')?.getAttribute('href')).toBe('/en/photo-credits');
+  });
+
+  it('has no sources note unless one is given', () => {
+    render(<SiteFooter label="Footer" links={links} notices={['Demo only']} />);
+    expect(screen.getByRole('contentinfo').querySelectorAll('p')).toHaveLength(1);
+  });
 });

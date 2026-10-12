@@ -38,19 +38,23 @@ describe('PhotoCredits', () => {
     }
   });
 
-  it('says where each image is used', async () => {
-    const text = (await render()).body.textContent ?? '';
-    for (const used of [
-      'Home page header',
-      'Footer',
-      '1.5 km swim page',
-      '3 km swim page',
-      '6 km swim page',
-      '4x500 m relay page',
-      "Kids' fun swim page",
-    ]) {
-      expect(text).toContain(used);
-    }
+  it('says where each image is used, for the banners and the footer', async () => {
+    const items = [...(await render()).querySelectorAll('li')];
+    const used = items.map((li) => li.querySelector('p')?.textContent);
+    expect(used).toEqual([
+      'Used on: Home page banner',
+      'Used on: Footer on every page',
+      'Used on: Courses page banner',
+      'Used on: Schedule page banner',
+      'Used on: Start lists page banner',
+      'Used on: Results page banner',
+      'Used on: Photo credits page banner',
+      'Used on: 1.5 km swim page banner',
+      'Used on: 3 km swim page banner',
+      'Used on: 6 km swim page banner',
+      'Used on: 4x500 m relay page banner',
+      "Used on: Kids' fun swim page banner",
+    ]);
   });
 
   it('shows no image of its own', async () => {
@@ -60,6 +64,6 @@ describe('PhotoCredits', () => {
   it('is written in Turkish too', async () => {
     const page = await render('tr');
     expect(page.querySelector('li a')?.textContent).toBe('Fotoğraf: Artem Bryzgalov (Unsplash)');
-    expect(page.body.textContent).toContain('Ana sayfa başlığı');
+    expect(page.body.textContent).toContain('Ana sayfa başlığı görseli');
   });
 });
