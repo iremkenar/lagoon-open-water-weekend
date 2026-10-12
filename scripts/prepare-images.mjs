@@ -1,10 +1,13 @@
 import { mkdirSync, readFileSync, statSync } from 'node:fs';
 import { join, resolve } from 'node:path';
+import process from 'node:process';
 import sharp from 'sharp';
 
 const sourceDir = process.argv[2];
 if (!sourceDir) {
-  console.error('usage: node scripts/prepare-images.mjs <folder with the original photos>');
+  process.stderr.write(
+    'usage: node scripts/prepare-images.mjs <folder with the original photos>\n',
+  );
   process.exit(1);
 }
 
@@ -38,5 +41,7 @@ for (const { id, file, crop } of images) {
     .resize({ width: maxWidth, withoutEnlargement: true })
     .webp({ quality })
     .toFile(target);
-  console.log(`${id}.webp ${info.width}x${info.height} ${Math.round(statSync(target).size / 1024)} KB`);
+  process.stdout.write(
+    `${id}.webp ${info.width}x${info.height} ${Math.round(statSync(target).size / 1024)} KB\n`,
+  );
 }
