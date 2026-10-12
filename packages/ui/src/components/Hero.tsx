@@ -5,14 +5,20 @@ export interface HeroProps {
   title: string;
   lead?: string;
   compact?: boolean;
+  background?: ReactNode;
   children?: ReactNode;
 }
 
-export function Hero({ eyebrow, title, lead, compact = false, children }: HeroProps) {
+export function Hero({ eyebrow, title, lead, compact = false, background, children }: HeroProps) {
   const padding = compact ? 'py-8 sm:py-10' : 'py-12 sm:py-16';
   return (
-    <div className="bg-surface-inverse text-fg-inverse">
-      <div className={`mx-auto max-w-5xl px-4 ${padding}`}>
+    <div className="bg-surface-inverse text-fg-inverse relative overflow-hidden">
+      {background ? (
+        <div data-slot="background" aria-hidden="true" className="absolute inset-0">
+          {background}
+        </div>
+      ) : null}
+      <div className={`relative mx-auto max-w-5xl px-4 ${padding}`}>
         {eyebrow ? (
           <p className="text-accent-on-dark text-lg font-bold tracking-widest uppercase">
             {eyebrow}
