@@ -170,3 +170,41 @@ describe('where the images are used', () => {
     for (const source of others) expect(source).not.toContain('background=');
   });
 });
+
+describe('the subject of a photo', () => {
+  const withSubject = images.filter((image) => image.subject !== undefined);
+
+  it('is set for the swimmer photos on the 1.5 km, 3 km and 6 km pages', () => {
+    expect(withSubject.map((image) => image.id).sort()).toEqual(
+      expect.arrayContaining(['course-1500m', 'course-3km', 'course-6km']),
+    );
+  });
+
+  it('is a box inside the image, as fractions of its width and height', () => {
+    for (const { id, subject } of withSubject) {
+      expect(subject?.x, id).toBeGreaterThanOrEqual(0);
+      expect(subject?.y, id).toBeGreaterThanOrEqual(0);
+      expect(subject?.width, id).toBeGreaterThan(0);
+      expect(subject?.height, id).toBeGreaterThan(0);
+      expect((subject?.x ?? 0) + (subject?.width ?? 0), id).toBeLessThanOrEqual(1);
+      expect((subject?.y ?? 0) + (subject?.height ?? 0), id).toBeLessThanOrEqual(1);
+    }
+  });
+
+  it('has its centre at 55 to 75 percent of the width and 35 to 65 percent of the height', () => {
+    for (const { id, subject } of withSubject) {
+      const centreX = (subject?.x ?? 0) + (subject?.width ?? 0) / 2;
+      const centreY = (subject?.y ?? 0) + (subject?.height ?? 0) / 2;
+      expect(centreX, `${id} horizontal centre`).toBeGreaterThanOrEqual(0.55);
+      expect(centreX, `${id} horizontal centre`).toBeLessThanOrEqual(0.75);
+      expect(centreY, `${id} vertical centre`).toBeGreaterThanOrEqual(0.35);
+      expect(centreY, `${id} vertical centre`).toBeLessThanOrEqual(0.65);
+    }
+  });
+
+  it('marks the 1.5 km photo as mirrored and no other', () => {
+    expect(images.filter((image) => image.mirrored).map((image) => image.id)).toEqual([
+      'course-1500m',
+    ]);
+  });
+});

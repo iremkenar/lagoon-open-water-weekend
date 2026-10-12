@@ -66,4 +66,16 @@ describe('PhotoCredits', () => {
     expect(page.querySelector('li a')?.textContent).toBe('Fotoğraf: Artem Bryzgalov (Unsplash)');
     expect(page.body.textContent).toContain('Ana sayfa başlığı görseli');
   });
+
+  it('says that the 1.5 km image is mirrored, and says it for no other', async () => {
+    const items = [...(await render()).querySelectorAll('li')];
+    const mirrored = items.filter((li) => li.textContent?.includes('The image is mirrored.'));
+    expect(mirrored).toHaveLength(1);
+    expect(mirrored[0]?.textContent).toContain('1.5 km swim page banner');
+  });
+
+  it('says it in Turkish', async () => {
+    const text = (await render('tr')).body.textContent ?? '';
+    expect(text.match(/Görsel yatayda çevrilmiştir\./g)).toHaveLength(1);
+  });
 });
