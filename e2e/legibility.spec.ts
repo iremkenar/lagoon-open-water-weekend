@@ -158,7 +158,7 @@ for (const theme of themes) {
         await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
         const banner = page
-          .locator('main [data-slot="background"]')
+          .locator('main div[data-slot="background"]')
           .locator('xpath=ancestor::div[1]');
         const footer = page.getByRole('contentinfo');
         const measured = [
@@ -186,7 +186,7 @@ test('the measurement can fail: without a scrim the text over the home photo is 
   await page.goto('/en');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.addStyleTag({ content: ':root { --lg-scrim-opacity: 0 !important; }' });
-  const banner = page.locator('main [data-slot="background"]').locator('xpath=ancestor::div[1]');
+  const banner = page.locator('main div[data-slot="background"]').locator('xpath=ancestor::div[1]');
   const rows = await measure(page, banner);
   expect(rows.some((row) => row.ratio < row.required)).toBe(true);
 });

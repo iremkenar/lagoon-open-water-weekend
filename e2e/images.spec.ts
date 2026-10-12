@@ -51,7 +51,7 @@ test.describe('the home page hero', () => {
 
   test('sits under a scrim that follows the scrim token', async ({ page }) => {
     await page.goto('/en');
-    const scrim = page.locator('main [data-slot="background"] [data-scrim]');
+    const scrim = page.locator('main div[data-slot="background"] [data-scrim]');
     await expect(scrim).toHaveCount(1);
     expect(await scrim.evaluate((el) => getComputedStyle(el).opacity)).toBe('0.6');
     const heading = page.getByRole('heading', { level: 1 });
@@ -130,7 +130,7 @@ test.describe('every page with a banner has a decorative photo in it', () => {
         await expect(image).toHaveAttribute('alt', '');
         await expect(image).toHaveAttribute('aria-hidden', 'true');
         await expect(image).toHaveAttribute('src', new RegExp(optimisedFrom(imageId)));
-        await expect(page.locator('main [data-slot="background"] [data-scrim]')).toHaveCount(1);
+        await expect(page.locator('main div[data-slot="background"] [data-scrim]')).toHaveCount(1);
       });
     }
   }
@@ -153,7 +153,7 @@ test.describe('the swimmers in the banner', () => {
       }) => {
         await page.setViewportSize({ width, height: 800 });
         await page.goto(`/en/courses/${courseId}`);
-        const banner = page.locator('main [data-slot="background"]');
+        const banner = page.locator('main div[data-slot="background"]');
         await expect(banner.locator('img')).toHaveAttribute(
           'src',
           new RegExp(optimisedFrom(image.id)),
@@ -221,7 +221,7 @@ test.describe('the focal point', () => {
         expect(await image.evaluate((el) => getComputedStyle(el).objectFit)).toBe('cover');
         const [imageBox, bannerBox] = await Promise.all([
           image.boundingBox(),
-          page.locator('main [data-slot="background"]').boundingBox(),
+          page.locator('main div[data-slot="background"]').boundingBox(),
         ]);
         expect(imageBox?.width).toBeCloseTo(width, 0);
         expect(imageBox?.width).toBeCloseTo(bannerBox?.width ?? 0, 0);

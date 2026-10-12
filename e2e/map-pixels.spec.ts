@@ -97,7 +97,6 @@ async function measure(page: Page): Promise<Measured> {
           return points;
         });
       const total = route.getTotalLength();
-      const sideOffset = lineWidth / 2 + (outlineWidth - lineWidth) / 4;
       const pixelRatios: number[] = [];
       let routeSamples = 0;
       let routeMinContrast = Infinity;
