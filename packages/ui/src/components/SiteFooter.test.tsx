@@ -58,4 +58,18 @@ describe('SiteFooter', () => {
     expect(slot.className).toContain('inset-0');
     expect(screen.getByRole('navigation').closest('.relative')).not.toBeNull();
   });
+
+  it('puts a scrim over the background that follows the scrim token', () => {
+    const { container } = render(
+      <SiteFooter label="Footer" links={links} notices={['N']} background={<span />} />,
+    );
+    const scrim = container.querySelector('[data-slot="background"] [data-scrim]') as HTMLElement;
+    expect(scrim.className).toContain('bg-surface-inverse');
+    expect(scrim.getAttribute('style')).toContain('var(--lg-scrim-opacity)');
+  });
+
+  it('has no scrim without a background', () => {
+    const { container } = render(<SiteFooter label="Footer" links={links} notices={['N']} />);
+    expect(container.querySelector('[data-scrim]')).toBeNull();
+  });
 });
