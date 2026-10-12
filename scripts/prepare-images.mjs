@@ -29,11 +29,16 @@ const images = [
     file: 'pexels-dudu-karaca-277045019-37426500.jpg',
     crop: [0, 1408, 1920, 720],
   },
-  { id: 'course-1500m', file: 'pexels-mahmutyilmaz-35175522.jpg', crop: [118, 450, 1228, 461] },
+  {
+    id: 'course-1500m',
+    file: 'pexels-mahmutyilmaz-35175522.jpg',
+    mirror: true,
+    crop: [472, 450, 1228, 461],
+  },
   {
     id: 'course-3km',
     file: 'pexels-celio-junior-106557696-38223492.jpg',
-    crop: [0, 1190, 1280, 480],
+    crop: [43, 1236, 900, 338],
   },
   { id: 'course-6km', file: 'pexels-kelly-34088070.jpg', crop: [0, 180, 1920, 720] },
   { id: 'course-relay', file: 'pexels-ozanyavuzphoto-29280139.jpg', crop: [0, 250, 1920, 720] },
@@ -43,8 +48,9 @@ const images = [
 mkdirSync(outputDir, { recursive: true });
 
 let failed = false;
-for (const { id, file, crop } of images) {
-  const input = readFileSync(join(sourceDir, file));
+for (const { id, file, crop, mirror } of images) {
+  const original = readFileSync(join(sourceDir, file));
+  const input = mirror ? await sharp(original).rotate().flop().toBuffer() : original;
   const [left, top, width, height] = crop;
   const limit = id === 'home' ? heroLimit : otherLimit;
   const target = join(outputDir, `${id}.webp`);
