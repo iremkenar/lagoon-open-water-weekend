@@ -53,7 +53,7 @@ test.describe('the home page hero', () => {
     await page.goto('/en');
     const scrim = page.locator('main [data-slot="background"] [data-scrim]');
     await expect(scrim).toHaveCount(1);
-    expect(await scrim.evaluate((el) => getComputedStyle(el).opacity)).toBe('0.8');
+    expect(await scrim.evaluate((el) => getComputedStyle(el).opacity)).toBe('0.6');
     const heading = page.getByRole('heading', { level: 1 });
     const [scrimBox, headingBox] = await Promise.all([scrim.boundingBox(), heading.boundingBox()]);
     expect(scrimBox && headingBox && scrimBox.y <= headingBox.y).toBe(true);

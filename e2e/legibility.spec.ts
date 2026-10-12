@@ -178,3 +178,15 @@ for (const theme of themes) {
     }
   }
 }
+
+test('the measurement can fail: without a scrim the text over the home photo is not legible enough', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1280, height: 800 });
+  await page.goto('/en');
+  await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+  await page.addStyleTag({ content: ':root { --lg-scrim-opacity: 0 !important; }' });
+  const banner = page.locator('main [data-slot="background"]').locator('xpath=ancestor::div[1]');
+  const rows = await measure(page, banner);
+  expect(rows.some((row) => row.ratio < row.required)).toBe(true);
+});
