@@ -197,12 +197,16 @@ describe('locale layout chrome', () => {
     const footer = found.find((e) => typeof e.type === 'function' && e.type.name === 'SiteFooter');
     expect(footer?.props.label).toBe('footer.label');
     expect(footer?.props.notices).toEqual(['site.demoNotice', 'people.syntheticNote']);
+    const background = elementsOf(footer?.props.background)[0];
+    expect(background?.props.imageId).toBe('footer');
+    expect(background?.props.priority).toBeFalsy();
     expect(footer?.props.links).toEqual([
       { href: '/tr', label: 'nav.home' },
       { href: '/tr/courses', label: 'nav.courses' },
       { href: '/tr/schedule', label: 'nav.schedule' },
       { href: '/tr/start-lists', label: 'nav.startLists' },
       { href: '/tr/results', label: 'nav.results' },
+      { href: '/tr/photo-credits', label: 'nav.photoCredits' },
     ]);
     const order = found.map((e) => (e.type === 'main' ? 'main' : e === footer ? 'footer' : ''));
     expect(order.indexOf('main')).toBeLessThan(order.indexOf('footer'));

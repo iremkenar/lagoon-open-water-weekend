@@ -35,8 +35,13 @@ const name = (e: FoundElement) => (typeof e.type === 'function' ? e.type.name : 
 const named = (tree: FoundElement[], wanted: string) => tree.filter((e) => name(e) === wanted);
 const suspended = (tree: FoundElement[]) => tree.filter((e) => e.type === Suspense);
 
-async function homeTree(locale = 'en') {
-  return elementsOf(await HomePage({ params: Promise.resolve({ locale }) }));
+async function homeTree(locale = 'en', hero?: string) {
+  return elementsOf(
+    await HomePage({
+      params: Promise.resolve({ locale }),
+      searchParams: Promise.resolve(hero === undefined ? {} : { hero }),
+    }),
+  );
 }
 async function coursesTree(locale = 'en') {
   return elementsOf(await CoursesPage({ params: Promise.resolve({ locale }) }));
@@ -62,7 +67,11 @@ beforeEach(() => {
 });
 
 describe.each([
-  ['home', (locale: string) => HomePage({ params: Promise.resolve({ locale }) })],
+  [
+    'home',
+    (locale: string) =>
+      HomePage({ params: Promise.resolve({ locale }), searchParams: Promise.resolve({}) }),
+  ],
   ['courses', (locale: string) => CoursesPage({ params: Promise.resolve({ locale }) })],
   ['schedule', (locale: string) => SchedulePage({ params: Promise.resolve({ locale }) })],
 ])('the %s page', (_name, render) => {
@@ -312,5 +321,58 @@ describe('structured data on the pages', () => {
     expect(course).toMatchObject({ '@type': 'SportsEvent', name: '1.5 km swim' });
     expect(trail?.['@type']).toBe('BreadcrumbList');
     expect((trail?.itemListElement as unknown[]).length).toBe(3);
+  });
+});
+
+const backgroundOf = (tree: FoundElement[]) => {
+  const [hero] = named(tree, 'Hero');
+  return elementsOf(hero?.props.background)[0];
+};
+
+describe('photos in the page headers', () => {
+  it('shows the first hero photo on the home page, loaded early and as wide as the screen', async () => {
+    const background = backgroundOf(await homeTree());
+    expect(name(background as FoundElement)).toBe('PhotoBackground');
+    expect(background?.props.imageId).toBe('hero-a');
+    expect(background?.props.priority).toBe(true);
+  });
+
+  it('shows the alternative hero photo when the address asks for it', async () => {
+    expect(backgroundOf(await homeTree('en', 'b'))?.props.imageId).toBe('hero-b');
+  });
+
+  it.each(['c', '', 'hero-b', '<script>'])('ignores the hero choice "%s"', async (choice) => {
+    expect(backgroundOf(await homeTree('en', choice))?.props.imageId).toBe('hero-a');
+  });
+
+  it('ignores a repeated hero choice it cannot read', async () => {
+    const tree = elementsOf(
+      await HomePage({
+        params: Promise.resolve({ locale: 'en' }),
+        searchParams: Promise.resolve({ hero: ['b', 'a'] }),
+      }),
+    );
+    expect(backgroundOf(tree)?.props.imageId).toBe('hero-a');
+  });
+
+  it.each([
+    ['1500m', 'course-1500m'],
+    ['6km', 'course-6km'],
+  ])('shows its own photo on the %s course page', async (courseId, imageId) => {
+    api.getCourse.mockResolvedValue({ ...courseFinished, id: courseId });
+    const background = backgroundOf(await courseTree(courseId));
+    expect(background?.props.imageId).toBe(imageId);
+    expect(background?.props.priority).toBe(true);
+  });
+
+  it('shows no photo on a course without one', async () => {
+    api.getCourse.mockResolvedValue({ ...courseFinished, id: 'orphan' });
+    const [hero] = named(await courseTree('orphan'), 'Hero');
+    expect(hero?.props.background).toBeUndefined();
+  });
+
+  it('shows no photo on the courses and schedule pages', async () => {
+    expect(named(await coursesTree(), 'Hero')[0]?.props.background).toBeUndefined();
+    expect(named(await scheduleTree(), 'Hero')[0]?.props.background).toBeUndefined();
   });
 });

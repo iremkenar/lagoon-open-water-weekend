@@ -16,6 +16,9 @@ vi.mock('next/navigation', () => ({
 }));
 
 import ResultsPage, { generateMetadata as resultsMetadata } from './app/[locale]/results/page';
+import PhotoCreditsPage, {
+  generateMetadata as photoCreditsMetadata,
+} from './app/[locale]/photo-credits/page';
 import StartListsPage, {
   generateMetadata as startListsMetadata,
 } from './app/[locale]/start-lists/page';
@@ -44,6 +47,11 @@ describe.each(pages)('the %s page', (_name, render) => {
     expect(named(tree, 'CourseSections')).toHaveLength(1);
     expect(named(tree, 'SyntheticNote')).toHaveLength(0);
     expect(named(tree, 'ResultsLegend')).toHaveLength(0);
+  });
+
+  it('has no photo in its header', async () => {
+    const tree = elementsOf(await render('en'));
+    expect(named(tree, 'Hero')[0]?.props.background).toBeUndefined();
   });
 
   it('streams the course sections behind a skeleton', async () => {
@@ -88,5 +96,32 @@ describe('the start lists page', () => {
     const metadata = await startListsMetadata({ params: Promise.resolve({ locale: 'tr' }) });
     expect(metadata.title).toBe('Başlangıç listeleri');
     expect(metadata.alternates?.canonical).toBe('https://lagoon.example/tr/start-lists');
+  });
+});
+
+describe('the photo credits page', () => {
+  it.each(['de', 'EN', ''])('answers 404 for the locale "%s"', async (locale) => {
+    await expect(PhotoCreditsPage({ params: Promise.resolve({ locale }) })).rejects.toBe(
+      notFoundSignal,
+    );
+  });
+
+  it('has a compact hero titled Photo credits, the credits list and no photo', async () => {
+    const tree = elementsOf(await PhotoCreditsPage({ params: Promise.resolve({ locale: 'en' }) }));
+    const [hero] = named(tree, 'Hero');
+    expect(hero?.props.title).toBe('Photo credits');
+    expect(hero?.props.compact).toBe(true);
+    expect(hero?.props.background).toBeUndefined();
+    expect(named(tree, 'PhotoCredits')[0]?.props.locale).toBe('en');
+  });
+
+  it('has the Turkish title and metadata with both alternates', async () => {
+    const tree = elementsOf(await PhotoCreditsPage({ params: Promise.resolve({ locale: 'tr' }) }));
+    expect(named(tree, 'Hero')[0]?.props.title).toBe('Fotoğraf kaynakları');
+    const metadata = await photoCreditsMetadata({ params: Promise.resolve({ locale: 'tr' }) });
+    expect(metadata.alternates?.canonical).toBe('https://lagoon.example/tr/photo-credits');
+    expect(metadata.alternates?.languages).toMatchObject({
+      en: 'https://lagoon.example/en/photo-credits',
+    });
   });
 });
