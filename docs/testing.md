@@ -23,7 +23,7 @@ A change starts with a test at the lowest layer that can fail for the right reas
 
 Two practices keep the browser layer honest:
 
-- A test that measures something has a negative control, which breaks the thing on purpose and expects the measurement to fail. The map pixel test does this with a hidden backdrop and a removed outline ([`map-pixels.spec.ts`](../e2e/map-pixels.spec.ts)).
+- A test that measures something has a negative control, which breaks the thing on purpose and expects the measurement to fail. The map pixel test has two controls, a hidden backdrop in the dark theme and a removed outline, which prove that the photo brightness check and the outline width check can fail. The other checks (route contrast, marker contrast) have no control yet ([`map-pixels.spec.ts`](../e2e/map-pixels.spec.ts)).
 - Waits are conditions, not fixed delays, and retries are off, so a flaky test shows up as a failure.
 
 ## Commands
