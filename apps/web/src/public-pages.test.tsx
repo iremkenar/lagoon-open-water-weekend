@@ -261,7 +261,7 @@ describe('page titles and metadata', () => {
   it('keeps search engines out unless indexing is on', async () => {
     expect((await scheduleMetadata(params('en'))).robots).toEqual({ index: false, follow: false });
     process.env.ALLOW_INDEXING = '1';
-    expect((await scheduleMetadata(params('en'))).robots).toEqual({ index: true, follow: true });
+    expect(await scheduleMetadata(params('en'))).not.toHaveProperty('robots');
   });
 
   it('answers 404 for an unsupported locale or an unknown course', async () => {

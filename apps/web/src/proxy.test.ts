@@ -106,3 +106,12 @@ describe('proxy matcher', () => {
     expect(matcher.test(path)).toBe(false);
   });
 });
+
+describe('alternate links', () => {
+  it.each(['/en', '/tr/results', '/en/courses/3km'])(
+    'sends no Link header for %s, so hreflang comes only from the page metadata',
+    (path) => {
+      expect(proxy(request(path)).headers.get('link')).toBeNull();
+    },
+  );
+});

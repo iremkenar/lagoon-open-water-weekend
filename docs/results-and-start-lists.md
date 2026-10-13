@@ -20,7 +20,7 @@ browser -> apps/web (server components) -> apps/api (tRPC) -> store
 | Procedure | Kinds | Meaning |
 | --- | --- | --- |
 | `results.standings` | `notStarted`, `timed`, `untimed`, `teams` | Results of a course, or the reason there are none yet |
-| `startList.byCourse` | `unpublished`, `published`, `teams` | Entrants of a course, or the time they will be published |
+| `startList.byCourse` | `unpublished`, `published`, `teams` | Entrants of a course, or the time they will be published; the relay is always `teams`, before and after the publication time |
 
 An unknown course answers `NOT_FOUND` from both procedures.
 
@@ -38,7 +38,7 @@ Names must not reach a page before their time, not even in the page source, so t
 - **Timed courses** (1.5 km, 3 km, 6 km): a table with rank, bib, name, age group, time and time behind. Finishers come first, then the others in the order DNF, OTL, DSQ, DNS. Times read `m:ss` or `h:mm:ss`, and the time behind reads `+m:ss`; the winner has no time behind. Equal times share a rank, and the next rank is skipped.
 - **Medals and plaques.** The top three of each age group carry the word "Medal", and the top three overall carry "Plaque", next to the name, as the classification logic computes them ([classification flow](diagrams/classification-flow.md)). With equal times at third place, more than three can be marked.
 - **The kids' fun swim** is untimed. It has its own finisher list with bib, name and age group in bib order, and no time, rank or status ([decision 0022](decisions/0022-untimed-finisher-list-as-a-separate-type.md)). The finished-needs-a-time rule of timed results is unchanged.
-- **The relay** has no table. Each page says "Team results for the relay are not part of this demo." (and the same for start lists).
+- **The relay** has no table. Each page says "Team results for the relay are not part of this demo." (and the same for start lists, whether or not the start lists have been published yet).
 - **Age groups** are stored as `W 25-29` or `M 25-29`; the pages show `W` and `M` in English and `K` and `E` (Kadın, Erkek) in Turkish.
 
 ## Status codes

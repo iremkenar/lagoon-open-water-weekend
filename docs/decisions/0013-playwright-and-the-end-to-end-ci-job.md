@@ -22,6 +22,9 @@ Run Chromium only, with `retries: 0` and `forbidOnly` in CI. Playwright starts t
 - Bad: Chromium only, so no cross-browser coverage.
 - Bad: local timings are 9 s for `npm ci`, 3.9 s for a web build and 7.5 to 10.4 s for the 39 browser tests; the job has not yet run on GitHub.
 
+## Note, 2026-10-13
+The count of 39 end-to-end tests and the timings above were true when this record was written. The suite has grown since: it was last measured at 572 tests before the current change ([continuous integration](../ci.md) has the current count and timing). The decision itself is unchanged.
+
 ## Links
 - [`playwright.config.ts`](../../playwright.config.ts), [`e2e/`](../../e2e), [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml), [`tests/ci-workflow.test.ts`](../../tests/ci-workflow.test.ts)
 - Commits `357a206`, `b664376`, `e6ecba9`, `7c10ce8`, `8347875`

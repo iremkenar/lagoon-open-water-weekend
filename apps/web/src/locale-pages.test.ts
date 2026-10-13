@@ -112,14 +112,14 @@ describe('global not-found document structure', () => {
 });
 
 describe('locale layout metadata', () => {
-  it('keeps every page, including the not-found and error pages, out of search engines unless indexing is on', async () => {
+  it('sets no robots tag, so a not-found page carries only the noindex that Next.js adds', async () => {
     delete process.env.ALLOW_INDEXING;
     const off = await layoutMetadata({ params: Promise.resolve({ locale: 'en' }) });
-    expect(off.robots).toEqual({ index: false, follow: false });
+    expect(off).not.toHaveProperty('robots');
     process.env.ALLOW_INDEXING = '1';
     process.env.SITE_URL = 'https://lagoon.example';
     const on = await layoutMetadata({ params: Promise.resolve({ locale: 'en' }) });
-    expect(on.robots).toEqual({ index: true, follow: true });
+    expect(on).not.toHaveProperty('robots');
     delete process.env.ALLOW_INDEXING;
   });
 });
