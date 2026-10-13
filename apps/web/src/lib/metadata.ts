@@ -46,6 +46,6 @@ export function pageMetadata({
         .filter((code) => code !== locale)
         .map((code) => openGraphLocale[code]),
     },
-    robots: { index: indexing, follow: indexing },
+    ...(indexing ? {} : { robots: { index: false, follow: false } }),
   };
 }
