@@ -1,6 +1,6 @@
 import { mkdirSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { setThemeCookie, type Theme } from './helpers';
 
 const courseIds = ['1500m', '3km', '6km', 'relay', 'kids'] as const;
@@ -233,6 +233,59 @@ async function measure(page: Page): Promise<Measured> {
   );
 }
 
+const minimumPhotoLuminance = 0.04;
+
+function failedChecks(result: Measured): string[] {
+  const checks: Record<string, boolean> = {
+    photoMeanLuminance: result.photoMeanLuminance > minimumPhotoLuminance,
+    routeSamples: result.routeSamples > 20,
+    routeCentreMinLuminance: result.routeCentreMinLuminance > 0.6,
+    routeMinContrast: result.routeMinContrast >= 3,
+    outlineToLine: result.outlineToLine >= 1.5,
+    pixelOutlineToLine: result.pixelOutlineToLine >= 1.5,
+    markerRays: result.markerRays > 10,
+    markerFillMinLuminance: result.markerFillMinLuminance > 0.6,
+    markerMinContrast: result.markerMinContrast >= 3,
+  };
+  return Object.entries(checks)
+    .filter(([, passed]) => !passed)
+    .map(([name]) => name);
+}
+
+async function openCourse(
+  page: Page,
+  context: BrowserContext,
+  baseURL: string | undefined,
+  { theme, width, courseId }: { theme: Theme; width: number; courseId: string },
+): Promise<void> {
+  await setThemeCookie(context, theme, baseURL ?? '');
+  await page.setViewportSize({ width, height: 800 });
+  const backdrop = page.waitForResponse((response) =>
+    response.url().endsWith('/images/map-backdrop.webp'),
+  );
+  await page.goto(`/en/courses/${courseId}`);
+  expect((await backdrop).status()).toBe(200);
+  await expect(page.locator('main svg[role="img"]')).toBeVisible();
+  await page.waitForFunction(() => {
+    const image = document.querySelector('main svg[role="img"] image') as SVGImageElement | null;
+    return image !== null && getComputedStyle(image).display !== 'none';
+  });
+}
+
+async function measureOncePhotoHasPainted(page: Page): Promise<Measured> {
+  let result = await measure(page);
+  await expect
+    .poll(
+      async () => {
+        result = await measure(page);
+        return result.photoMeanLuminance;
+      },
+      { timeout: 10_000, message: 'the backdrop photo has not painted' },
+    )
+    .toBeGreaterThan(minimumPhotoLuminance);
+  return result;
+}
+
 for (const theme of themes) {
   for (const width of widths) {
     for (const courseId of courseIds) {
@@ -241,40 +294,44 @@ for (const theme of themes) {
         context,
         baseURL,
       }) => {
-        await setThemeCookie(context, theme as Theme, baseURL ?? '');
-        await page.setViewportSize({ width, height: 800 });
-        const backdrop = page.waitForResponse((response) =>
-          response.url().endsWith('/images/map-backdrop.webp'),
-        );
-        await page.goto(`/en/courses/${courseId}`);
-        expect((await backdrop).status()).toBe(200);
-        const svg = page.locator('main svg[role="img"]');
-        await expect(svg).toBeVisible();
-        await page.waitForFunction(() => {
-          const image = document.querySelector(
-            'main svg[role="img"] image',
-          ) as SVGImageElement | null;
-          return image !== null && getComputedStyle(image).display !== 'none';
-        });
-        await page.waitForTimeout(500);
+        await openCourse(page, context, baseURL, { theme, width, courseId });
 
-        const result = await measure(page);
+        const result = await measureOncePhotoHasPainted(page);
         mkdirSync(reportDir, { recursive: true });
         writeFileSync(
           join(reportDir, `${theme}-${width}-${courseId}.json`),
           JSON.stringify(result),
         );
 
-        expect(result.photoMeanLuminance).toBeGreaterThan(0.04);
-        expect(result.routeSamples).toBeGreaterThan(20);
-        expect(result.routeCentreMinLuminance).toBeGreaterThan(0.6);
-        expect(result.routeMinContrast).toBeGreaterThanOrEqual(3);
-        expect(result.outlineToLine).toBeGreaterThanOrEqual(1.5);
-        expect(result.pixelOutlineToLine).toBeGreaterThanOrEqual(1.5);
-        expect(result.markerRays).toBeGreaterThan(10);
-        expect(result.markerFillMinLuminance).toBeGreaterThan(0.6);
-        expect(result.markerMinContrast).toBeGreaterThanOrEqual(3);
+        expect(failedChecks(result)).toEqual([]);
       });
     }
   }
 }
+
+test.describe('negative controls: the measurement must fail when the map is broken', () => {
+  const setup = { theme: 'light', width: 1280, courseId: '3km' } as const;
+
+  test('fails with the backdrop photo hidden in the dark theme', async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await openCourse(page, context, baseURL, { ...setup, theme: 'dark' });
+    await page.locator('main svg[role="img"] image').evaluate((image) => {
+      (image as SVGImageElement).style.display = 'none';
+    });
+    expect(failedChecks(await measure(page))).toContain('photoMeanLuminance');
+  });
+
+  test('fails with the dark outline removed from the route', async ({ page, context, baseURL }) => {
+    await openCourse(page, context, baseURL, setup);
+    await measureOncePhotoHasPainted(page);
+    await page.locator('main svg[role="img"] path[data-outline]').evaluateAll((outlines) => {
+      for (const outline of outlines) (outline as SVGPathElement).style.display = 'none';
+    });
+    const failures = failedChecks(await measure(page));
+    expect(failures.length).toBeGreaterThan(0);
+    expect(failures).toContain('pixelOutlineToLine');
+  });
+});
