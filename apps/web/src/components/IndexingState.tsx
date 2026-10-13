@@ -2,7 +2,7 @@
 
 import { createContext, useContext, type ReactNode } from 'react';
 
-const IndexingContext = createContext(false);
+const IndexingContext = createContext(true);
 
 export function IndexingProvider({
   indexing,

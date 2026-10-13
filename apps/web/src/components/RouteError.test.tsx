@@ -117,8 +117,8 @@ describe('RouteError robots tag', () => {
     expect(robotsTags()).toEqual([]);
   });
 
-  it('adds no tag outside a provider', () => {
+  it('adds the noindex tag outside a provider, so a missing provider never exposes an error page', () => {
     render(<RouteError error={new Error('boom')} retry={() => undefined} />);
-    expect(robotsTags()).toEqual([]);
+    expect(robotsTags().map((tag) => tag.getAttribute('content'))).toEqual(['noindex']);
   });
 });
