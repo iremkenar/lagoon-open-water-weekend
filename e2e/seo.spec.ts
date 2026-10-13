@@ -208,3 +208,14 @@ test.describe('sitemap.xml', () => {
     );
   });
 });
+
+test.describe('language alternates', () => {
+  for (const path of ['/en', '/tr', '/en/courses/3km']) {
+    test(`${path} sends no alternate Link header, so the page metadata is the only source`, async ({
+      request,
+    }) => {
+      const response = await request.get(path);
+      expect(response.headers()['link'] ?? '').not.toContain('rel="alternate"');
+    });
+  }
+});
