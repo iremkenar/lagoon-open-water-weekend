@@ -11,11 +11,6 @@ test.describe('robots.txt with indexing on', () => {
     expect(body).toContain('Sitemap: https://lagoon.example/sitemap.xml');
   });
 
-  test('lets search engines index the pages, with no robots tag to override', async ({ page }) => {
-    await page.goto('/en/schedule');
-    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
-  });
-
   test('keeps the global not-found page out of the index with a single tag', async ({ page }) => {
     for (const path of ['/en/zzz', '/foo.bar', '/xx']) {
       const response = await page.goto(path);
@@ -93,7 +88,7 @@ test.describe('with the API stopped', () => {
   });
 });
 
-test.describe('an unknown course while indexing is on', () => {
+test.describe('pages with data while indexing is on', () => {
   let api: RunningApi | undefined;
 
   test.afterEach(async () => {
@@ -101,7 +96,14 @@ test.describe('an unknown course while indexing is on', () => {
     api = undefined;
   });
 
-  test('answers 404 with a single noindex tag', async ({ page }) => {
+  test('lets search engines index a page, with no robots tag to override', async ({ page }) => {
+    api = await startApi();
+    await page.goto('/en/schedule');
+    await expect(page.locator('main section').first()).toBeVisible();
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  });
+
+  test('answers 404 for an unknown course with a single noindex tag', async ({ page }) => {
     api = await startApi();
     const response = await page.goto('/en/courses/nope');
     expect(response?.status()).toBe(404);
