@@ -36,6 +36,12 @@ describe('startList.byCourse', () => {
     expect(await at(published).startList.byCourse({ courseId: 't1' })).toEqual({ kind: 'teams' });
   });
 
+  it('says teams for a team course before the publication time too', async () => {
+    expect(await at('2027-05-26T11:59:59+03:00').startList.byCourse({ courseId: 't1' })).toEqual({
+      kind: 'teams',
+    });
+  });
+
   it('answers NOT_FOUND for an unknown course', async () => {
     await expect(at(published).startList.byCourse({ courseId: 'nope' })).rejects.toMatchObject({
       code: 'NOT_FOUND',

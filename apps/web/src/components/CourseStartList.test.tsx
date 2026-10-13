@@ -79,6 +79,13 @@ describe('CourseStartList', () => {
     );
   });
 
+  it('shows the team note for the relay in Turkish', async () => {
+    api.getStartList.mockResolvedValue({ kind: 'teams' });
+    expect((await render('tr')).body.textContent).toContain(
+      'Bayrak takım başlangıç listeleri bu demonun kapsamı dışındadır.',
+    );
+  });
+
   it('says so when a published list is empty', async () => {
     api.getStartList.mockResolvedValue({ kind: 'published', entrants: [] });
     expect((await render()).body.textContent).toContain('No entrants on this course yet');
