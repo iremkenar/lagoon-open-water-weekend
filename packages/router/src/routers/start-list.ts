@@ -23,13 +23,12 @@ export const startListRouter = router({
       const course = ctx.store.listCourses().find((c) => c.id === input.courseId);
       if (course === undefined)
         throw new TRPCError({ code: 'NOT_FOUND', message: 'Unknown course' });
+      const format = courseFormat(course);
+      if (format === 'teams') return { kind: 'teams' as const };
       const publishesAt = ctx.store.getEvent().keyDates.startListsPublished;
       if (ctx.now().getTime() < Date.parse(publishesAt))
         return { kind: 'unpublished' as const, publishesAt };
-      const format = courseFormat(course);
       switch (format) {
-        case 'teams':
-          return { kind: 'teams' as const };
         case 'timed':
         case 'untimed':
           return {
