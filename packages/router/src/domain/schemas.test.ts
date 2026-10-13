@@ -16,11 +16,11 @@ describe('resultSchema finish time rule', () => {
     expect(parsed.error?.issues[0]?.path).toEqual(['finishSeconds']);
   });
 
-  it.each(['DNF', 'DNS', 'DSQ'] as const)('accepts %s without a finish time', (status) => {
+  it.each(['DNF', 'DNS', 'DSQ', 'OTL'] as const)('accepts %s without a finish time', (status) => {
     expect(resultSchema.safeParse({ ...base, status, finishSeconds: null }).success).toBe(true);
   });
 
-  it.each(['DNF', 'DNS', 'DSQ'] as const)('rejects %s with a finish time', (status) => {
+  it.each(['DNF', 'DNS', 'DSQ', 'OTL'] as const)('rejects %s with a finish time', (status) => {
     expect(resultSchema.safeParse({ ...base, status, finishSeconds: 1800 }).success).toBe(false);
   });
 });
