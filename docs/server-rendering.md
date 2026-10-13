@@ -28,7 +28,7 @@ These files start with `'use client'`:
 | [`PathLanguageSwitch.tsx`](../apps/web/src/components/PathLanguageSwitch.tsx) | Reads the current path with `usePathname` to link to the same page in the other language |
 | [`SiteNav.tsx`](../apps/web/src/components/SiteNav.tsx) | Marks the current page from `usePathname` |
 | [`NavState.tsx`](../apps/web/src/components/NavState.tsx) | A small context that clears the current-page mark on the 404 page |
-| [`RouteError.tsx`](../apps/web/src/components/RouteError.tsx), the `error.tsx` files, [`ErrorPanel.tsx`](../packages/ui/src/components/ErrorPanel.tsx) | Next.js error boundaries must be client components; the retry button calls `router.refresh()` |
+| [`RouteError.tsx`](../apps/web/src/components/RouteError.tsx), the `error.tsx` files, [`ErrorPanel.tsx`](../packages/ui/src/components/ErrorPanel.tsx) | Next.js error boundaries must be client components; the retry button calls the `retry` function that Next.js passes to the error component, which refreshes the route and resets the boundary in one transition |
 
 The layout passes client code only the `error` messages, not the whole message file.
 
@@ -38,11 +38,30 @@ The page shell (header, title, text) is sent first, and each data section is an 
 
 ## Errors
 
-If the API fails, the route's `error.tsx` replaces the page content under the layout with a bilingual error page and a retry button, with no technical text. The course page answers 500 because nothing was sent yet; the other pages keep status 200 because their shell was already sent ([data flow](diagrams/public-pages-data-flow.md)). An unknown course or locale shows the localized not-found page.
+If the API fails, the route's `error.tsx` replaces the page content under the layout with a bilingual error page and a retry button, with no technical text. The course page answers 500 because nothing was sent yet; the other pages keep status 200 because their shell was already sent (see the table below for the robots tags) ([data flow](diagrams/public-pages-data-flow.md)). An unknown course or locale shows the localized not-found page.
 
 ## Rendering on every request
 
 The layout reads the theme cookie to put `data-theme` on the `<html>` element, which makes every page dynamic, so pages are rendered per request and static rendering is not possible with this design ([decision 0009](decisions/0009-theme-preference-cookie-and-dynamic-rendering.md)). The cost is accepted so that the first paint already has the visitor's theme.
+
+### Build check, 2026-10-13
+
+`npm run build -w @lagoon/web` with Next.js 16.4.0 lists every page, `robots.txt` and `sitemap.xml` as rendered on demand. Only `/_not-found`, the shell for the global not-found page, is static, and no page has a prerendered `.html` file. Removing `generateStaticParams` from the layout left the route table unchanged ([decision 0030](decisions/0030-no-static-params-in-the-locale-layout.md)). This covers the local production build only.
+
+## Status codes and robots tags
+
+Next.js adds its own `<meta name="robots" content="noindex">` to every not-found response and to every response with a status above 400. It does this outside the metadata, so a page that also sets robots in its metadata would carry two tags. For that reason the layout sets no robots tag, and a page sets one only while indexing is off ([decision 0018](decisions/0018-indexing-flag-and-site-url.md)). The table shows the result, measured on a production build on 2026-10-13 and checked by browser tests ([`seo.spec.ts`](../e2e/seo.spec.ts), [`without-api.spec.ts`](../e2e/without-api.spec.ts)).
+
+| Page | Status | Robots tag, indexing on | Robots tag, indexing off |
+| --- | --- | --- | --- |
+| A page with data | 200 | none, so it is indexable | `noindex, nofollow` |
+| Unknown course | 404, because the course is fetched before the first byte | `noindex` from Next.js | `noindex` from Next.js |
+| Unknown path under a language | 404 | `noindex` from Next.js | `noindex` from Next.js |
+| A path with a dot, and a path with no language (after a redirect to `/en/...`) | 404 | `noindex` from Next.js | `noindex` from Next.js |
+| Course page while the API is down | 500, because the course is fetched before the first byte | `noindex` from Next.js | `noindex` from Next.js |
+| Any other page while the API is down | 200, because the shell was already sent | `noindex` from the error component, after hydration | `noindex, nofollow` from the page metadata |
+
+The last row is a known gap. Those pages stream, so the status line is sent before the API call fails, and 200 is the only status they can honestly return. With indexing on, the server HTML of such a page is the shell with its loading skeleton and has no robots tag. The error panel and its `noindex` appear only after the browser has run the page, so a crawler that does not run scripts sees an indexable page with a skeleton. The alternative is to fetch each page's data in `generateMetadata`, as the course page does, which gives a real 500 and Next.js's own `noindex` in the HTML, at the cost of sending nothing until the API has answered.
 
 ## How a hydration mismatch arises, and how this code avoids it
 

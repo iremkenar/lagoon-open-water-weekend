@@ -17,7 +17,7 @@ flowchart LR
     robots --> rules["Disallow everything unless ALLOW_INDEXING is 1"]
 ```
 
-Every address comes from `SITE_URL`, never from the request, and indexing stays off unless `ALLOW_INDEXING` is `1`: `robots.txt` then disallows everything and the head carries `noindex`. Course titles and descriptions come from the API, page titles from the message files, and the structured data is escaped before it is written into the page.
+Every address comes from `SITE_URL`, never from the request, and indexing stays off unless `ALLOW_INDEXING` is `1`: `robots.txt` then disallows everything and the head of each page carries `noindex, nofollow`. With indexing on, a page carries no robots tag, and a not-found or error page carries a single `noindex`. Course titles and descriptions come from the API, page titles from the message files, and the structured data is escaped before it is written into the page.
 
 Source files:
 

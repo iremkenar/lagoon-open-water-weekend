@@ -25,7 +25,7 @@ sequenceDiagram
             W-->>B: route error page replaces the page content under the header, status stays 200
         end
     end
-    B->>W: Try again (router.refresh)
+    B->>W: Try again (retry: refresh and reset)
     Note over B,W: a new request, so a new set of API calls
 ```
 
