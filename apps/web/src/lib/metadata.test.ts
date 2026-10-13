@@ -74,12 +74,12 @@ describe('pageMetadata', () => {
     expect((meta.openGraph as Record<string, unknown>).title).toBe('Lagoon Open Water Weekend');
   });
 
-  it('asks search engines to stay away unless indexing is on', () => {
+  it('asks search engines to stay away while indexing is off', () => {
     expect(pageMetadata(input).robots).toEqual({ index: false, follow: false });
-    expect(pageMetadata({ ...input, indexing: true }).robots).toEqual({
-      index: true,
-      follow: true,
-    });
+  });
+
+  it('adds no robots tag when indexing is on, so error pages can add their own noindex', () => {
+    expect(pageMetadata({ ...input, indexing: true })).not.toHaveProperty('robots');
   });
 
   it('adds no image to the metadata at all', () => {

@@ -16,6 +16,7 @@ vi.mock('next-intl', () => ({
 }));
 vi.mock('next/navigation', () => ({ useRouter: () => ({ refresh }) }));
 
+import { IndexingProvider } from './IndexingState';
 import { RouteError } from './RouteError';
 
 beforeEach(() => {
@@ -96,5 +97,32 @@ describe('RouteError', () => {
     await userEvent.setup().click(screen.getByRole('button', { name: 'Try again' }));
     expect(refresh).toHaveBeenCalledTimes(1);
     expect(reset).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('RouteError robots tag', () => {
+  const robotsTags = () => [...document.head.querySelectorAll('meta[name="robots"]')];
+
+  it('asks search engines not to index the error page when indexing is on', () => {
+    render(
+      <IndexingProvider indexing>
+        <RouteError error={new Error('boom')} reset={() => undefined} />
+      </IndexingProvider>,
+    );
+    expect(robotsTags().map((tag) => tag.getAttribute('content'))).toEqual(['noindex']);
+  });
+
+  it('adds no tag when indexing is off, because the page metadata already says noindex', () => {
+    render(
+      <IndexingProvider indexing={false}>
+        <RouteError error={new Error('boom')} reset={() => undefined} />
+      </IndexingProvider>,
+    );
+    expect(robotsTags()).toEqual([]);
+  });
+
+  it('adds no tag outside a provider', () => {
+    render(<RouteError error={new Error('boom')} reset={() => undefined} />);
+    expect(robotsTags()).toEqual([]);
   });
 });

@@ -28,14 +28,24 @@ test('the not-found page has exactly one title', async ({ page }) => {
   await expect(page.locator('head title')).toHaveCount(1);
 });
 
-test('the not-found page asks search engines to stay away while indexing is off', async ({
-  page,
-}) => {
-  await page.goto('/en/courses/nope');
-  await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
-    'content',
-    'noindex, nofollow',
-  );
+test.describe('one robots tag per page while indexing is off', () => {
+  const pages = [
+    ['a course page', '/en/courses/3km', 200, 'noindex, nofollow'],
+    ['an unknown course', '/en/courses/nope', 404, 'noindex'],
+    ['an unknown page under a language', '/en/zzz', 404, 'noindex'],
+    ['a path with a dot, outside the proxy', '/foo.bar', 404, 'noindex'],
+    ['an unknown language, after the redirect', '/xx', 404, 'noindex'],
+  ] as const;
+
+  for (const [name, path, status, content] of pages) {
+    test(`${name} answers ${status} with a single robots tag: ${content}`, async ({ page }) => {
+      const response = await page.goto(path);
+      expect(response?.status()).toBe(status);
+      const tags = page.locator('meta[name="robots"]');
+      await expect(tags).toHaveCount(1);
+      await expect(tags).toHaveAttribute('content', content);
+    });
+  }
 });
 
 async function metaContent(page: Page, selector: string): Promise<string | null> {

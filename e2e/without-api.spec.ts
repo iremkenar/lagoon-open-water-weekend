@@ -11,12 +11,19 @@ test.describe('robots.txt with indexing on', () => {
     expect(body).toContain('Sitemap: https://lagoon.example/sitemap.xml');
   });
 
-  test('lets search engines index the pages', async ({ page }) => {
+  test('lets search engines index the pages, with no robots tag to override', async ({ page }) => {
     await page.goto('/en/schedule');
-    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
-      'content',
-      'index, follow',
-    );
+    await expect(page.locator('meta[name="robots"]')).toHaveCount(0);
+  });
+
+  test('keeps the global not-found page out of the index with a single tag', async ({ page }) => {
+    for (const path of ['/en/zzz', '/foo.bar', '/xx']) {
+      const response = await page.goto(path);
+      expect(response?.status(), path).toBe(404);
+      const tags = page.locator('meta[name="robots"]');
+      await expect(tags, path).toHaveCount(1);
+      await expect(tags, path).toHaveAttribute('content', 'noindex');
+    }
   });
 });
 
@@ -53,15 +60,16 @@ test.describe('with the API stopped', () => {
     });
   }
 
-  test('keeps the error page indexable-state consistent with the flag', async ({ page }) => {
-    await page.goto('/en/courses');
-    await expect(
-      page.getByRole('heading', { level: 1, name: 'Something went wrong' }),
-    ).toBeVisible();
-    await expect(page.locator('meta[name="robots"]').first()).toHaveAttribute(
-      'content',
-      'index, follow',
-    );
+  test('keeps every error page out of the index with a single noindex tag, though indexing is on', async ({
+    page,
+  }) => {
+    for (const path of ['/en', '/tr/courses', '/en/schedule', '/en/results', '/en/courses/3km']) {
+      await page.goto(path);
+      await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+      const tags = page.locator('meta[name="robots"]');
+      await expect(tags, path).toHaveCount(1);
+      await expect(tags, path).toHaveAttribute('content', 'noindex');
+    }
   });
 
   test('answers 500 for a course page, which waits for its data, and keeps 200 for the pages that stream', async ({
@@ -82,6 +90,24 @@ test.describe('with the API stopped', () => {
     ).toBeVisible();
     const text = (await page.locator('main').innerText()).toLowerCase();
     expect(text).not.toMatch(/econnrefused|fetch failed|trpc|stack|127\.0\.0\.1/);
+  });
+});
+
+test.describe('an unknown course while indexing is on', () => {
+  let api: RunningApi | undefined;
+
+  test.afterEach(async () => {
+    await api?.stop();
+    api = undefined;
+  });
+
+  test('answers 404 with a single noindex tag', async ({ page }) => {
+    api = await startApi();
+    const response = await page.goto('/en/courses/nope');
+    expect(response?.status()).toBe(404);
+    const tags = page.locator('meta[name="robots"]');
+    await expect(tags).toHaveCount(1);
+    await expect(tags).toHaveAttribute('content', 'noindex');
   });
 });
 
