@@ -1,0 +1,52 @@
+# Testing
+
+## Overview
+
+The tests form a pyramid: many fast tests in Node at the bottom, fewer component tests in jsdom in the middle, and a smaller set of browser tests against production builds at the top. A lower layer finds a problem sooner and more cheaply, so a rule is tested at the lowest layer that can show it. A higher layer is used only for what the lower ones cannot see: a real browser, real HTTP, real pixels.
+
+[Diagram](diagrams/test-pyramid.md).
+
+## The layers
+
+| Layer | Runs with | Count | What it is for in this repository |
+| --- | --- | --- | --- |
+| Type tests | `tsc`, started by Vitest | 4 files | The API contract that the web app and the CMS depend on. A change to a procedure's input or output that breaks a caller fails to compile ([tRPC](trpc.md)) |
+| Unit, procedure, settings and workflow tests | Vitest, Node | 862 tests in 61 files | The domain rules (ranking, statuses, age groups, zoned times, course status), the router procedures called through `createCaller` with a fixed clock, the API settings, the metadata, sitemap and structured data builders, the message files, and tests that parse the CI workflow and check the architecture rules |
+| Component and page tests | Vitest, jsdom, Testing Library | 512 tests in 39 files | What a component or a page renders for given data, in both languages: tables, notes, headings, the error panel, focus handling and metadata. Server components are called as functions with a stubbed API |
+| Browser tests | Playwright, Chromium, against `next build` output | 583 tests in 15 files | What only a browser shows: redirects, cookies, response status and headers, the head of the served page, computed styles, measured text contrast and map pixels, keyboard focus, 360 px overflow, console errors and accessibility scans with axe |
+
+The browser tests run as four Playwright projects against four servers: the site with a fixed API clock (533 tests), the site with no API behind it (24), the site with an early API clock (16) and the CMS (10). The split lets one test run with indexing on and the API stopped, and another before the start lists are published, without changing the same server.
+
+## How a rule is tested
+
+A change starts with a test at the lowest layer that can fail for the right reason. The ranking logic was written test-first, with failing commits before passing ones. Other changes follow the same order where a test can fail first, and a change that a unit test cannot show gets a browser test as well. For example, the robots tag on error pages is covered twice: a unit test checks what the metadata builder returns, and a browser test counts the tags in the served page, because Next.js adds its own tag outside the metadata.
+
+Two practices keep the browser layer honest:
+
+- A test that measures something has a negative control, which breaks the thing on purpose and expects the measurement to fail. The map pixel test does this with a hidden backdrop and a removed outline ([`map-pixels.spec.ts`](../e2e/map-pixels.spec.ts)).
+- Waits are conditions, not fixed delays, and retries are off, so a flaky test shows up as a failure.
+
+## Commands
+
+| Command | What it runs |
+| --- | --- |
+| `npm test` | Every Vitest test and type test |
+| `npm run test:coverage` | The same with `v8` coverage over every `src` file in `apps` and `packages`, including files no test imports |
+| `npm run test:e2e:full` | Builds the web app and the CMS, then runs all Playwright projects |
+
+## Measured results
+
+Measured on 2026-10-13 on Node 24 with the commands above:
+
+- `npx vitest run`: 100 test files and 1374 tests pass with no type errors.
+- `npx vitest run --coverage`: statements 94.51% (931/985), branches 90.70% (527/581), functions 97.59% (324/332), lines 95.30% (832/873), over all `src` files.
+- `npx playwright test --list`: 583 tests (533, 24, 16 and 10 per project).
+
+The CI workflow runs these checks on every pull request ([continuous integration](ci.md)).
+
+## Limitations and known gaps
+
+- Chromium only, so there is no cross-browser coverage.
+- Coverage is a measure of lines run, not of rules checked. Several folders are well below the total, for example `apps/web/src/i18n` and the CMS, and the README lists the files at 0%.
+- The load test of the API and the WebSocket server that the plan calls for does not exist yet. It belongs with the realtime server, which is not built.
+- The browser tests cannot show how search engines or social platforms treat a page. They check what the server sends.
