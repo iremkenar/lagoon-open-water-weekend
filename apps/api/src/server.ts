@@ -1,31 +1,81 @@
-import type { Server } from 'node:http';
+import { createServer, type Server } from 'node:http';
 import { appRouter, type Store } from '@lagoon/router';
-import { createHTTPServer } from '@trpc/server/adapters/standalone';
+import { createHTTPHandler } from '@trpc/server/adapters/standalone';
 import { setTimeout as sleep } from 'node:timers/promises';
+import { createAuthHandler, isAuthPath } from './auth';
+import { isSafeMethod, violatesCsrfRule } from './csrf';
+import { clientKey, createRateLimiter } from './rate-limit';
+import { resolveSession } from './session';
+import { createTokenService } from './tokens';
+
+export interface RateLimitSetting {
+  limit: number;
+  windowMs: number;
+}
 
 export interface ApiServerOptions {
-  now?: Date;
-  delayMs?: number;
-  operatorToken?: string;
+  now?: Date | undefined;
+  delayMs?: number | undefined;
+  operatorToken?: string | undefined;
+  jwtSecret?: string | undefined;
+  trustProxy?: boolean | undefined;
+  allowedOrigins?: readonly string[] | undefined;
+  rateLimits?: { auth?: RateLimitSetting; mutation?: RateLimitSetting } | undefined;
 }
 
-function bearerToken(header: string | undefined): string | null {
-  const match = /^Bearer (\S+)$/.exec(header ?? '');
-  return match?.[1] ?? null;
-}
+const defaultAuthLimit: RateLimitSetting = { limit: 10, windowMs: 60_000 };
+const defaultMutationLimit: RateLimitSetting = { limit: 60, windowMs: 60_000 };
 
 export function createApiServer(store: Store, options: ApiServerOptions = {}): Server {
-  const { now, delayMs = 0, operatorToken } = options;
-  return createHTTPServer({
+  const { now, delayMs = 0, operatorToken, jwtSecret, trustProxy = false } = options;
+  const allowedOrigins = options.allowedOrigins ?? [];
+  const tokens =
+    jwtSecret === undefined
+      ? undefined
+      : createTokenService({ secret: jwtSecret, now: () => new Date() });
+  const authLimiter = createRateLimiter({
+    ...(options.rateLimits?.auth ?? defaultAuthLimit),
+    now: Date.now,
+  });
+  const mutationLimiter = createRateLimiter({
+    ...(options.rateLimits?.mutation ?? defaultMutationLimit),
+    now: Date.now,
+  });
+
+  const handleTrpc = createHTTPHandler({
     router: appRouter,
     createContext: async ({ req }) => {
       if (delayMs > 0) await sleep(delayMs);
       return {
         store,
         now: () => now ?? new Date(),
-        operatorToken: operatorToken ?? null,
-        requestToken: bearerToken(req.headers.authorization),
+        session: await resolveSession(req, { tokens, operatorToken }),
       };
     },
+  });
+  const handleAuth = createAuthHandler({ tokens, trustProxy });
+
+  return createServer((req, res) => {
+    const auth = isAuthPath(req.url);
+    const limiter = auth ? authLimiter : isSafeMethod(req.method) ? null : mutationLimiter;
+    const verdict = limiter?.take(clientKey(req, trustProxy));
+    if (verdict !== undefined && !verdict.allowed) {
+      res
+        .writeHead(429, { 'retry-after': String(verdict.retryAfterSeconds) })
+        .end('Too many requests');
+      return;
+    }
+    if (violatesCsrfRule(req, allowedOrigins)) {
+      res.writeHead(403).end('Cross-origin request refused');
+      return;
+    }
+    if (auth) {
+      handleAuth(req, res).catch(() => {
+        if (!res.headersSent) res.writeHead(500);
+        res.end();
+      });
+      return;
+    }
+    handleTrpc(req, res);
   });
 }

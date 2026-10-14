@@ -89,7 +89,7 @@ describe('role checks over HTTP', () => {
   });
 
   it('refuses the operator token when none is configured', async () => {
-    const url = await start({ operatorToken: undefined as unknown as string });
+    const url = await start({ operatorToken: undefined });
     const response = await fetch(`${url}/editor.entrants`, {
       headers: { authorization: `Bearer ${operatorToken}` },
     });
@@ -259,7 +259,7 @@ describe('auth routes', () => {
   });
 
   it('answers 503 when no secret is configured', async () => {
-    const url = await start({ jwtSecret: undefined as unknown as string });
+    const url = await start({ jwtSecret: undefined });
     expect((await fetch(`${url}/auth/session`)).status).toBe(503);
   });
 });
