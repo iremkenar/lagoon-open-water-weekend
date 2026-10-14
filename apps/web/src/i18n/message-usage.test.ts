@@ -27,7 +27,7 @@ const source = sourceFiles(srcRoot)
   .map((file) => readFileSync(file, 'utf8'))
   .join('\n');
 const usedKeys = new Set(
-  [...source.matchAll(/\bt(?:\.rich)?\(\s*'([\w.]+)'\s*[,)]/g)].map((m) => m[1] ?? ''),
+  [...source.matchAll(/\bt(?:\.rich|\.raw)?\(\s*'([\w.]+)'\s*[,)]/g)].map((m) => m[1] ?? ''),
 );
 const definedKeys = flatten(en);
 const readDirectly = /^(notFound|timeZones)\./;

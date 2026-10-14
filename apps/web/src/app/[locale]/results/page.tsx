@@ -6,9 +6,11 @@ import { notFound } from 'next/navigation';
 import { Suspense } from 'react';
 import { CourseSections } from '../../../components/CourseSections';
 import { JsonLd } from '../../../components/JsonLd';
+import { LiveRace } from '../../../components/LiveRace';
 import { PhotoBackground } from '../../../components/PhotoBackground';
 import { pageImageId } from '../../../lib/images';
 import { routing } from '../../../i18n/routing';
+import { liveOriginFrom } from '../../../lib/live-url';
 import { metadataFor } from '../../../lib/page-metadata';
 import { siteUrl } from '../../../lib/site';
 import { breadcrumbJsonLd } from '../../../lib/structured-data';
@@ -50,6 +52,25 @@ export default async function ResultsPage({ params }: ResultsProps) {
         background={<PhotoBackground imageId={pageImageId('results')} priority />}
       />
       <div className="mx-auto max-w-5xl space-y-10 px-4 py-10">
+        <LiveRace
+          origin={liveOriginFrom(process.env)}
+          labels={{
+            button: t('live.button'),
+            caption: t('live.caption'),
+            note: t('live.note'),
+            rank: t('table.rank'),
+            name: t('table.name'),
+            progress: t('live.progress'),
+            time: t('table.time'),
+            finished: t.raw('live.finished'),
+            connecting: t('live.connecting'),
+            live: t('live.live'),
+            reconnecting: t('live.reconnecting'),
+            done: t('live.done'),
+            expired: t('live.expired'),
+            failed: t('live.failed'),
+          }}
+        />
         <Suspense fallback={<Skeleton label={t('results.loading')} lines={6} />}>
           <CourseSections locale={locale} view="results" />
         </Suspense>

@@ -32,7 +32,7 @@ export interface LiveRace {
 
 export const defaultDelaysMs = [500, 1000, 2000, 4000, 8000] as const;
 
-interface Session {
+interface Connection {
   runId: string | null;
   last: number | null;
   attempt: number;
@@ -49,7 +49,7 @@ export function useLiveRace(options: UseLiveRaceOptions): LiveRace {
   const { buildUrl, createSocket = openSocket, delaysMs = defaultDelaysMs } = options;
   const [status, setStatus] = useState<RaceStatus>('idle');
   const [board, setBoard] = useState<BoardEntry[]>([]);
-  const session = useRef<Session | null>(null);
+  const session = useRef<Connection | null>(null);
   const latest = useRef({ buildUrl, createSocket, delaysMs });
   latest.current = { buildUrl, createSocket, delaysMs };
 
@@ -65,7 +65,7 @@ export function useLiveRace(options: UseLiveRaceOptions): LiveRace {
     }
   }, []);
 
-  const connect = useCallback((current: Session) => {
+  const connect = useCallback((current: Connection) => {
     const resume =
       current.runId !== null && current.last !== null
         ? { runId: current.runId, after: current.last }
@@ -123,7 +123,7 @@ export function useLiveRace(options: UseLiveRaceOptions): LiveRace {
 
   const start = useCallback(() => {
     stop();
-    const current: Session = {
+    const current: Connection = {
       runId: null,
       last: null,
       attempt: 0,

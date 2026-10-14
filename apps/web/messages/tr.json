@@ -147,6 +147,19 @@
     "teams": "Bayrak takım sonuçları bu demonun kapsamı dışındadır.",
     "empty": "Henüz sonuç yok"
   },
+  "live": {
+    "button": "Demo yarışı izle",
+    "caption": "Demo yarış: 1,5 km yüzme",
+    "note": "Simüle edilmiş bir yarış, gerçek hızın 60 katında oynatılır. Aşağıdaki sonuçlar yayımlanmış sonuçlardır.",
+    "progress": "İlerleme",
+    "finished": "{count} / {total} yüzücü bitirdi",
+    "connecting": "Demo yarışa bağlanılıyor",
+    "live": "Canlı",
+    "reconnecting": "Bağlantı koptu. Yeniden bağlanılıyor",
+    "done": "Yarış bitti",
+    "expired": "Demo sona erdi, yeniden başlatın",
+    "failed": "Demo yarışa bağlanılamadı. Aşağıdaki sonuçlar etkilenmez."
+  },
   "startLists": {
     "title": "Başlangıç listeleri",
     "lead": "Her parkura kimlerin kayıtlı olduğu, göğüs numarası sırasıyla. Listeler önemli tarihlerde belirtilen günde yayımlanır.",

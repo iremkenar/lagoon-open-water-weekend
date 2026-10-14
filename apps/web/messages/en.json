@@ -147,6 +147,19 @@
     "teams": "Team results for the relay are not part of this demo.",
     "empty": "No results yet"
   },
+  "live": {
+    "button": "Watch the demo race",
+    "caption": "Demo race: 1.5 km swim",
+    "note": "A simulated race, replayed at 60 times real speed. The results below are the published results.",
+    "progress": "Progress",
+    "finished": "{count} of {total} finished",
+    "connecting": "Connecting to the demo race",
+    "live": "Live",
+    "reconnecting": "Connection lost. Reconnecting",
+    "done": "Race finished",
+    "expired": "Demo ended, start again",
+    "failed": "Could not connect to the demo race. The results below are not affected."
+  },
   "startLists": {
     "title": "Start lists",
     "lead": "Who is entered on each course, in bib order. Lists are published on the date under key dates.",
