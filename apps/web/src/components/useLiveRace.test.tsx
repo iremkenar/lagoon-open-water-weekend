@@ -221,6 +221,19 @@ describe('useLiveRace', () => {
     expect(result.current.status).toBe('connecting');
   });
 
+  it('fails instead of hanging when the socket cannot be created', () => {
+    const { result } = renderHook(() =>
+      useLiveRace({
+        buildUrl: () => 'ws://test/',
+        createSocket: () => {
+          throw new Error('refused');
+        },
+      }),
+    );
+    act(() => result.current.start());
+    expect(result.current.status).toBe('failed');
+  });
+
   it('closes the socket and cancels a pending reconnect on unmount', () => {
     const { result, unmount } = setup();
     act(() => result.current.start());

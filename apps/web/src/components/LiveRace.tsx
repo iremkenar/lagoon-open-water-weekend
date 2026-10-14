@@ -41,21 +41,27 @@ export function LiveRace({ origin, labels }: LiveRaceProps) {
   });
   if (!supported) return null;
 
+  const busy = running.includes(status);
   const finishedCount = board.filter((entry) => entry.finishSeconds !== null).length;
   const finishedText = labels.finished
     .replace('{count}', String(finishedCount))
     .replace('{total}', String(board.length));
 
   return (
-    <section aria-label={labels.caption} className="space-y-4">
+    <div className="space-y-4">
       <p>{labels.note}</p>
-      <Button onClick={start} disabled={running.includes(status)}>
+      <Button
+        onClick={() => {
+          if (!busy) start();
+        }}
+        aria-disabled={busy}
+      >
         {labels.button}
       </Button>
-      {status !== 'idle' && <p role="status">{labels[status]}</p>}
+      <p role="status">{status === 'idle' ? '' : labels[status]}</p>
+      <p aria-live="polite">{board.length > 0 ? finishedText : ''}</p>
       {board.length > 0 && (
         <>
-          <p aria-live="polite">{finishedText}</p>
           <TableRegion caption={labels.caption}>
             {() => (
               <>
@@ -89,6 +95,6 @@ export function LiveRace({ origin, labels }: LiveRaceProps) {
           </TableRegion>
         </>
       )}
-    </section>
+    </div>
   );
 }

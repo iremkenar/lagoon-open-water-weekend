@@ -88,12 +88,20 @@ describe('LiveRace', () => {
     expect(screen.getByText('1 of 2 finished').getAttribute('aria-live')).toBe('polite');
   });
 
-  it('keeps the button disabled while the race is running', async () => {
+  it('keeps focus on the button and ignores presses while the race is running', async () => {
     render(<LiveRace origin="http://localhost:4000" labels={labels} />);
-    await userEvent.click(screen.getByRole('button', { name: 'Watch the demo race' }));
-    expect(
-      screen.getByRole('button', { name: 'Watch the demo race' }).hasAttribute('disabled'),
-    ).toBe(true);
+    const button = screen.getByRole('button', { name: 'Watch the demo race' });
+    await userEvent.click(button);
+    expect(document.activeElement).toBe(button);
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    await userEvent.click(button);
+    expect(FakeWebSocket.instances).toHaveLength(1);
+  });
+
+  it('has its status and finished-count regions in the page before they have text', () => {
+    render(<LiveRace origin="http://localhost:4000" labels={labels} />);
+    expect(screen.getByRole('status').textContent).toBe('');
+    expect(document.querySelector('[aria-live="polite"]')?.textContent).toBe('');
   });
 
   it('says the demo ended and lets the viewer start again', async () => {

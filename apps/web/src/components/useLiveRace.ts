@@ -71,7 +71,14 @@ export function useLiveRace(options: UseLiveRaceOptions): LiveRace {
         ? { runId: current.runId, after: current.last }
         : null;
     if (resume === null) current.runId = null;
-    const socket = latest.current.createSocket(latest.current.buildUrl(resume));
+    let socket: RaceSocket;
+    try {
+      socket = latest.current.createSocket(latest.current.buildUrl(resume));
+    } catch {
+      current.ended = true;
+      setStatus('failed');
+      return;
+    }
     current.socket = socket;
 
     socket.onmessage = (event) => {
