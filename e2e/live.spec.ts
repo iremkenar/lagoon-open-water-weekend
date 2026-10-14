@@ -41,7 +41,7 @@ test('a dropped connection resumes from the last update', async ({ page }) => {
   await expect.poll(() => addresses.length, { timeout: 15_000 }).toBeGreaterThanOrEqual(2);
   expect(addresses[0]).not.toContain('run=');
   expect(addresses[1]).toMatch(/[?&]run=[\w-]{8,}&after=[1-9]\d*$/);
-  await expect(page.getByRole('status')).toHaveText('Live');
+  await expect(page.getByRole('main').getByRole('status')).toHaveText('Live');
   await expect(progressOf(page, 'Swimmer 104')).not.toHaveText('0%');
 });
 
