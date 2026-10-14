@@ -2,7 +2,7 @@ import { TRPCError } from '@trpc/server';
 import { z } from 'zod';
 import type { Context } from '../context';
 import { entrantSchema, resultSchema } from '../domain';
-import { operatorProcedure, router } from '../trpc';
+import { roleProcedure, router } from '../trpc';
 
 function assertCourseExists(ctx: Context, courseId: string): void {
   if (!ctx.store.listCourses().some((c) => c.id === courseId)) {
@@ -10,14 +10,15 @@ function assertCourseExists(ctx: Context, courseId: string): void {
   }
 }
 
+const organizerOnly = roleProcedure('organizer');
+const resultEditors = roleProcedure('organizer', 'timing-operator');
+
 export const editorRouter = router({
-  entrants: operatorProcedure
+  entrants: organizerOnly
     .output(z.array(entrantSchema))
     .query(({ ctx }) => ctx.store.listEntrants()),
-  results: operatorProcedure
-    .output(z.array(resultSchema))
-    .query(({ ctx }) => ctx.store.listResults()),
-  updateEntrant: operatorProcedure
+  results: resultEditors.output(z.array(resultSchema)).query(({ ctx }) => ctx.store.listResults()),
+  updateEntrant: organizerOnly
     .input(entrantSchema)
     .output(entrantSchema)
     .mutation(({ ctx, input }) => {
@@ -27,7 +28,7 @@ export const editorRouter = router({
       }
       return input;
     }),
-  updateResult: operatorProcedure
+  updateResult: resultEditors
     .input(resultSchema)
     .output(resultSchema)
     .mutation(({ ctx, input }) => {

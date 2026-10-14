@@ -1,3 +1,4 @@
+import type { AuthSession } from './roles';
 import type { Course, Entrant, EventInfo, Result, Session, UntimedFinisher } from './domain';
 
 export interface Store {
@@ -14,6 +15,5 @@ export interface Store {
 export interface Context {
   store: Store;
   now: () => Date;
-  operatorToken?: string | null | undefined;
-  requestToken?: string | null | undefined;
+  session?: AuthSession | null | undefined;
 }

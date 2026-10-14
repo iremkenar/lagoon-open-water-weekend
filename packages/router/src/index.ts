@@ -1,6 +1,8 @@
 export { appRouter, createCaller } from './router';
 export type { AppRouter, RouterInputs, RouterOutputs } from './router';
 export type { Context, Store } from './context';
+export { roles } from './roles';
+export type { AuthSession, Role } from './roles';
 export {
   ageBands,
   ageGroupFor,
