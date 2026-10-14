@@ -38,6 +38,19 @@ describe('forwardToApi', () => {
     expect(await response.text()).toBe('{"saved":true}');
   });
 
+  it('answers 502 when the API cannot be reached', async () => {
+    const send = vi.fn<typeof fetch>(async () => {
+      throw new TypeError('fetch failed');
+    });
+    const response = await forwardToApi(
+      new Request('http://cms.test/trpc/editor.entrants'),
+      ['editor.entrants'],
+      apiUrl,
+      send,
+    );
+    expect(response.status).toBe(502);
+  });
+
   it('only ever calls the configured API host and refuses paths that could change it', async () => {
     const send = upstream();
     const request = new Request('http://cms.test/trpc/x');

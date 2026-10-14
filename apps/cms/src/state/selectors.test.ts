@@ -63,14 +63,15 @@ describe('course selectors', () => {
     expect(selectEntrantRowsForCourse(state, 'c1')).toBe(selectEntrantRowsForCourse(state, 'c1'));
   });
 
-  it('follows the course of an unsaved edit', () => {
+  it('keeps a row in its saved course while its course is being edited', () => {
     const moved = editorReducer(hydrated(), {
       type: 'fieldEdited',
       entity: 'entrant',
       bib: 1,
       changes: { courseId: 'c2' },
     });
-    expect(selectEntrantRowsForCourse(moved, 'c2').map((r) => r.id)).toEqual([1, 2]);
+    expect(selectEntrantRowsForCourse(moved, 'c1').map((r) => r.id)).toEqual([1, 3]);
+    expect(selectEntrantRowsForCourse(moved, 'c2').map((r) => r.id)).toEqual([2]);
   });
 });
 

@@ -46,6 +46,15 @@ describe('editor access', () => {
     });
   });
 
+  it.each(['test-operator', 'test-operator-token-extra'])(
+    'rejects a token that only shares a prefix with the real one (%s)',
+    async (presented) => {
+      await expect(callerWith(presented).editor.entrants()).rejects.toMatchObject({
+        code: 'UNAUTHORIZED',
+      });
+    },
+  );
+
   it('rejects every request when no operator token is configured', async () => {
     await expect(callerWith('', null).editor.entrants()).rejects.toMatchObject({
       code: 'UNAUTHORIZED',
