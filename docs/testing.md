@@ -30,25 +30,31 @@ The suites were trimmed once after they grew. Tests were removed when they polic
 
 ## Commands
 
-| Command | What it runs |
-| --- | --- |
-| `npm test` | Every Vitest test and type test |
-| `npm run test:coverage` | The same with `v8` coverage over every `src` file in `apps` and `packages`, including files no test imports |
-| `npm run test:e2e:full` | Builds the web app and the CMS, then runs all Playwright projects |
+| Command                       | What it does                                                                                                                |
+| ----------------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `npm test`                    | Runtime tests and type tests                                                                                                |
+| `npm run test:coverage`       | The same with `v8` coverage over every `src` file in `apps` and `packages`, including files no test imports                 |
+| `npm run typecheck`           | Type-checks all apps and packages                                                                                           |
+| `npm run lint`                | Runs ESLint                                                                                                                 |
+| `npm run format:check`        | Checks formatting of code and config files                                                                                  |
+| `npm run build`               | Builds both Next.js apps                                                                                                    |
+| `npm run test:e2e:full`       | Builds both apps, then runs the Playwright tests against the builds                                                         |
+| `npm run test:e2e`            | Runs the Playwright tests against existing builds (run `npm run build` first)                                               |
+| `npm run capture:screenshots` | Rebuilds the web app, starts the API and the site, and saves screenshots to `docs/media/` ([photos](images.md#screenshots)) |
 
 ## Measured results
 
-Measured on 2026-10-14 on Node 24 with the commands above:
+Measured on 2026-10-14 on Node 24.13.0 with Vitest 5.0.3:
 
-- `npx vitest run`: 122 test files and 1591 tests pass with no type errors (1086 in 79 files in the Node project, 505 in 43 files in the jsdom project).
-- `npx vitest run --coverage`: statements 94.35% (1971/2089), branches 89.66% (1145/1277), functions 94.75% (578/610), lines 95.11% (1754/1844), over all `src` files and `public/sw.js`.
-- `npx playwright test --list`: 180 tests (146, 3, 16, 4 and 11 per project).
+- `npm run test:coverage`: 122 test files and 1591 tests pass with no type errors (1086 tests in 79 files in the Node project, 505 in 43 files in the jsdom project). Coverage is over 169 files, every `src` file in `apps` and `packages` and `apps/web/public/sw.js`: statements 94.35% (1971/2089), branches 89.66% (1145/1277), functions 94.75% (578/610), lines 95.11% (1754/1844). The file count and the list below come from the `json-summary` reporter (`npx vitest run --coverage --coverage.reporter=json-summary`).
+- Sixteen files with executable lines have none covered: `apps/api/src/main.ts` (started by tests in a child process, which the coverage counters do not see), `apps/api/src/fake-oauth-provider-main.ts`, `apps/cms/src/lib/trpc.ts`, `apps/cms/src/app/page.tsx`, `apps/cms/src/app/editor/page.tsx`, `apps/cms/src/app/trpc/[...path]/route.ts`, `apps/cms/src/app/auth/[action]/route.ts`, `apps/web/src/i18n/request.ts`, `EventStructuredData.tsx` and the seven `error.tsx` files. Only the browser tests exercise them.
+- Playwright: 180 tests in Chromium against production builds (146 for the site, 3 for offline use with the service worker, 16 against a site instance with no API behind it, 4 against a site instance whose API clock is before the start lists are published, 11 for the CMS). This count is from the last full run and was not repeated for this change.
 
 The CI workflow runs these checks on every pull request ([continuous integration](ci.md)).
 
 ## Limitations and known gaps
 
 - Chromium only, so there is no cross-browser coverage.
-- Coverage is a measure of lines run, not of rules checked. Several folders are well below the total, for example `apps/web/src/i18n` and the CMS, and the README lists the files at 0%.
+- Coverage is a measure of lines run, not of rules checked. Several folders are well below the total, for example `apps/web/src/i18n` and the CMS, and the files at 0% are listed under measured results.
 - There is no load test of the API or the WebSocket server and no latency measurement. The realtime piece skipped them by decision ([realtime](realtime.md)).
 - The browser tests cannot show how search engines or social platforms treat a page. They check what the server sends.

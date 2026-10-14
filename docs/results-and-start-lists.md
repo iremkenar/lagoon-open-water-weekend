@@ -68,7 +68,7 @@ JWT_SECRET=fake-local-secret-fake-local-secret TEST_CONTROLS=1 NOW=2027-05-30T11
 - Component tests render each kind in both languages ([`CourseResults.test.tsx`](../apps/web/src/components/CourseResults.test.tsx), [`CourseStartList.test.tsx`](../apps/web/src/components/CourseStartList.test.tsx), [`ResultsTable.test.tsx`](../packages/ui/src/components/ResultsTable.test.tsx)).
 - Browser tests ([`results.spec.ts`](../e2e/results.spec.ts), [`early-clock.spec.ts`](../e2e/early-clock.spec.ts), [`without-api.spec.ts`](../e2e/without-api.spec.ts)) check the tables, the shared ranks, the awards in words, the hidden status codes, the footer notices, the unpublished state with a second API running an early clock, the kids' list with a later clock, axe scans in three themes and two languages, 360 px with no horizontal scroll, the table region scrolling by keyboard, the sticky header, the single outer border, and the error page with the API stopped. [`console.spec.ts`](../e2e/console.spec.ts) checks that no page logs a console error or a hydration warning.
 
-Measured numbers are in the [README](../README.md#testing).
+Measured numbers are in [testing](testing.md#measured-results).
 
 ## Limitations and known gaps
 

@@ -69,6 +69,12 @@ An in-memory fixed window ([`rate-limit.ts`](../apps/api/src/rate-limit.ts)) all
 - Only the organizer role can sign in, from an allowlist of logins.
 - The public site has no sign-in, nonce policy or added headers.
 
+## Screenshot
+
+![The editor page for a visitor login, with the message that the account is not on the organizer list and a Sign in button](media/visitor-refused.png)
+
+A visitor login is refused.
+
 ## OWASP Top 10 (2021)
 
 | Item | Status here |
