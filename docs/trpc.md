@@ -93,11 +93,11 @@ What the tests cover:
 
 Further tests added with the public pages: the router tests cover `event.get`, `courses.list` and `courses.byId` (including `NOT_FOUND` and the three course states for a fixed clock), the API tests start the server with a fixed clock and a delay and check that a clock sent by the caller is ignored, and the settings tests check every `NOW`, delay and `TEST_CONTROLS` message.
 
-Measured results (2026-10-12, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
+Measured results (2026-10-14, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
-- 100 test files, 1363 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 123 files): statements 94.30% (928/984), branches 90.62% (522/576), functions 96.99% (323/333), lines 95.18% (830/872).
-- Files with executable lines and none covered: twelve, listed in the [README](../README.md#testing). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
+- 99 test files, 1297 tests, all passing, no type errors.
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 141 files): statements 93.16% (1186/1273), branches 89.05% (659/740), functions 94.23% (409/434), lines 93.98% (1062/1130).
+- Files with executable lines and none covered: fourteen, listed in the [README](../README.md#testing). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
 - The remaining gaps in the domain code are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch in `non-finishers.ts`, which is never reached because finished results are filtered out first.
 
 ## Limitations and known gaps
