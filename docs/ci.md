@@ -64,7 +64,7 @@ Requiring the checks before merging is a repository setting, not part of the wor
 A workflow file cannot be unit tested, so it is verified by running it.
 
 - **Local run of the same commands.** On Node 24.13.0, on 2026-10-13, `format:check`, `lint`, `typecheck`, `test:coverage`, `build` and `test:e2e:full` exited with status 0.
-- **Coverage, re-measured on 2026-10-14.** 122 test files and 1591 tests pass with no type errors. Statements 94.35% (1971/2089), branches 89.66% (1145/1277), functions 94.75% (578/610), lines 95.11% (1754/1844), over the 169 files matched by the `coverage.include` patterns, including files no test imports. The README lists the files at 0%.
+- **Coverage, re-measured on 2026-10-14.** 122 test files and 1591 tests pass with no type errors. Statements 94.35% (1971/2089), branches 89.66% (1145/1277), functions 94.75% (578/610), lines 95.11% (1754/1844), over the 169 files matched by the `coverage.include` patterns, including files no test imports. The files at 0% are listed in [testing](testing.md#measured-results).
 - **Browser tests.** 180 Playwright tests passed in Chromium (146 for the site, 3 for offline use, 16 with no API behind the site, 4 with an early API clock, 11 for the CMS) against production builds, in 56.7 seconds after the builds. The text contrast over the photos and the pixel measurement of the map routes run on a sample of pages.
 - **Timing of the end-to-end steps.** Measured locally in a clean clone with a warm npm cache: `npm ci` 9 s, the web build 3.9 s, and a cold browser download 35 s. For comparison, the `checks` steps took 1.6 s (format), 6.3 s (lint), 3.0 s (type check), 12.9 s (tests with coverage) and 9.0 s (build). These are laptop numbers. The job has not run on GitHub yet, so its duration on a hosted runner is unmeasured; it runs in parallel with the `checks` jobs.
 - **Workflow structure.** The workflow test parses the YAML. Swapping the cache-hit conditions, or removing the failure condition from the upload step, each made it fail, and both changes were reverted.
@@ -75,7 +75,7 @@ A workflow file cannot be unit tested, so it is verified by running it.
 - The build step only confirms that the two Next.js apps compile. It does not start them, and the API has no build step because it runs from source with `tsx`.
 - Both apps render their pages on demand, because the layouts read the theme cookie. A page that fetched from the API at build time would make the build depend on a running API.
 - It does not audit dependencies. Accessibility scans with axe run as part of the browser tests, which run in Chromium only.
-- No coverage threshold is enforced. The page files and the API entry point are exercised by browser tests and a child process, which the coverage counters do not see (see the README).
+- No coverage threshold is enforced. The page files and the API entry point are exercised by browser tests and a child process, which the coverage counters do not see (see [testing](testing.md#measured-results)).
 - No workflow linter is configured, so the workflow's syntax is first validated by GitHub when a run starts.
 - Required status checks depend on a repository setting that is not stored in the repository.
 - Pinned commit SHAs do not update themselves; the actions must be bumped by hand.

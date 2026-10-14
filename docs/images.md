@@ -48,6 +48,21 @@ Routes are a white line over a wider dark outline, and the markers and the safet
 
 `next start` keeps optimised copies in `.next/cache/images`, keyed by the image address. A file replaced under the same name keeps being served from the old cache until that folder is deleted, and the tests do not notice, because they read the committed files. Delete `apps/web/.next` before a build when a photo has changed, or give the new file a new name ([decision 0028](decisions/0028-stale-optimised-images-after-a-replacement.md)).
 
+## Screenshots
+
+The home page, the 6 km course page with its map and the results page, in English, with the API running on a fixed clock (Sunday 30 May 2027, 09:30), in the default theme and in high contrast. The high-contrast theme shows no photo.
+
+|                            | 360 px                                                                                                                         | 1280 px                                                                                                                     |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------------------------------------------------- |
+| Home, default              | ![Home page at 360 px in the default theme, with a photo banner, two entry tiles and course cards](media/home-360-default.png) | ![Home page at 1280 px in the default theme](media/home-1280-default.png)                                                   |
+| Home, high contrast        | ![Home page at 360 px in the high-contrast theme, white text on black with yellow accents](media/home-360-high-contrast.png)   | ![Home page at 1280 px in the high-contrast theme](media/home-1280-high-contrast.png)                                       |
+| 6 km course, default       | ![The 6 km course page at 360 px with its map over an aerial photograph and the legend](media/course-6km-360-default.png)      | ![The 6 km course page at 1280 px with its map over an aerial photograph and the legend](media/course-6km-1280-default.png) |
+| 6 km course, high contrast | ![The 6 km course page at 360 px in high contrast, with the map as a plain diagram](media/course-6km-360-high-contrast.png)    | ![The 6 km course page at 1280 px in high contrast](media/course-6km-1280-high-contrast.png)                                |
+| Results, default           | ![The results page at 360 px with a table for each course](media/results-360-default.png)                                      | ![The results page at 1280 px with a table for each course](media/results-1280-default.png)                                 |
+| Results, high contrast     | ![The results page at 360 px in high contrast](media/results-360-high-contrast.png)                                            | ![The results page at 1280 px in high contrast](media/results-1280-high-contrast.png)                                       |
+
+Run `npm run capture:screenshots` to capture them again. Each image is cut at 1800 px of page height.
+
 ## Limitations
 
 - The photographer names for four photos and every source address were read from file names and were not checked online; the names written in the manifest for those four are the handles in their file names.

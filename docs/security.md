@@ -68,6 +68,13 @@ An in-memory fixed window ([`rate-limit.ts`](../apps/api/src/rate-limit.ts)) all
 - The rate-limit address is the first `x-forwarded-for` entry, which a client can set unless the platform in front overwrites it. With `TRUST_PROXY=1` the API must not be reachable except through the proxy.
 - Only the organizer role can sign in, from an allowlist of logins.
 - The public site has no sign-in, nonce policy or added headers.
+- The development API returns error stack traces. The API uses the tRPC standalone adapter with no error formatter, and tRPC adds `stack` to the error response unless `NODE_ENV` is `production`; `npm run demo` does not set it. A public deployment must set `NODE_ENV=production` or format errors without stacks.
+
+## Screenshot
+
+![The editor page for a visitor login, with the message that the account is not on the organizer list and a Sign in button](media/visitor-refused.png)
+
+A visitor login is refused.
 
 ## OWASP Top 10 (2021)
 

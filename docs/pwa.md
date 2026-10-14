@@ -56,6 +56,10 @@ The worker is registered only when `NODE_ENV` is `production`. In `next dev` the
 4. Switch the Network panel to Offline. The banner appears. Reload a page you opened: it renders from the cache.
 5. Switch back to online. The banner disappears.
 
+![The browser's manifest panel for the site, showing the app name, start URL, display mode and the two icons](media/pwa-manifest.png)
+
+The manifest panel in the browser's developer tools.
+
 ## Header check
 
 Measured on 2026-10-14 against `next start` on port 3000, with `curl -D -` and no redirect following:
