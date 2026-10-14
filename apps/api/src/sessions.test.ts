@@ -213,6 +213,26 @@ describe('auth routes', () => {
     expect(replay.headers.getSetCookie().every((c) => c.includes('Max-Age=0'))).toBe(true);
   });
 
+  it('ends the session of an organizer who is no longer on the allowlist', async () => {
+    const url = await start({
+      oauth: {
+        authorizeUrl: 'http://provider.test/authorize',
+        tokenUrl: 'http://provider.test/token',
+        userUrl: 'http://provider.test/user',
+        clientId: 'fake-client-id',
+        clientSecret: 'fake-client-secret',
+        redirectUri: 'http://cms.test/auth/callback',
+        organizerLogins: ['someone-else'],
+      },
+    });
+    const response = await post(`${url}/auth/refresh`, {
+      cookie: await refreshCookie(),
+      origin: cmsOrigin,
+    });
+    expect(response.status).toBe(401);
+    expect(response.headers.getSetCookie().every((c) => c.includes('Max-Age=0'))).toBe(true);
+  });
+
   it('stops a refresh from another origin', async () => {
     const url = await start();
     const response = await post(`${url}/auth/refresh`, {

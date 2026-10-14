@@ -63,7 +63,13 @@ export function createAuthHandler(options: {
         const secure = isSecureRequest(request, trustProxy);
         const presented = readCookie(request.headers.cookie, refreshCookie);
         const rotated = presented === null ? null : await tokens?.rotate(presented);
-        if (rotated === null || rotated === undefined) {
+        const stillAllowed =
+          oauth === undefined ||
+          rotated === null ||
+          rotated === undefined ||
+          rotated.session.role !== 'organizer' ||
+          oauth.organizerLogins.includes(rotated.session.login.toLowerCase());
+        if (rotated === null || rotated === undefined || !stillAllowed) {
           send(
             response,
             401,
