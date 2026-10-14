@@ -13,7 +13,11 @@ export function createRateLimiter(options: {
   const { limit, windowMs, now } = options;
   const windows = new Map<string, { startedAt: number; count: number }>();
 
+  let nextSweepAt = 0;
+
   function forgetOver(current: number): void {
+    if (current < nextSweepAt) return;
+    nextSweepAt = current + windowMs;
     for (const [key, window] of windows) {
       if (current - window.startedAt >= windowMs) windows.delete(key);
     }
@@ -23,7 +27,11 @@ export function createRateLimiter(options: {
     take(key) {
       const current = now();
       forgetOver(current);
-      const window = windows.get(key) ?? { startedAt: current, count: 0 };
+      const known = windows.get(key);
+      const window =
+        known !== undefined && current - known.startedAt < windowMs
+          ? known
+          : { startedAt: current, count: 0 };
       windows.set(key, window);
       if (window.count >= limit) {
         return {

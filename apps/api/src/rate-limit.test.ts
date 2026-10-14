@@ -29,6 +29,16 @@ describe('createRateLimiter', () => {
     expect(limiter.take('a').allowed).toBe(true);
   });
 
+  it('starts a new window for a key whose old window is over even before any sweep', () => {
+    const clock = { value: 0 };
+    const limiter = limiterAt(clock, 1);
+    limiter.take('a');
+    clock.value = 30_000;
+    limiter.take('b');
+    clock.value = 61_000;
+    expect(limiter.take('a').allowed).toBe(true);
+  });
+
   it('counts each key on its own', () => {
     const limiter = limiterAt({ value: 0 }, 1);
     limiter.take('a');
