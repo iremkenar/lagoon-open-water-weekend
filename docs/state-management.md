@@ -71,6 +71,8 @@ Open `http://localhost:3001/editor`, enter the token, pick a course, edit a row 
 - The token is one shared value sent as a bearer token over plain HTTP in the demonstration setup. It is not a login, and the security work comes later.
 - The editor lists course ids, not course names, and edits one row at a time. Two operators editing the same row are not detected.
 - An age field ignores input that is not a whole number. A finish time can be cleared, which the server rejects for a finished result.
+- Editing an entrant's course keeps the row in its saved course until the save succeeds, and then the row moves to the other course's list. Saving an entrant does not update the name or course stored on that entrant's result, because the two lists are independent records in the demonstration store.
+- The Save and Revert buttons disable themselves when there is nothing to do, which drops keyboard focus to the page. Saved rows and failures are not announced, and every failed save shows the same message.
 - The store is one object for the page and keeps its drafts while the page stays open, also after a token is rejected.
 - The devtools middleware was not run against the browser extension.
 - The editor component files are covered mostly by the browser tests, so the unit coverage of `apps/cms/src/editor` is lower than that of the state files.
