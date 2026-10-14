@@ -251,6 +251,29 @@ describe('network-first for pages', () => {
     expect((await pagesCache(storage)).entries.size).toBe(0);
   });
 
+  it('still serves the network response when saving it fails', async () => {
+    fetchMock.mockImplementation(async () => body('fresh'));
+    const storage = new FakeCacheStorage();
+    const cache = await pagesCache(storage);
+    cache.put = async () => {
+      throw new Error('quota');
+    };
+    const { dispatch } = load(fetchMock, storage);
+
+    const result = dispatch('fetch', { request: page('/en/schedule') });
+
+    expect(await (await result.response)?.text()).toBe('fresh');
+  });
+
+  it('does not save a partial response', async () => {
+    fetchMock.mockImplementation(async () => body('part', { status: 206 }));
+    const { dispatch, storage } = load(fetchMock);
+
+    await dispatch('fetch', { request: request('/images/home.webp') }).response;
+
+    expect((await staticCache(storage)).entries.size).toBe(0);
+  });
+
   it('keeps the two locales apart', async () => {
     fetchMock.mockImplementation(async (input) => body(String((input as { url: string }).url)));
     const { dispatch, storage } = load(fetchMock);
