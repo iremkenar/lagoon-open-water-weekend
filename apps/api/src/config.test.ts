@@ -5,6 +5,9 @@ import {
   maxDelayMs,
   parseDelayMs,
   parseHost,
+  parseLiveLimit,
+  defaultLiveMaxConnections,
+  defaultLiveMaxPerClient,
   parseNow,
   parsePort,
   parseTestControls,
@@ -60,6 +63,7 @@ describe('readConfig', () => {
       delayMs: 0,
       trustProxy: false,
       allowedOrigins: [],
+      live: { maxConnections: 50, maxPerClient: 3 },
     });
   });
 
@@ -70,7 +74,37 @@ describe('readConfig', () => {
       delayMs: 0,
       trustProxy: false,
       allowedOrigins: [],
+      live: { maxConnections: 50, maxPerClient: 3 },
     });
+  });
+
+  it('reads the live connection limits', () => {
+    expect(readConfig({ LIVE_MAX_CONNECTIONS: '10', LIVE_MAX_PER_CLIENT: '2' }).live).toEqual({
+      maxConnections: 10,
+      maxPerClient: 2,
+    });
+  });
+});
+
+describe('parseLiveLimit', () => {
+  it('uses the fallback when the value is missing or empty', () => {
+    expect(parseLiveLimit('LIVE_MAX_CONNECTIONS', undefined, 50)).toBe(50);
+    expect(parseLiveLimit('LIVE_MAX_CONNECTIONS', '', 50)).toBe(50);
+  });
+
+  it('accepts whole numbers from 1 to 10000', () => {
+    expect(parseLiveLimit('LIVE_MAX_CONNECTIONS', '1', 50)).toBe(1);
+    expect(parseLiveLimit('LIVE_MAX_CONNECTIONS', '10000', 50)).toBe(10000);
+  });
+
+  it.each(['0', '-1', '1.5', 'many', '10001', ' 5'])('rejects %s', (value) => {
+    expect(() => parseLiveLimit('LIVE_MAX_PER_CLIENT', value, 3)).toThrow(
+      `Invalid LIVE_MAX_PER_CLIENT ${JSON.stringify(value)}: expected a whole number from 1 to 10000`,
+    );
+  });
+
+  it('has defaults of 50 connections and 3 per client', () => {
+    expect([defaultLiveMaxConnections, defaultLiveMaxPerClient]).toEqual([50, 3]);
   });
 });
 
