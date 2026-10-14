@@ -3,7 +3,8 @@ import { resolve } from 'node:path';
 import { runInNewContext } from 'node:vm';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const source = readFileSync(resolve(__dirname, '../../public/sw.js'), 'utf8');
+const workerPath = resolve(__dirname, '../../public/sw.js');
+const source = readFileSync(workerPath, 'utf8');
 const origin = 'http://localhost:3000';
 
 type Listener = (event: Record<string, unknown>) => void;
@@ -72,15 +73,19 @@ function load(fetchImpl: (input: unknown) => Promise<Response>, storage = new Fa
     skipWaiting: vi.fn(),
     clients: { claim: vi.fn() },
   };
-  runInNewContext(source, {
-    self,
-    caches: storage,
-    fetch: fetchImpl,
-    Response,
-    URL,
-    Promise,
-    setTimeout: (...args: Parameters<typeof setTimeout>) => globalThis.setTimeout(...args),
-  });
+  runInNewContext(
+    source,
+    {
+      self,
+      caches: storage,
+      fetch: fetchImpl,
+      Response,
+      URL,
+      Promise,
+      setTimeout: (...args: Parameters<typeof setTimeout>) => globalThis.setTimeout(...args),
+    },
+    { filename: workerPath },
+  );
 
   function dispatch(type: string, extra: Record<string, unknown> = {}) {
     const pending: Promise<unknown>[] = [];
