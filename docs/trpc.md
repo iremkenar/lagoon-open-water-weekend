@@ -41,10 +41,10 @@ Requires Node 22.13 or newer. From the repository root:
 
 ```bash
 npm install
-npm run dev
+npm run demo
 ```
 
-This starts the API (4000), the public site (3000) and the CMS (3001) together. The first load of each Next.js page is slower because it compiles on demand. Port 3000, 3001 or 4000 being in use by another process makes `npm run dev` stop, so free it first.
+This starts the API (4000), the public site (3000) and the CMS (3001) together, with a local fake sign-in provider and demonstration-only values ([security](security.md)). `npm run dev` alone needs `JWT_SECRET` in the environment. The first load of each Next.js page is slower because it compiles on demand. Port 3000, 3001 or 4000 being in use by another process makes `npm run dev` stop, so free it first.
 
 Try the API directly:
 
@@ -99,9 +99,9 @@ Further tests added with the public pages: the router tests cover `event.get`, `
 
 Measured results (2026-10-14, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
-- 99 test files, 1297 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 141 files): statements 93.16% (1186/1273), branches 89.05% (659/740), functions 94.23% (409/434), lines 93.98% (1062/1130).
-- Files with executable lines and none covered: fourteen, listed in the [README](../README.md#testing). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
+- 110 test files, 1445 tests, all passing, no type errors.
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 155 files): statements 93.61% (1597/1706), branches 88.55% (952/1075), functions 94.63% (494/522), lines 94.44% (1428/1512).
+- Files with executable lines and none covered: sixteen, listed in the [README](../README.md#testing). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
 - The remaining gaps in the domain code are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch in `non-finishers.ts`, which is never reached because finished results are filtered out first.
 
 ## Limitations and known gaps

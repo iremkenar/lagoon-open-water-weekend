@@ -52,13 +52,13 @@ A Next.js rewrite would have been shorter, but the installed Next.js 16.4.0 read
 
 ## How to run and try it
 
-Choose any operator token without whitespace and start the apps with it:
+Start the apps with the demonstration script, which also starts a local fake sign-in provider:
 
 ```bash
-OPERATOR_TOKEN=demo-token npm run dev
+npm run demo
 ```
 
-Open `http://localhost:3001/editor`, enter the token, pick a course, edit a row and press Save. Without `OPERATOR_TOKEN` the API rejects every editor call. The edits live in the API process and are lost when it restarts.
+Open `http://localhost:3001/editor`, sign in as `demo-organizer`, pick a course, edit a row and press Save. Without a signed-in organizer or timing operator the API rejects every editor call. The edits live in the API process and are lost when it restarts.
 
 ## How it is tested
 

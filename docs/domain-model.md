@@ -21,7 +21,7 @@ Diagrams: [result statuses](diagrams/result-statuses.md) and [classification flo
 
 ```bash
 npm install
-TEST_CONTROLS=1 NOW=2027-05-30T11:00:00+03:00 npm run start -w @lagoon/api
+JWT_SECRET=fake-local-secret-fake-local-secret TEST_CONTROLS=1 NOW=2027-05-30T11:00:00+03:00 npm run start -w @lagoon/api
 curl 'http://localhost:4000/results.standings?input=%7B%22courseId%22%3A%223km%22%7D'
 ```
 

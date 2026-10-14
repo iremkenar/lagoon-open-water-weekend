@@ -65,7 +65,7 @@ The header has five links (Home, Courses, Schedule, Start lists, Results), and t
 ```bash
 npm install
 npm run build -w @lagoon/web
-TEST_CONTROLS=1 NOW=2027-05-30T09:30:00+03:00 npm run start -w @lagoon/api     # port 4000
+JWT_SECRET=fake-local-secret-fake-local-secret TEST_CONTROLS=1 NOW=2027-05-30T09:30:00+03:00 npm run start -w @lagoon/api     # port 4000
 (cd apps/web && SITE_URL=https://lagoon.example npx next start -p 3000)
 ```
 
