@@ -21,9 +21,9 @@ describe('liveSocketUrl', () => {
   });
 
   it('adds the run and the last sequence number when resuming', () => {
-    expect(liveSocketUrl('http://localhost:4000', 'http:', { runId: 'abc_DEF-123456', after: 7 })).toBe(
-      'ws://localhost:4000/live/demo?run=abc_DEF-123456&after=7',
-    );
+    expect(
+      liveSocketUrl('http://localhost:4000', 'http:', { runId: 'abc_DEF-123456', after: 7 }),
+    ).toBe('ws://localhost:4000/live/demo?run=abc_DEF-123456&after=7');
   });
 
   it('ignores a path on the server address', () => {
