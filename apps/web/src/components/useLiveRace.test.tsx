@@ -84,7 +84,7 @@ describe('useLiveRace', () => {
     last().receive({ type: 'hello', runId: 'run-12345678' });
     last().receive(update(0));
     expect(result.current.status).toBe('live');
-    expect(result.current.board).toEqual(update(0).type === 'update' ? [entry(101, 0)] : []);
+    expect(result.current.board).toEqual([entry(101, 0)]);
   });
 
   it('shows each new update', () => {
