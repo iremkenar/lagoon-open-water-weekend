@@ -11,11 +11,11 @@ The tests form a pyramid: many fast tests in Node at the bottom, fewer component
 | Layer | Runs with | Count | What it is for in this repository |
 | --- | --- | --- | --- |
 | Type tests | `tsc`, started by Vitest | 4 files | The API contract that the web app and the CMS depend on. A change to a procedure's input or output that breaks a caller fails to compile ([tRPC](trpc.md)) |
-| Unit, procedure, settings and workflow tests | Vitest, Node | 821 tests in 59 files | The domain rules (ranking, statuses, age groups, zoned times, course status), the router procedures called through `createCaller` with a fixed clock, the API settings, the metadata, sitemap and structured data builders, the message files, and tests that parse the CI workflow and check the architecture rules |
-| Component and page tests | Vitest, jsdom, Testing Library | 476 tests in 40 files | What a component or a page renders for given data, in both languages: tables, notes, headings, the error panel, focus handling and metadata. Server components are called as functions with a stubbed API |
-| Browser tests | Playwright, Chromium, against `next build` output | 171 tests in 16 files | What only a browser shows: redirects, cookies, response status and headers, the head of the served page, computed styles, a sample of measured text contrast and map pixels, keyboard focus, 360 px overflow on a sample of pages, console errors on the main pages and one axe scan for each page template plus one in a high-contrast run, and the CMS editor's token gate, saving and axe scan |
+| Unit, procedure, settings and workflow tests | Vitest, Node | 958 tests in 70 files | The domain rules (ranking, statuses, age groups, zoned times, course status), the router procedures called through `createCaller` with a fixed clock, the API settings, the metadata, sitemap and structured data builders, the message files, and tests that parse the CI workflow and check the architecture rules |
+| Component and page tests | Vitest, jsdom, Testing Library | 483 tests in 40 files | What a component or a page renders for given data, in both languages: tables, notes, headings, the error panel, focus handling and metadata. Server components are called as functions with a stubbed API |
+| Browser tests | Playwright, Chromium, against `next build` output | 174 tests in 16 files | What only a browser shows: redirects, cookies, response status and headers, the head of the served page, computed styles, a sample of measured text contrast and map pixels, keyboard focus, 360 px overflow on a sample of pages, console errors on the main pages and one axe scan for each page template plus one in a high-contrast run, and the CMS editor's sign-in through a local fake provider, saving, refused sign-ins, a cross-origin mutation, a hostile name with per-request nonces and an axe scan |
 
-The browser tests run as four Playwright projects against four servers: the site with a fixed API clock (143 tests), the site with no API behind it (16), the site with an early API clock (4) and the CMS (8, which includes the editor, served by its own API instance so that saving an edit does not change the data the read-only tests use). The split lets one test run with indexing on and the API stopped, and another before the start lists are published, without changing the same server.
+The browser tests run as four Playwright projects against four servers: the site with a fixed API clock (143 tests), the site with no API behind it (16), the site with an early API clock (4) and the CMS (11, which includes the editor, served by its own API instance so that saving an edit does not change the data the read-only tests use). The split lets one test run with indexing on and the API stopped, and another before the start lists are published, without changing the same server.
 
 ## How a rule is tested
 
@@ -40,9 +40,9 @@ The suites were trimmed once after they grew. Tests were removed when they polic
 
 Measured on 2026-10-14 on Node 24 with the commands above:
 
-- `npx vitest run`: 99 test files and 1297 tests pass with no type errors.
-- `npx vitest run --coverage`: statements 93.16% (1186/1273), branches 89.05% (659/740), functions 94.23% (409/434), lines 93.98% (1062/1130), over all `src` files. The editor components are exercised mostly by the browser tests, which is why the totals fell from 94.51% statements.
-- `npx playwright test --list`: 171 tests (143, 16, 4 and 8 per project).
+- `npx vitest run`: 110 test files and 1441 tests pass with no type errors (958 in 70 files in the Node project, 483 in 40 files in the jsdom project).
+- `npx vitest run --coverage`: statements 93.63% (1588/1696), branches 88.50% (939/1061), functions 94.81% (494/521), lines 94.41% (1420/1504), over all `src` files.
+- `npx playwright test --list`: 174 tests (143, 16, 4 and 11 per project).
 
 The CI workflow runs these checks on every pull request ([continuous integration](ci.md)).
 
