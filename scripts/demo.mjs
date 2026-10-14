@@ -3,6 +3,7 @@ import process from 'node:process';
 
 const providerPort = 4010;
 const providerUrl = `http://127.0.0.1:${providerPort}`;
+const webUrl = 'http://localhost:3000';
 const cmsUrl = 'http://localhost:3001';
 
 const demoEnvironment = {
@@ -16,11 +17,16 @@ const demoEnvironment = {
   OAUTH_TOKEN_URL: `${providerUrl}/token`,
   OAUTH_USER_URL: `${providerUrl}/user`,
   OAUTH_REDIRECT_URI: `${cmsUrl}/auth/callback`,
-  ALLOWED_ORIGINS: cmsUrl,
+  ALLOWED_ORIGINS: `${webUrl},${cmsUrl}`,
 };
 
 process.stdout.write(
-  'Demonstration mode: fake provider and demonstration-only values. Never use them in production.',
+  [
+    'Demonstration mode: fake provider and demonstration-only values. Never use them in production.',
+    `Live demo race: ${webUrl}/en/results`,
+    `Editor sign-in: ${cmsUrl}/editor (logins: demo-organizer can edit, demo-visitor is refused)`,
+    '',
+  ].join('\n'),
 );
 
 const env = { ...process.env, ...demoEnvironment };
