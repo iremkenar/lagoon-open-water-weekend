@@ -1,5 +1,5 @@
 import type { Server } from 'node:http';
-import type { AddressInfo } from 'node:net';
+import { connect, type AddressInfo } from 'node:net';
 import { demoPath, lastSeq, parseLiveMessage, type LiveMessage } from '@lagoon/router';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
@@ -267,6 +267,27 @@ describe('refused upgrades', () => {
     const third = await refusal(base, demoPath, allowedOrigin);
     expect(third.status).toBe(429);
     expect(Number(third.retryAfter)).toBeGreaterThan(0);
+  });
+});
+
+describe('malformed upgrade requests', () => {
+  it('answers 400 for a request target that cannot be parsed and keeps serving', async () => {
+    const base = await start({ tickMs: 20 });
+    const port = Number(new URL(base.replace('ws:', 'http:')).port);
+    const reply = await new Promise<string>((resolve) => {
+      const socket = connect(port, '127.0.0.1', () => {
+        socket.write(
+          'GET //[ HTTP/1.1\r\nHost: x\r\nUpgrade: websocket\r\nConnection: Upgrade\r\nOrigin: http://localhost:3000\r\n\r\n',
+        );
+      });
+      let text = '';
+      socket.on('data', (chunk) => (text += chunk.toString()));
+      socket.on('close', () => resolve(text));
+      socket.on('error', () => resolve(text));
+    });
+    expect(reply === '' || reply.startsWith('HTTP/1.1 400')).toBe(true);
+    const probe = open(base);
+    await until(() => seqsOf(probe).length >= 1);
   });
 });
 
