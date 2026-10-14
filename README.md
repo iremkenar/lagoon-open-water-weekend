@@ -45,7 +45,10 @@ See [docs/architecture.md](docs/architecture.md). More documentation:
 npm install
 
 # start the API (4000), the public site (3000) and the CMS (3001),
-# with a local fake sign-in provider and demonstration-only values
+# with a local fake sign-in provider and demonstration-only values;
+# it prints the live demo race page and the editor sign-in with the two test logins;
+# the demo pins the clock to the event weekend so every list is visible, and the normal
+# server keeps the real publication dates
 npm run demo
 
 # run the tests, and the tests with coverage
