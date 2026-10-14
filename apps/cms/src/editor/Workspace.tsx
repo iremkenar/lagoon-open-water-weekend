@@ -1,7 +1,6 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import { TRPCClientError } from '@trpc/client';
 import { useEffect, useId, useMemo, useState } from 'react';
 import { copy } from '../copy';
 import { editorStore } from '../state/use-editor-store';
@@ -10,10 +9,7 @@ import { useOperatorToken } from './EditorProviders';
 import { EntrantsEditor } from './EntrantsEditor';
 import { ResultsEditor } from './ResultsEditor';
 import { useTRPC } from './trpc-react';
-
-function isUnauthorized(error: unknown): boolean {
-  return error instanceof TRPCClientError && error.data?.code === 'UNAUTHORIZED';
-}
+import { isUnauthorized } from './unauthorized';
 
 export function Workspace() {
   const trpc = useTRPC();

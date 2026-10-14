@@ -24,11 +24,17 @@ export async function forwardToApi(
   }
   const hasBody = request.method !== 'GET' && request.method !== 'HEAD';
 
-  const answer = await send(target.toString(), {
-    method: request.method,
-    headers,
-    ...(hasBody ? { body: await request.text() } : {}),
-  });
+  const body = hasBody ? await request.text() : undefined;
+  let answer: Response;
+  try {
+    answer = await send(target.toString(), {
+      method: request.method,
+      headers,
+      ...(body === undefined ? {} : { body }),
+    });
+  } catch {
+    return new Response('The API could not be reached', { status: 502 });
+  }
   return new Response(await answer.text(), {
     status: answer.status,
     headers: { 'content-type': answer.headers.get('content-type') ?? 'application/json' },

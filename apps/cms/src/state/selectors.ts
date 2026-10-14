@@ -34,11 +34,13 @@ const entrantRows = memoizeLast((table: Table<Entrant>, drafts: Record<number, E
 const resultRows = memoizeLast((table: Table<Result>, drafts: Record<number, Result>) =>
   rowsFrom(table, drafts),
 );
-const entrantsInCourse = memoizeLast((rows: EditorRow<Entrant>[], courseId: string) =>
-  rows.filter((row) => row.current.courseId === courseId),
+const entrantsInCourse = memoizeLast(
+  (table: Table<Entrant>, rows: EditorRow<Entrant>[], courseId: string) =>
+    rows.filter((row) => table.byId[row.id]?.courseId === courseId),
 );
-const resultsInCourse = memoizeLast((rows: EditorRow<Result>[], courseId: string) =>
-  rows.filter((row) => row.current.courseId === courseId),
+const resultsInCourse = memoizeLast(
+  (table: Table<Result>, rows: EditorRow<Result>[], courseId: string) =>
+    rows.filter((row) => table.byId[row.id]?.courseId === courseId),
 );
 
 export const selectEntrantRows = (state: EditorState) =>
@@ -48,10 +50,10 @@ export const selectResultRows = (state: EditorState) =>
   resultRows(state.results, state.resultDrafts);
 
 export const selectEntrantRowsForCourse = (state: EditorState, courseId: string) =>
-  entrantsInCourse(selectEntrantRows(state), courseId);
+  entrantsInCourse(state.entrants, selectEntrantRows(state), courseId);
 
 export const selectResultRowsForCourse = (state: EditorState, courseId: string) =>
-  resultsInCourse(selectResultRows(state), courseId);
+  resultsInCourse(state.results, selectResultRows(state), courseId);
 
 export const selectDirtyCount = (state: EditorState) =>
   Object.keys(state.entrantDrafts).length + Object.keys(state.resultDrafts).length;
