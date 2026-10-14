@@ -83,6 +83,7 @@ function load(fetchImpl: (input: unknown) => Promise<Response>, storage = new Fa
       URL,
       Promise,
       setTimeout: (...args: Parameters<typeof setTimeout>) => globalThis.setTimeout(...args),
+      clearTimeout: (id: Parameters<typeof clearTimeout>[0]) => globalThis.clearTimeout(id),
     },
     { filename: workerPath },
   );
@@ -178,6 +179,7 @@ describe('network-first for pages', () => {
     const result = dispatch('fetch', { request: page('/en/schedule') });
 
     expect(await (await result.response)?.text()).toBe('fresh');
+    await result.settled();
     expect(await (await (await pagesCache(storage)).match(url))?.text()).toBe('fresh');
   });
 
@@ -278,8 +280,11 @@ describe('network-first for pages', () => {
     fetchMock.mockImplementation(async (input) => body(String((input as { url: string }).url)));
     const { dispatch, storage } = load(fetchMock);
 
-    await dispatch('fetch', { request: page('/en/schedule') }).response;
-    await dispatch('fetch', { request: page('/tr/schedule') }).response;
+    for (const path of ['/en/schedule', '/tr/schedule']) {
+      const result = dispatch('fetch', { request: page(path) });
+      await result.response;
+      await result.settled();
+    }
 
     expect([...(await pagesCache(storage)).entries.keys()].sort()).toEqual([
       `${origin}/en/schedule`,

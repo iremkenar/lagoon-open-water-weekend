@@ -21,6 +21,7 @@ export default tseslint.config(
         URL: 'readonly',
         Promise: 'readonly',
         setTimeout: 'readonly',
+        clearTimeout: 'readonly',
       },
     },
   },

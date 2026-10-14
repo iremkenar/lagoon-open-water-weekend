@@ -12,7 +12,7 @@ const networkTimeoutMs = 3000;
 const offlineNotice =
   '<!doctype html><html lang="en"><head><meta charset="utf-8">' +
   '<meta name="viewport" content="width=device-width, initial-scale=1">' +
-  '<title>Offline</title></head><body>' +
+  '<title>Offline | Çevrimdışı</title></head><body>' +
   '<h1>You are offline</h1><p>This page was not saved. Open it once while online to read it offline.</p>' +
   '<h1 lang="tr">Çevrimdışısınız</h1><p lang="tr">Bu sayfa kaydedilmedi. Çevrimdışı okumak için bir kez çevrimiçi açın.</p>' +
   '</body></html>';
@@ -26,25 +26,35 @@ function kindOf(request) {
   return null;
 }
 
-async function store(cacheName, request, response) {
-  if (response.ok && !response.redirected) {
-    const cache = await caches.open(cacheName);
-    await cache.put(request.url, response.clone());
+function store(event, cacheName, request, response) {
+  if (response.status === 200 && !response.redirected) {
+    const copy = response.clone();
+    event.waitUntil(
+      caches
+        .open(cacheName)
+        .then((cache) => cache.put(request.url, copy))
+        .catch(() => undefined),
+    );
   }
   return response;
 }
 
-async function cacheFirst(request) {
+async function cacheFirst(event) {
+  const { request } = event;
   const cache = await caches.open(staticCacheName);
   const saved = await cache.match(request.url);
   if (saved) return saved;
-  return store(staticCacheName, request, await fetch(request));
+  return store(event, staticCacheName, request, await fetch(request));
 }
 
-async function networkFirst(request) {
+async function networkFirst(event) {
+  const { request } = event;
   const cache = await caches.open(pageCacheName);
-  const network = fetch(request).then((response) => store(pageCacheName, request, response));
-  const timeout = new Promise((resolve) => setTimeout(() => resolve(null), networkTimeoutMs));
+  const network = fetch(request).then((response) => store(event, pageCacheName, request, response));
+  let timer;
+  const timeout = new Promise((resolve) => {
+    timer = setTimeout(() => resolve(null), networkTimeoutMs);
+  });
   try {
     const first = await Promise.race([network, timeout]);
     if (first) return first;
@@ -57,6 +67,8 @@ async function networkFirst(request) {
         headers: { 'content-type': 'text/html; charset=utf-8' },
       })
     );
+  } finally {
+    clearTimeout(timer);
   }
 }
 
@@ -65,7 +77,7 @@ async function precache() {
   await Promise.allSettled(
     precachedPages.map(async (path) => {
       const response = await fetch(path);
-      if (response.ok && !response.redirected)
+      if (response.status === 200 && !response.redirected)
         await cache.put(new URL(path, self.location.origin).href, response);
     }),
   );
@@ -90,6 +102,6 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   const kind = kindOf(event.request);
-  if (kind === 'static') event.respondWith(cacheFirst(event.request));
-  if (kind === 'page') event.respondWith(networkFirst(event.request));
+  if (kind === 'static') event.respondWith(cacheFirst(event));
+  if (kind === 'page') event.respondWith(networkFirst(event));
 });
