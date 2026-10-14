@@ -39,7 +39,7 @@ export function createRateLimiter(options: {
 }
 
 interface KeyRequest {
-  headers: { [clientAddressHeader]?: string | string[] | undefined };
+  headers: Record<string, string | string[] | undefined>;
   socket: { remoteAddress?: string | undefined };
 }
 

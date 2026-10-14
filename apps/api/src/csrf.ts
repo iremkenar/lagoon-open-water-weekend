@@ -2,6 +2,10 @@ import { accessCookie, readCookie, refreshCookie } from './cookies';
 
 const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS']);
 
+export function isSafeMethod(method: string | undefined): boolean {
+  return safeMethods.has(method ?? 'GET');
+}
+
 interface CsrfRequest {
   method?: string | undefined;
   headers: {
@@ -12,7 +16,7 @@ interface CsrfRequest {
 }
 
 export function violatesCsrfRule(request: CsrfRequest, allowedOrigins: readonly string[]): boolean {
-  if (safeMethods.has(request.method ?? 'GET')) return false;
+  if (isSafeMethod(request.method)) return false;
   if (request.headers.authorization !== undefined) return false;
   const { cookie } = request.headers;
   const carriesSession =

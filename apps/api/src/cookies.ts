@@ -67,11 +67,11 @@ export function readCookie(header: string | undefined, name: string): string | n
 }
 
 interface SecureCheckRequest {
-  headers: { 'x-forwarded-proto'?: string | string[] | undefined };
-  socket: { encrypted?: boolean };
+  headers: Record<string, string | string[] | undefined>;
+  socket: object;
 }
 
 export function isSecureRequest(request: SecureCheckRequest, trustProxy: boolean): boolean {
-  if (request.socket.encrypted === true) return true;
+  if ('encrypted' in request.socket && request.socket.encrypted === true) return true;
   return trustProxy && request.headers['x-forwarded-proto'] === 'https';
 }
