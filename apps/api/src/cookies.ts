@@ -1,0 +1,77 @@
+import { accessLifetimeSeconds, refreshLifetimeSeconds } from './tokens';
+
+export const accessCookie = 'lagoon_access';
+export const refreshCookie = 'lagoon_refresh';
+export const refreshCookiePath = '/auth';
+
+interface CookieSpec {
+  name: string;
+  value: string;
+  path: string;
+  maxAge: number;
+  secure: boolean;
+}
+
+function serialize({ name, value, path, maxAge, secure }: CookieSpec): string {
+  const parts = [
+    `${name}=${value}`,
+    `Path=${path}`,
+    `Max-Age=${maxAge}`,
+    'HttpOnly',
+    'SameSite=Lax',
+  ];
+  if (secure) parts.push('Secure');
+  return parts.join('; ');
+}
+
+export function sessionCookies(options: {
+  access: string;
+  refresh: string;
+  secure: boolean;
+}): string[] {
+  const { access, refresh, secure } = options;
+  return [
+    serialize({
+      name: accessCookie,
+      value: access,
+      path: '/',
+      maxAge: accessLifetimeSeconds,
+      secure,
+    }),
+    serialize({
+      name: refreshCookie,
+      value: refresh,
+      path: refreshCookiePath,
+      maxAge: refreshLifetimeSeconds,
+      secure,
+    }),
+  ];
+}
+
+export function clearedSessionCookies(secure: boolean): string[] {
+  return [
+    serialize({ name: accessCookie, value: '', path: '/', maxAge: 0, secure }),
+    serialize({ name: refreshCookie, value: '', path: refreshCookiePath, maxAge: 0, secure }),
+  ];
+}
+
+export function readCookie(header: string | undefined, name: string): string | null {
+  if (header === undefined) return null;
+  for (const part of header.split(';')) {
+    const separator = part.indexOf('=');
+    if (separator > 0 && part.slice(0, separator).trim() === name) {
+      return part.slice(separator + 1).trim();
+    }
+  }
+  return null;
+}
+
+interface SecureCheckRequest {
+  headers: { 'x-forwarded-proto'?: string | string[] | undefined };
+  socket: { encrypted?: boolean };
+}
+
+export function isSecureRequest(request: SecureCheckRequest, trustProxy: boolean): boolean {
+  if (request.socket.encrypted === true) return true;
+  return trustProxy && request.headers['x-forwarded-proto'] === 'https';
+}
