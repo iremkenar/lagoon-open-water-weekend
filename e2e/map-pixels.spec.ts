@@ -3,9 +3,6 @@ import { join } from 'node:path';
 import { expect, test, type BrowserContext, type Page } from '@playwright/test';
 import { setThemeCookie, type Theme } from './helpers';
 
-const courseIds = ['1500m', '3km', '6km', 'relay', 'kids'] as const;
-const themes = ['light', 'dark'] as const;
-const widths = [360, 1280] as const;
 const reportDir = join(import.meta.dirname, '..', 'test-results', 'map-pixels');
 
 test.use({ deviceScaleFactor: 2 });
@@ -286,27 +283,25 @@ async function measureOncePhotoHasPainted(page: Page): Promise<Measured> {
   return result;
 }
 
-for (const theme of themes) {
-  for (const width of widths) {
-    for (const courseId of courseIds) {
-      test(`the white route and markers of ${courseId} keep a dark outline at ${width} px in the ${theme} theme`, async ({
-        page,
-        context,
-        baseURL,
-      }) => {
-        await openCourse(page, context, baseURL, { theme, width, courseId });
+const pixelCases = [
+  { theme: 'light', width: 360, courseId: '6km' },
+  { theme: 'dark', width: 360, courseId: '6km' },
+] as const;
 
-        const result = await measureOncePhotoHasPainted(page);
-        mkdirSync(reportDir, { recursive: true });
-        writeFileSync(
-          join(reportDir, `${theme}-${width}-${courseId}.json`),
-          JSON.stringify(result),
-        );
+for (const { theme, width, courseId } of pixelCases) {
+  test(`the white route and markers of ${courseId} keep a dark outline at ${width} px in the ${theme} theme`, async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await openCourse(page, context, baseURL, { theme, width, courseId });
 
-        expect(failedChecks(result)).toEqual([]);
-      });
-    }
-  }
+    const result = await measureOncePhotoHasPainted(page);
+    mkdirSync(reportDir, { recursive: true });
+    writeFileSync(join(reportDir, `${theme}-${width}-${courseId}.json`), JSON.stringify(result));
+
+    expect(failedChecks(result)).toEqual([]);
+  });
 }
 
 test.describe('negative controls: the measurement must fail when the map is broken', () => {

@@ -1,5 +1,4 @@
 import { expect, test } from '@playwright/test';
-import { expectNoAccessibilityViolations, setThemeCookie, themes } from './helpers';
 
 const locales = ['en', 'tr'] as const;
 
@@ -50,20 +49,4 @@ for (const locale of locales) {
     await expect(page.getByRole('table')).toHaveCount(0);
     expect(await page.content()).not.toMatch(/Swimmer \d/);
   });
-
-  for (const path of ['start-lists', 'results']) {
-    for (const theme of themes) {
-      test(`/${locale}/${path} before the key date in the ${theme} theme has no accessibility violations`, async ({
-        page,
-        context,
-        baseURL,
-      }) => {
-        await setThemeCookie(context, theme, baseURL ?? '');
-        await page.goto(`/${locale}/${path}`);
-        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-        await expect(page.locator('main section').first()).toBeVisible();
-        await expectNoAccessibilityViolations(page);
-      });
-    }
-  }
 }

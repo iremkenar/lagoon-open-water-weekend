@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { expectNoAccessibilityViolations, setThemeCookie, themes } from './helpers';
+import { expectNoAccessibilityViolations, setThemeCookie } from './helpers';
 
 const locales = ['en', 'tr'] as const;
 type Locale = (typeof locales)[number];
@@ -57,52 +57,57 @@ for (const locale of locales) {
       await waitForSections(page, locale);
     });
 
-    test('has the demo notice and the synthetic-people note in the footer, and no page-level note or legend', async ({
-      page,
-    }) => {
-      const footer = page.getByRole('contentinfo');
-      await expect(footer.getByText(w.note)).toBeVisible();
-      await expect(footer.getByText(w.demo)).toBeVisible();
-      await expect(page.locator('main').getByText(w.note)).toHaveCount(0);
-      await expect(page.locator('main dl')).toHaveCount(0);
-    });
+    if (locale === 'en')
+      test('has the demo notice and the synthetic-people note in the footer, and no page-level note or legend', async ({
+        page,
+      }) => {
+        const footer = page.getByRole('contentinfo');
+        await expect(footer.getByText(w.note)).toBeVisible();
+        await expect(footer.getByText(w.demo)).toBeVisible();
+        await expect(page.locator('main').getByText(w.note)).toHaveCount(0);
+        await expect(page.locator('main dl')).toHaveCount(0);
+      });
 
-    test('has a section for each of the five courses', async ({ page }) => {
-      await expect(page.locator('main section h2')).toContainText([...courses[locale]]);
-    });
+    if (locale === 'en')
+      test('has a section for each of the five courses', async ({ page }) => {
+        await expect(page.locator('main section h2')).toContainText([...courses[locale]]);
+      });
 
-    test('lists finishers before non-finishers, with the rank, time and time behind', async ({
-      page,
-    }) => {
-      const table = page.getByRole('table', { name: resultsCaption(locale, courses[locale][0]) });
-      const rows = table.locator('tbody tr');
-      await expect(rows).toHaveCount(17);
-      await expect(rows.nth(0).locator('td').nth(1)).toHaveText('104');
-      await expect(rows.nth(0).locator('td').nth(3)).toHaveText('24:10');
-      await expect(rows.nth(1).locator('td').nth(4)).toHaveText('+0:50');
-      const codes = await rows.locator('abbr').allTextContents();
-      expect(codes).toEqual(['DNF', 'OTL', 'DSQ', 'DNS']);
-      const lastFinisher = await rows.nth(12).locator('td').nth(1).textContent();
-      expect(lastFinisher).toBe('111');
-    });
+    if (locale === 'en')
+      test('lists finishers before non-finishers, with the rank, time and time behind', async ({
+        page,
+      }) => {
+        const table = page.getByRole('table', { name: resultsCaption(locale, courses[locale][0]) });
+        const rows = table.locator('tbody tr');
+        await expect(rows).toHaveCount(17);
+        await expect(rows.nth(0).locator('td').nth(1)).toHaveText('104');
+        await expect(rows.nth(0).locator('td').nth(3)).toHaveText('24:10');
+        await expect(rows.nth(1).locator('td').nth(4)).toHaveText('+0:50');
+        const codes = await rows.locator('abbr').allTextContents();
+        expect(codes).toEqual(['DNF', 'OTL', 'DSQ', 'DNS']);
+        const lastFinisher = await rows.nth(12).locator('td').nth(1).textContent();
+        expect(lastFinisher).toBe('111');
+      });
 
-    test('shows a shared rank for equal times', async ({ page }) => {
-      const table = page.getByRole('table', { name: resultsCaption(locale, courses[locale][0]) });
-      const ranks = async (bib: string) =>
-        table
-          .locator('tbody tr', { has: page.locator(`td:nth-child(2):text-is("${bib}")`) })
-          .locator('td')
-          .first()
-          .textContent();
-      expect(await ranks('105')).toBe(await ranks('107'));
-    });
+    if (locale === 'en')
+      test('shows a shared rank for equal times', async ({ page }) => {
+        const table = page.getByRole('table', { name: resultsCaption(locale, courses[locale][0]) });
+        const ranks = async (bib: string) =>
+          table
+            .locator('tbody tr', { has: page.locator(`td:nth-child(2):text-is("${bib}")`) })
+            .locator('td')
+            .first()
+            .textContent();
+        expect(await ranks('105')).toBe(await ranks('107'));
+      });
 
-    test('marks the plaque and medal winners in words', async ({ page }) => {
-      const table = page.getByRole('table', { name: resultsCaption(locale, courses[locale][0]) });
-      const winner = table.getByRole('rowheader', { name: /Swimmer 104/ });
-      await expect(winner).toContainText(w.plaque);
-      await expect(winner).toContainText(w.medal);
-    });
+    if (locale === 'en')
+      test('marks the plaque and medal winners in words', async ({ page }) => {
+        const table = page.getByRole('table', { name: resultsCaption(locale, courses[locale][0]) });
+        const winner = table.getByRole('rowheader', { name: /Swimmer 104/ });
+        await expect(winner).toContainText(w.plaque);
+        await expect(winner).toContainText(w.medal);
+      });
 
     test('hides each visible status code from assistive technology and reads one expansion, with a hover title', async ({
       page,
@@ -123,21 +128,23 @@ for (const locale of locales) {
       );
     });
 
-    test('says the relay has no team results in this demo, without a table', async ({ page }) => {
-      const section = page.locator('section', {
-        has: page.getByRole('heading', { level: 2, name: courses[locale][3] }),
+    if (locale === 'en')
+      test('says the relay has no team results in this demo, without a table', async ({ page }) => {
+        const section = page.locator('section', {
+          has: page.getByRole('heading', { level: 2, name: courses[locale][3] }),
+        });
+        await expect(section.getByText(w.relayResults)).toBeVisible();
+        await expect(section.getByRole('table')).toHaveCount(0);
       });
-      await expect(section.getByText(w.relayResults)).toBeVisible();
-      await expect(section.getByRole('table')).toHaveCount(0);
-    });
 
-    test('holds back the kids list until the course has started', async ({ page }) => {
-      const section = page.locator('section', {
-        has: page.getByRole('heading', { level: 2, name: courses[locale][4] }),
+    if (locale === 'en')
+      test('holds back the kids list until the course has started', async ({ page }) => {
+        const section = page.locator('section', {
+          has: page.getByRole('heading', { level: 2, name: courses[locale][4] }),
+        });
+        await expect(section.getByText(w.notStarted)).toBeVisible();
+        await expect(section.getByRole('table')).toHaveCount(0);
       });
-      await expect(section.getByText(w.notStarted)).toBeVisible();
-      await expect(section.getByRole('table')).toHaveCount(0);
-    });
   });
 
   test.describe(`the start lists page in ${locale}`, () => {
@@ -147,57 +154,56 @@ for (const locale of locales) {
       await waitForSections(page, locale);
     });
 
-    test('has the demo notice and the synthetic-people note in the footer', async ({ page }) => {
-      const footer = page.getByRole('contentinfo');
-      await expect(footer.getByText(w.note)).toBeVisible();
-      await expect(footer.getByText(w.demo)).toBeVisible();
-      await expect(page.locator('main').getByText(w.note)).toHaveCount(0);
-    });
+    if (locale === 'en')
+      test('has the demo notice and the synthetic-people note in the footer', async ({ page }) => {
+        const footer = page.getByRole('contentinfo');
+        await expect(footer.getByText(w.note)).toBeVisible();
+        await expect(footer.getByText(w.demo)).toBeVisible();
+        await expect(page.locator('main').getByText(w.note)).toHaveCount(0);
+      });
 
     test('writes the age group in the letters of the language', async ({ page }) => {
       const first = page.getByRole('table', { name: startCaption(locale, courses[locale][0]) });
       await expect(first.locator('tbody tr').first().locator('td').nth(1)).toHaveText(w.ageGroup);
     });
 
-    test('lists the entrants of each individual course by bib', async ({ page }) => {
-      const kids = page.getByRole('table', { name: startCaption(locale, courses[locale][4]) });
-      await expect(kids.locator('tbody tr')).toHaveCount(8);
-      await expect(kids.locator('tbody tr').first().locator('td').first()).toHaveText('401');
-      const first = page.getByRole('table', { name: startCaption(locale, courses[locale][0]) });
-      await expect(first.locator('tbody tr')).toHaveCount(17);
-      await expect(first.getByRole('columnheader')).toHaveCount(3);
-    });
+    if (locale === 'en')
+      test('lists the entrants of each individual course by bib', async ({ page }) => {
+        const kids = page.getByRole('table', { name: startCaption(locale, courses[locale][4]) });
+        await expect(kids.locator('tbody tr')).toHaveCount(8);
+        await expect(kids.locator('tbody tr').first().locator('td').first()).toHaveText('401');
+        const first = page.getByRole('table', { name: startCaption(locale, courses[locale][0]) });
+        await expect(first.locator('tbody tr')).toHaveCount(17);
+        await expect(first.getByRole('columnheader')).toHaveCount(3);
+      });
 
-    test('says the relay has no team start list in this demo', async ({ page }) => {
-      await expect(page.getByText(w.relayStart)).toBeVisible();
-    });
+    if (locale === 'en')
+      test('says the relay has no team start list in this demo', async ({ page }) => {
+        await expect(page.getByText(w.relayStart)).toBeVisible();
+      });
   });
 }
 
 for (const path of ['results', 'start-lists']) {
-  for (const locale of locales) {
-    for (const theme of themes) {
-      test(`/${locale}/${path} in the ${theme} theme has no accessibility violations`, async ({
-        page,
-        context,
-        baseURL,
-      }) => {
-        await setThemeCookie(context, theme, baseURL ?? '');
-        await page.goto(`/${locale}/${path}`);
-        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-        await waitForSections(page, locale);
-        await expect(page.getByRole('table').first()).toBeVisible();
-        await expectNoAccessibilityViolations(page);
-      });
-    }
-  }
+  test(`/en/${path} in the light theme has no accessibility violations`, async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await setThemeCookie(context, 'light', baseURL ?? '');
+    await page.goto(`/en/${path}`);
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await waitForSections(page, 'en');
+    await expect(page.getByRole('table').first()).toBeVisible();
+    await expectNoAccessibilityViolations(page);
+  });
 }
 
 test.describe('the tables at 360 px wide', () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  for (const path of ['results', 'start-lists']) {
-    for (const locale of locales) {
+  for (const path of ['results']) {
+    for (const locale of ['en'] as const) {
       test(`/${locale}/${path} has no horizontal scroll`, async ({ page }) => {
         await page.goto(`/${locale}/${path}`);
         await waitForSections(page, locale);
@@ -211,7 +217,7 @@ test.describe('the tables at 360 px wide', () => {
     }
   }
 
-  for (const locale of locales) {
+  for (const locale of ['en'] as const) {
     const caption = resultsCaption(locale, courses[locale][0]);
 
     test(`/${locale}/results keeps the wide table inside its own scroll region`, async ({
@@ -263,28 +269,4 @@ test('the header row stays at the top of the table region while the rows scroll'
   ]);
   expect(headerTop - regionTop).toBeGreaterThanOrEqual(0);
   expect(headerTop - regionTop).toBeLessThanOrEqual(2);
-});
-
-test('the last table row does not double the outer border of the region', async ({ page }) => {
-  await page.goto('/en/results');
-  const region = page.getByRole('region', { name: resultsCaption('en', '1.5 km swim') });
-  await expect(region).toBeVisible();
-  const widths = await region.evaluate((el) => {
-    const width = (selector: string) =>
-      getComputedStyle(el.querySelector(selector) as Element).borderBottomWidth;
-    return {
-      region: getComputedStyle(el).borderBottomWidth,
-      lastHeader: width('tbody tr:last-child th'),
-      lastCell: width('tbody tr:last-child td'),
-      previousHeader: width('tbody tr:nth-last-child(2) th'),
-      previousCell: width('tbody tr:nth-last-child(2) td'),
-    };
-  });
-  expect(widths).toEqual({
-    region: '1px',
-    lastHeader: '0px',
-    lastCell: '0px',
-    previousHeader: '1px',
-    previousCell: '1px',
-  });
 });

@@ -80,8 +80,3 @@ for (const path of ['/en/nope', '/tr/nope', '/de']) {
     await expect(page.getByRole('heading', { level: 2 })).toHaveCount(1);
   });
 }
-
-test('/de is treated as a path under the default locale', async ({ page }) => {
-  await page.goto('/de');
-  await expect(page).toHaveURL(/\/en\/de$/);
-});

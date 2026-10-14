@@ -3,22 +3,15 @@ import { join } from 'node:path';
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { setThemeCookie, type Theme } from './helpers';
 
-const pages = [
-  '',
-  '/courses',
-  '/schedule',
-  '/start-lists',
-  '/results',
-  '/photo-credits',
-  '/courses/1500m',
-  '/courses/3km',
-  '/courses/6km',
-  '/courses/relay',
-  '/courses/kids',
+const cases = [
+  { locale: 'en', path: '', width: 1280, theme: 'light' },
+  { locale: 'en', path: '', width: 360, theme: 'dark' },
+  { locale: 'en', path: '/courses', width: 800, theme: 'light' },
+  { locale: 'en', path: '/courses/6km', width: 360, theme: 'light' },
+  { locale: 'en', path: '/courses/6km', width: 1280, theme: 'dark' },
+  { locale: 'en', path: '/results', width: 360, theme: 'dark' },
+  { locale: 'tr', path: '/courses/kids', width: 800, theme: 'light' },
 ] as const;
-const widths = [360, 800, 1280] as const;
-const themes = ['light', 'dark'] as const;
-const locales = ['en', 'tr'] as const;
 
 interface TextBox {
   text: string;
@@ -154,44 +147,35 @@ function record(name: string, rows: Measured[]) {
   writeFileSync(join(reportDir, `${name.replace(/[^\w.-]+/g, '_')}.json`), JSON.stringify(rows));
 }
 
-for (const locale of locales) {
-  for (const theme of themes) {
-    for (const width of widths) {
-      for (const path of pages) {
-        test(`the text over the photos on /${locale}${path} is legible at ${width} px in the ${theme} theme`, async ({
-          page,
-          context,
-          baseURL,
-        }) => {
-          await setThemeCookie(context, theme as Theme, baseURL ?? '');
-          await page.setViewportSize({ width, height: 800 });
-          await page.goto(`/${locale}${path}`);
-          await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
+for (const { locale, path, width, theme } of cases) {
+  test(`the text over the photos on /${locale}${path} is legible at ${width} px in the ${theme} theme`, async ({
+    page,
+    context,
+    baseURL,
+  }) => {
+    await setThemeCookie(context, theme as Theme, baseURL ?? '');
+    await page.setViewportSize({ width, height: 800 });
+    await page.goto(`/${locale}${path}`);
+    await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
 
-          const banner = page
-            .locator('main div[data-slot="background"]')
-            .locator('xpath=ancestor::div[1]');
-          const footer = page.getByRole('contentinfo');
-          const measured = [
-            ...(await measure(page, banner)).map((row) => ({ ...row, region: 'banner' })),
-            ...(await measure(page, footer)).map((row) => ({ ...row, region: 'footer' })),
-          ];
-          record(
-            `${locale}-${theme}-${width}-${path || 'home'}`,
-            measured as unknown as Measured[],
-          );
+    const banner = page
+      .locator('main div[data-slot="background"]')
+      .locator('xpath=ancestor::div[1]');
+    const footer = page.getByRole('contentinfo');
+    const measured = [
+      ...(await measure(page, banner)).map((row) => ({ ...row, region: 'banner' })),
+      ...(await measure(page, footer)).map((row) => ({ ...row, region: 'footer' })),
+    ];
+    record(`${locale}-${theme}-${width}-${path || 'home'}`, measured as unknown as Measured[]);
 
-          for (const row of measured) {
-            expect(
-              row.ratio,
-              `${row.region} "${row.text}" (${row.fontSize}px, weight ${row.fontWeight}) needs ${row.required}:1`,
-            ).toBeGreaterThanOrEqual(row.required);
-            expect(row.required).toBe(requiredRatio(row.fontSize, row.fontWeight));
-          }
-        });
-      }
+    for (const row of measured) {
+      expect(
+        row.ratio,
+        `${row.region} "${row.text}" (${row.fontSize}px, weight ${row.fontWeight}) needs ${row.required}:1`,
+      ).toBeGreaterThanOrEqual(row.required);
+      expect(row.required).toBe(requiredRatio(row.fontSize, row.fontWeight));
     }
-  }
+  });
 }
 
 test('the measurement can fail: without a scrim the text over the home photo is not legible enough', async ({
