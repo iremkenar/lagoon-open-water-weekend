@@ -54,14 +54,17 @@ export type {
 export { assertNever, isRanked, matchResultStatus, resultStatusSchema } from './status';
 export type { ResultStatus } from './status';
 export {
+  boardAt,
   boardEntrySchema,
   classifyIncoming,
   demoCourseId,
   demoPath,
   expiredCloseCode,
+  lastSeq,
   liveMessageSchema,
   parseLiveMessage,
   parseResume,
+  raceSpeed,
   seqsAfter,
 } from './live';
 export type { BoardEntry, Incoming, LiveMessage, ResumeRequest } from './live';
