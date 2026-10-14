@@ -30,7 +30,7 @@ async function startPair(
     clientSecret,
     logins: ['test-organizer', 'Test-Visitor'],
   });
-  const providerUrl = await listen(provider as never);
+  const providerUrl = await listen(provider);
   const url = await listen(
     createApiServer(createStore(), {
       jwtSecret: secret,
