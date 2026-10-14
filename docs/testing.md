@@ -11,7 +11,7 @@ The tests form a pyramid: many fast tests in Node at the bottom, fewer component
 | Layer | Runs with | Count | What it is for in this repository |
 | --- | --- | --- | --- |
 | Type tests | `tsc`, started by Vitest | 4 files | The API contract that the web app and the CMS depend on. A change to a procedure's input or output that breaks a caller fails to compile ([tRPC](trpc.md)) |
-| Unit, procedure, settings and workflow tests | Vitest, Node | 740 tests in 53 files | The domain rules (ranking, statuses, age groups, zoned times, course status), the router procedures called through `createCaller` with a fixed clock, the API settings, the metadata, sitemap and structured data builders, the message files, and tests that parse the CI workflow and check the architecture rules |
+| Unit, procedure, settings and workflow tests | Vitest, Node | 749 tests in 54 files | The domain rules (ranking, statuses, age groups, zoned times, course status), the router procedures called through `createCaller` with a fixed clock, the API settings, the metadata, sitemap and structured data builders, the message files, and tests that parse the CI workflow and check the architecture rules |
 | Component and page tests | Vitest, jsdom, Testing Library | 474 tests in 39 files | What a component or a page renders for given data, in both languages: tables, notes, headings, the error panel, focus handling and metadata. Server components are called as functions with a stubbed API |
 | Browser tests | Playwright, Chromium, against `next build` output | 169 tests in 15 files | What only a browser shows: redirects, cookies, response status and headers, the head of the served page, computed styles, a sample of measured text contrast and map pixels, keyboard focus, 360 px overflow on a sample of pages, console errors on the main pages and one axe scan for each page template plus one in a high-contrast run |
 
@@ -26,6 +26,8 @@ Two practices keep the browser layer honest:
 - A test that measures something has a negative control, which breaks the thing on purpose and expects the measurement to fail. The map pixel test has two controls, a hidden backdrop in the dark theme and a removed outline, which prove that the photo brightness check and the outline width check can fail. The other checks (route contrast, marker contrast) have no control yet ([`map-pixels.spec.ts`](../e2e/map-pixels.spec.ts)).
 - Waits are conditions, not fixed delays, and retries are off, so a flaky test shows up as a failure.
 
+The suites were trimmed once after they grew. Tests were removed when they policed source text (stylesheet order, colour class names, file weights, workflow lines) or when they repeated one check across every page, language and theme without covering new behaviour. A sample of pages, widths and themes now stands for the rest, and the rules themselves stay tested at the lowest layer: ranking, classification, eligibility, status handling, the clock gate, the schemas, date formatting and the colour contrast pairs.
+
 ## Commands
 
 | Command | What it runs |
@@ -38,7 +40,7 @@ Two practices keep the browser layer honest:
 
 Measured on 2026-10-14 on Node 24 with the commands above:
 
-- `npx vitest run`: 92 test files and 1214 tests pass with no type errors.
+- `npx vitest run`: 93 test files and 1223 tests pass with no type errors.
 - `npx vitest run --coverage`: statements 94.51% (931/985), branches 90.53% (526/581), functions 97.59% (324/332), lines 95.30% (832/873), over all `src` files.
 - `npx playwright test --list`: 169 tests (143, 16, 4 and 6 per project).
 
