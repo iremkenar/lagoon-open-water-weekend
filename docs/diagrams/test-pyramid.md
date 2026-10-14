@@ -2,9 +2,9 @@
 
 ```mermaid
 flowchart TB
-  browser["Browser tests<br/>Playwright, Chromium, production builds<br/>169 tests in 15 files"]
-  component["Component and page tests<br/>Vitest with jsdom<br/>474 tests in 39 files"]
-  unit["Unit, procedure, settings and workflow tests<br/>Vitest in Node<br/>749 tests in 54 files"]
+  browser["Browser tests<br/>Playwright, Chromium, production builds<br/>171 tests in 16 files"]
+  component["Component and page tests<br/>Vitest with jsdom<br/>476 tests in 40 files"]
+  unit["Unit, procedure, settings and workflow tests<br/>Vitest in Node<br/>821 tests in 59 files"]
   types["Type tests<br/>tsc through Vitest<br/>4 files"]
   browser --> component --> unit --> types
 ```

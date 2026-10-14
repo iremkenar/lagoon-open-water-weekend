@@ -73,21 +73,30 @@ function requireTestControls(env: Record<string, string | undefined>): void {
   }
 }
 
+export function parseOperatorToken(value: string | undefined): string | undefined {
+  if (value === undefined || value === '') return undefined;
+  if (/\s/.test(value)) throw new Error('Invalid OPERATOR_TOKEN: expected no whitespace');
+  return value;
+}
+
 export interface ListenConfig {
   host: string;
   port: number;
   now?: Date;
   delayMs: number;
+  operatorToken?: string;
 }
 
 export function readConfig(env: Record<string, string | undefined>): ListenConfig {
   parseTestControls(env.TEST_CONTROLS);
   requireTestControls(env);
   const now = parseNow(env.NOW);
+  const operatorToken = parseOperatorToken(env.OPERATOR_TOKEN);
   return {
     host: parseHost(env.HOST),
     port: parsePort(env.PORT),
     ...(now === undefined ? {} : { now }),
     delayMs: parseDelayMs(env.TEST_API_DELAY_MS),
+    ...(operatorToken === undefined ? {} : { operatorToken }),
   };
 }

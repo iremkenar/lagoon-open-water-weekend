@@ -1,5 +1,6 @@
 import type { inferRouterInputs, inferRouterOutputs } from '@trpc/server';
 import { coursesRouter } from './routers/courses';
+import { editorRouter } from './routers/editor';
 import { eventRouter } from './routers/event';
 import { resultsRouter } from './routers/results';
 import { scheduleRouter } from './routers/schedule';
@@ -12,6 +13,7 @@ export const appRouter = router({
   schedule: scheduleRouter,
   results: resultsRouter,
   startList: startListRouter,
+  editor: editorRouter,
 });
 
 export type AppRouter = typeof appRouter;

@@ -100,13 +100,27 @@ export const testEntrants: Entrant[] = [
 ];
 
 export function createTestStore(overrides: Partial<Store> = {}): Store {
+  const entrants = [...testEntrants];
+  const results = [...testResults];
   return {
     getEvent: () => testEvent,
     listSessions: () => testSessions,
     listCourses: () => testCourses,
-    listResults: () => testResults,
-    listEntrants: () => testEntrants,
+    listResults: () => results,
+    listEntrants: () => entrants,
     listUntimedFinishers: () => [],
+    updateEntrant: (entrant) => {
+      const index = entrants.findIndex((e) => e.bib === entrant.bib);
+      if (index === -1) return false;
+      entrants[index] = entrant;
+      return true;
+    },
+    updateResult: (result) => {
+      const index = results.findIndex((r) => r.bib === result.bib);
+      if (index === -1) return false;
+      results[index] = result;
+      return true;
+    },
     ...overrides,
   };
 }

@@ -5,6 +5,7 @@ import {
   raceWeekend,
   resultSchema,
   resultStatusSchema,
+  type Result,
   sessionSchema,
 } from '@lagoon/router';
 import { describe, expect, it } from 'vitest';
@@ -114,5 +115,41 @@ describe('createStore with sessions that do not fit the event', () => {
 
   it('builds with valid sessions', () => {
     expect(createStore({ sessions: withTime('09:15') }).listSessions()).toHaveLength(1);
+  });
+});
+
+describe('createStore updates', () => {
+  const entrant = {
+    bib: 101,
+    name: 'Edited Name',
+    courseId: '1500m',
+    sex: 'men' as const,
+    age: 33,
+  };
+
+  it('replaces an entrant by bib and reports whether the bib exists', () => {
+    const store = createStore();
+    const original = store.listEntrants().find((e) => e.bib === entrant.bib);
+    expect(original).toBeDefined();
+    expect(store.updateEntrant(entrant)).toBe(true);
+    expect(store.listEntrants().find((e) => e.bib === entrant.bib)).toEqual(entrant);
+    expect(store.updateEntrant({ ...entrant, bib: 99999 })).toBe(false);
+  });
+
+  it('replaces a result by bib and reports whether the bib exists', () => {
+    const store = createStore();
+    const target = store.listResults()[0];
+    expect(target).toBeDefined();
+    const changed = { ...(target as Result), status: 'DNF' as const, finishSeconds: null };
+    expect(store.updateResult(changed)).toBe(true);
+    expect(store.listResults().find((r) => r.bib === changed.bib)).toEqual(changed);
+    expect(store.updateResult({ ...changed, bib: 99999 })).toBe(false);
+  });
+
+  it('keeps each store independent so an edit never changes the seed', () => {
+    const edited = createStore();
+    edited.updateEntrant(entrant);
+    const fresh = createStore();
+    expect(fresh.listEntrants().find((e) => e.bib === entrant.bib)?.name).not.toBe('Edited Name');
   });
 });
