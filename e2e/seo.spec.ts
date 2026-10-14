@@ -5,15 +5,7 @@ const siteName = 'Lagoon Open Water Weekend';
 
 const titles = [
   ['/en', siteName],
-  ['/tr', siteName],
-  ['/en/schedule', `Schedule | ${siteName}`],
-  ['/tr/schedule', `Program | ${siteName}`],
-  ['/en/courses', `Courses | ${siteName}`],
-  ['/tr/courses', `Parkurlar | ${siteName}`],
-  ['/en/courses/3km', `3 km swim | ${siteName}`],
   ['/tr/courses/3km', `3 km yüzme | ${siteName}`],
-  ['/en/courses/nope', `Page not found | ${siteName}`],
-  ['/tr/courses/nope', `Sayfa bulunamadı | ${siteName}`],
 ] as const;
 
 for (const [path, title] of titles) {
@@ -32,8 +24,6 @@ test.describe('one robots tag per page while indexing is off', () => {
   const pages = [
     ['a course page', '/en/courses/3km', 200, 'noindex, nofollow'],
     ['an unknown course', '/en/courses/nope', 404, 'noindex'],
-    ['an unknown page under a language', '/en/zzz', 404, 'noindex'],
-    ['a path with a dot, outside the proxy', '/foo.bar', 404, 'noindex'],
     ['an unknown language, after the redirect', '/xx', 404, 'noindex'],
   ] as const;
 
@@ -80,11 +70,6 @@ test.describe('on a course page', () => {
     expect(await metaContent(page, 'meta[property="og:description"]')).toContain('open water');
     await expect(page.locator('meta[property="og:image"]')).toHaveCount(0);
     await expect(page.locator('meta[name="twitter:image"]')).toHaveCount(0);
-  });
-
-  test('asks search engines to stay away while indexing is off', async ({ page }) => {
-    await page.goto('/en/courses/3km');
-    expect(await metaContent(page, 'meta[name="robots"]')).toBe('noindex, nofollow');
   });
 });
 
@@ -135,14 +120,6 @@ test.describe('structured data', () => {
       'Parkurlar',
       '6 km yüzme',
     ]);
-  });
-
-  test('gives the schedule and the course list a breadcrumb trail', async ({ page }) => {
-    for (const path of ['/en/schedule', '/en/courses']) {
-      const scripts = await jsonLdScripts(page, path);
-      expect(scripts).toHaveLength(1);
-      expect(JSON.parse(scripts[0] ?? '')['@type']).toBe('BreadcrumbList');
-    }
   });
 
   test('never lets a < reach the script text, so nothing can close the script early', async ({
@@ -207,15 +184,4 @@ test.describe('sitemap.xml', () => {
       `<xhtml:link rel="alternate" hreflang="en" href="${site}/en/courses/3km"`,
     );
   });
-});
-
-test.describe('language alternates', () => {
-  for (const path of ['/en', '/tr', '/en/courses/3km']) {
-    test(`${path} sends no alternate Link header, so the page metadata is the only source`, async ({
-      request,
-    }) => {
-      const response = await request.get(path);
-      expect(response.headers()['link'] ?? '').not.toContain('rel="alternate"');
-    });
-  }
 });

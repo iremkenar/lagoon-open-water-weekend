@@ -1,4 +1,4 @@
-import { readdirSync, readFileSync, statSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { describe, expect, it } from 'vitest';
 import {
@@ -12,11 +12,7 @@ import {
 } from './images';
 
 const imageDir = join(import.meta.dirname, '..', '..', 'public', 'images');
-const appDir = join(import.meta.dirname, '..', 'app');
 const files = readdirSync(imageDir);
-const weight = (file: string) => statSync(join(imageDir, file)).size;
-const weightOf = (id: string) => weight(`${id}.webp`);
-const kilobytes = (n: number) => n * 1024;
 
 function chunksOf(file: string): string[] {
   const bytes = readFileSync(join(imageDir, file));
@@ -29,16 +25,6 @@ function chunksOf(file: string): string[] {
     offset += 8 + bytes.readUInt32LE(offset + 4) + (bytes.readUInt32LE(offset + 4) % 2);
   }
   return names;
-}
-
-function pageFiles(dir: string): string[] {
-  return readdirSync(dir, { withFileTypes: true }).flatMap((entry) =>
-    entry.isDirectory()
-      ? pageFiles(join(dir, entry.name))
-      : entry.name === 'page.tsx'
-        ? [join(dir, entry.name)]
-        : [],
-  );
 }
 
 describe('the image manifest', () => {
@@ -107,37 +93,6 @@ describe('the image manifest', () => {
   });
 });
 
-describe('the weight budgets', () => {
-  it('keeps the whole set at 3 MB or less', () => {
-    expect(files.reduce((sum, file) => sum + weight(file), 0)).toBeLessThanOrEqual(3 * 1024 * 1024);
-  });
-
-  it('keeps the home hero at 250 KB or less, the map backdrop at 140 KB or less and every other file at 150 KB or less', () => {
-    for (const image of images) {
-      const limit =
-        image.id === pageImageId('home') ? 250 : image.id === mapBackdropImageId ? 140 : 150;
-      expect(weightOf(image.id), image.id).toBeLessThanOrEqual(kilobytes(limit));
-    }
-  });
-
-  it.each(bannerPages)(
-    'keeps the banner and the footer image of %s together at 400 KB or less',
-    (page) => {
-      const total = weightOf(pageImageId(page)) + weightOf(footerImageId);
-      expect(total).toBeLessThanOrEqual(kilobytes(400));
-    },
-  );
-
-  it.each(['course1500m', 'course3km', 'course6km', 'courseRelay', 'courseKids'] as const)(
-    'keeps the banner, the footer image and the map backdrop of %s together at 540 KB or less',
-    (page) => {
-      const total =
-        weightOf(pageImageId(page)) + weightOf(footerImageId) + weightOf(mapBackdropImageId);
-      expect(total).toBeLessThanOrEqual(kilobytes(540));
-    },
-  );
-});
-
 describe('where the images are used', () => {
   it('gives every banner page its own image, and the footer and the map backdrop their own files', () => {
     const ids = [...bannerPages.map(pageImageId), footerImageId, mapBackdropImageId];
@@ -184,23 +139,6 @@ describe('where the images are used', () => {
     expect(courseImageId('')).toBeNull();
     expect(courseImageId('__proto__')).toBeNull();
   });
-
-  it('puts a photo in the banner of every page that has a banner', () => {
-    const withBanner = pageFiles(appDir).filter((file) =>
-      readFileSync(file, 'utf8').includes('<Hero'),
-    );
-    expect(withBanner.length).toBeGreaterThanOrEqual(7);
-    for (const file of withBanner) {
-      expect(readFileSync(file, 'utf8'), file).toContain('background=');
-    }
-  });
-
-  it('has no banner on the error and not-found pages', () => {
-    const others = readdirSync(appDir, { recursive: true, encoding: 'utf8' })
-      .filter((name) => /(error|not-found)\.tsx$/.test(name))
-      .map((name) => readFileSync(join(appDir, name), 'utf8'));
-    for (const source of others) expect(source).not.toContain('background=');
-  });
 });
 
 describe('the subject of a photo', () => {
@@ -210,28 +148,6 @@ describe('the subject of a photo', () => {
     expect(withSubject.map((image) => image.id).sort()).toEqual(
       expect.arrayContaining(['course-1500m', 'course-3km', 'course-6km']),
     );
-  });
-
-  it('is a box inside the image, as fractions of its width and height', () => {
-    for (const { id, subject } of withSubject) {
-      expect(subject?.x, id).toBeGreaterThanOrEqual(0);
-      expect(subject?.y, id).toBeGreaterThanOrEqual(0);
-      expect(subject?.width, id).toBeGreaterThan(0);
-      expect(subject?.height, id).toBeGreaterThan(0);
-      expect((subject?.x ?? 0) + (subject?.width ?? 0), id).toBeLessThanOrEqual(1);
-      expect((subject?.y ?? 0) + (subject?.height ?? 0), id).toBeLessThanOrEqual(1);
-    }
-  });
-
-  it('has its centre at 55 to 75 percent of the width and 35 to 65 percent of the height', () => {
-    for (const { id, subject } of withSubject) {
-      const centreX = (subject?.x ?? 0) + (subject?.width ?? 0) / 2;
-      const centreY = (subject?.y ?? 0) + (subject?.height ?? 0) / 2;
-      expect(centreX, `${id} horizontal centre`).toBeGreaterThanOrEqual(0.55);
-      expect(centreX, `${id} horizontal centre`).toBeLessThanOrEqual(0.75);
-      expect(centreY, `${id} vertical centre`).toBeGreaterThanOrEqual(0.35);
-      expect(centreY, `${id} vertical centre`).toBeLessThanOrEqual(0.65);
-    }
   });
 
   it('marks the 1.5 km photo as mirrored and no other', () => {

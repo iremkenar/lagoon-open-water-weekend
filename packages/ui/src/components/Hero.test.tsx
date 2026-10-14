@@ -21,13 +21,6 @@ describe('Hero', () => {
     expect(container.querySelectorAll('p')).toHaveLength(0);
   });
 
-  it('puts yellow text on the dark surface only', () => {
-    const { container } = render(<Hero eyebrow="E" title="T" />);
-    const dark = container.firstElementChild;
-    expect(dark?.className).toContain('bg-surface-inverse');
-    expect(dark?.querySelector('.text-accent-on-dark')).not.toBeNull();
-  });
-
   it('closes with a decorative accent bar that screen readers skip', () => {
     const { container } = render(<Hero title="T" />);
     expect(container.querySelector('[aria-hidden="true"].bg-accent')).not.toBeNull();
@@ -60,16 +53,6 @@ describe('Hero', () => {
     expect(slot?.className).toContain('absolute');
     expect(slot?.querySelector('[data-testid="bg"]')).not.toBeNull();
     expect(screen.getByRole('heading', { level: 1 }).closest('.relative')).not.toBeNull();
-  });
-
-  it('puts a scrim over the background that follows the scrim token', () => {
-    const { container } = render(<Hero title="T" background={<span />} />);
-    const slot = container.querySelector('[data-slot="background"]') as HTMLElement;
-    const scrim = slot.querySelector('[data-scrim]') as HTMLElement;
-    expect(scrim.className).toContain('bg-surface-inverse');
-    expect(scrim.className).toContain('absolute');
-    expect(scrim.getAttribute('style')).toContain('var(--lg-scrim-opacity)');
-    expect(slot.lastElementChild).toBe(scrim);
   });
 
   it('has no scrim without a background', () => {

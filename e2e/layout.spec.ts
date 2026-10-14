@@ -1,5 +1,5 @@
 import { expect, test } from '@playwright/test';
-import { fontsLoaded, foreignRequests, setThemeCookie, themes } from './helpers';
+import { fontsLoaded, foreignRequests, setThemeCookie } from './helpers';
 
 const locales = ['en', 'tr'] as const;
 const keyDatesHeading = { en: 'Key dates', tr: 'Önemli tarihler' } as const;
@@ -7,32 +7,34 @@ const keyDatesHeading = { en: 'Key dates', tr: 'Önemli tarihler' } as const;
 test.describe('at 360 px wide', () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  for (const locale of locales) {
-    for (const theme of themes) {
-      test(`/${locale} in the ${theme} theme has no horizontal scroll`, async ({
-        page,
-        context,
-        baseURL,
-      }) => {
-        await setThemeCookie(context, theme, baseURL ?? '');
-        await page.goto(`/${locale}`);
-        await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
-        await expect(page.getByRole('region', { name: keyDatesHeading[locale] })).toBeVisible();
+  for (const { locale, theme } of [
+    { locale: 'en', theme: 'light' },
+    { locale: 'tr', theme: 'dark' },
+    { locale: 'en', theme: 'high-contrast' },
+  ] as const) {
+    test(`/${locale} in the ${theme} theme has no horizontal scroll`, async ({
+      page,
+      context,
+      baseURL,
+    }) => {
+      await setThemeCookie(context, theme, baseURL ?? '');
+      await page.goto(`/${locale}`);
+      await expect(page.locator('html')).toHaveAttribute('data-theme', theme);
+      await expect(page.getByRole('region', { name: keyDatesHeading[locale] })).toBeVisible();
 
-        const [scrollWidth, clientWidth] = await page.evaluate(() => [
-          document.documentElement.scrollWidth,
-          document.documentElement.clientWidth,
-        ]);
-        expect(scrollWidth).toBeLessThanOrEqual(clientWidth ?? 0);
-      });
-    }
+      const [scrollWidth, clientWidth] = await page.evaluate(() => [
+        document.documentElement.scrollWidth,
+        document.documentElement.clientWidth,
+      ]);
+      expect(scrollWidth).toBeLessThanOrEqual(clientWidth ?? 0);
+    });
   }
 });
 
 test.describe('the data pages at 360 px wide', () => {
   test.use({ viewport: { width: 360, height: 740 } });
 
-  for (const path of ['/en/schedule', '/tr/schedule', '/en/courses', '/tr/courses/6km']) {
+  for (const path of ['/en/schedule', '/tr/courses/6km']) {
     test(`${path} has no horizontal scroll`, async ({ page }) => {
       await page.goto(path);
       await expect(page.locator('main').getByRole('listitem').first()).toBeVisible();

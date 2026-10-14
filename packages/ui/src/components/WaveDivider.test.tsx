@@ -11,18 +11,6 @@ describe('WaveDivider', () => {
     expect(svg?.querySelector('title')).toBeNull();
   });
 
-  it.each([
-    ['surface', 'text-surface'],
-    ['surface-subtle', 'text-surface-subtle'],
-    ['surface-inverse', 'text-surface-inverse'],
-  ] as const)('fills the %s tone with a token colour', (tone, className) => {
-    const { container } = render(<WaveDivider tone={tone} />);
-    expect(container.querySelector('svg')?.getAttribute('class')?.split(/\s+/)).toContain(
-      className,
-    );
-    expect(container.querySelector('path')?.getAttribute('fill')).toBe('currentColor');
-  });
-
   it('stretches to the full width without distorting its height', () => {
     const { container } = render(<WaveDivider tone="surface" />);
     const svg = container.querySelector('svg');

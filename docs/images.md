@@ -11,13 +11,13 @@ The site uses photos only as decorative backgrounds: one in the banner of each p
 
 ## Measured legibility
 
-Legibility is measured from real pixels, not derived from the token. A browser test ([`legibility.spec.ts`](../e2e/legibility.spec.ts)) makes the text transparent, screenshots the banner and the footer, decodes the picture on a canvas and compares the actual text colour with the 95th percentile luminance of the pixels behind each text box. It requires 4.5:1 for text under 24 px (or under 18.66 px when bold) and 3:1 for larger text, reading size and weight from the computed style. It runs for 11 banner pages at 360, 800 and 1280 px, in the light and dark themes, in English and Turkish: 132 cases and one control. The control removes the scrim and expects the measurement to fail, which shows that it can.
+Legibility is measured from real pixels, not derived from the token. A browser test ([`legibility.spec.ts`](../e2e/legibility.spec.ts)) makes the text transparent, screenshots the banner and the footer, decodes the picture on a canvas and compares the actual text colour with the 95th percentile luminance of the pixels behind each text box. It requires 4.5:1 for text under 24 px (or under 18.66 px when bold) and 3:1 for larger text, reading size and weight from the computed style. It runs for a sample of seven combinations of page, width, theme and language, and one control. The control removes the scrim and expects the measurement to fail, which shows that it can.
 
 In English the lowest margins were the home lead text (4.92:1 against 4.5) and the start lists lead text (4.89:1); the weakest text on the course pages was the yellow "Course details" label (3.74:1 on the 1.5 km page, against 3). No page needed a gradient or a per-image override at 0.6. In English the footer measured between 6.18:1 and 11.94:1.
 
 ## Files and budgets
 
-The files in `apps/web/public/images/` are eleven banners and the footer image, all 1920 by 720 pixels so that the banners stay full width, plus one map backdrop of 1600 by 1066 pixels. The budgets are tested against the committed files ([decision 0027](decisions/0027-image-weight-budgets.md)):
+The files in `apps/web/public/images/` are eleven banners and the footer image, all 1920 by 720 pixels so that the banners stay full width, plus one map backdrop of 1600 by 1066 pixels. The budgets apply to the committed files ([decision 0027](decisions/0027-image-weight-budgets.md)):
 
 | Budget                                                 | Limit  |
 | ------------------------------------------------------ | ------ |
@@ -36,13 +36,13 @@ Measured sizes: home 206,378 B, map backdrop 128,546 B, schedule 148,288 B, star
 
 `apps/web/src/lib/images.ts` is the typed manifest. For every image it holds the photographer, the site, the source address, the size, the use and a focal point (percentages) that becomes the CSS object position. The map backdrop and the footer image come from the same photo, so the credits page lists that photo once with both uses.
 
-Images where a person is the subject can also have a subject box: x, y, width and height as fractions of the committed image, set by looking at the final file. It is set for the 1.5 km, 3 km and 6 km photos. A test requires the centre of every subject box to lie between 55 and 75 percent of the width and between 35 and 65 percent of the height, so the swimmers stay to the right of the headline and away from the edges. The 1.5 km photo is flipped before the crop and is marked `mirrored`; the credits page says so.
+Images where a person is the subject can also have a subject box: x, y, width and height as fractions of the committed image, set by looking at the final file. It is set for the 1.5 km, 3 km and 6 km photos. The 1.5 km photo is flipped before the crop and is marked `mirrored`; the credits page says so.
 
 ## Map backdrop
 
 The five course maps are drawn over one shared aerial photograph ([decision 0026](decisions/0026-photo-backed-course-maps-with-one-shared-backdrop.md), [course maps](course-maps.md)). `map-backdrop.webp` is made by the same script from the same source photo as the footer image, as a separate file. Each map spec has a `backdrop` with a position and a zoom (at least 1), which place a different region of the photo behind each map. The photo is drawn as an SVG `<image>` with `aria-hidden="true"`, in the `background` slot, on top of a solid dark band. The browser downloads the file once per page.
 
-Routes are a white line over a wider dark outline, and the markers and the safety line have the same outline. A browser test samples the rendered route and the markers pixel by pixel, in the light and dark themes at 360 and 1280 px: the lowest contrast between the white line and its outline was 14.6:1, and the outline measured at least 2.2 times as wide as the line.
+Routes are a white line over a wider dark outline, and the markers and the safety line have the same outline. A browser test samples the rendered route and the markers pixel by pixel, for the 6 km map at 360 px in the light and dark themes: the lowest contrast between the white line and its outline was 14.6:1, and the outline measured at least 2.2 times as wide as the line.
 
 ## Replacing a photo
 
@@ -53,4 +53,4 @@ Routes are a white line over a wider dark outline, and the markers and the safet
 - The photographer names for four photos and every source address were read from file names and were not checked online; the names written in the manifest for those four are the handles in their file names.
 - The 1.5 km and 3 km banners and the 1.5 km map are enlarged and look soft at large widths.
 - The scrim margin is thin on two pages in English. A different font rendering or a new photo can need a gradient or a per-image scrim.
-- The budgets are measured on the committed files, and only the home banner is measured as served.
+- No test checks the budgets on the committed files any more. Only the home banner is measured, as served, by a browser test.

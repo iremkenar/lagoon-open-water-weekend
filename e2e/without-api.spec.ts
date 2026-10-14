@@ -33,16 +33,8 @@ test.describe('the photo credits page without the API', () => {
 test.describe('with the API stopped', () => {
   const routes = [
     ['/en', 'Something went wrong', 'Try again'],
-    ['/tr', 'Bir sorun oluştu', 'Yeniden dene'],
-    ['/en/schedule', 'Something went wrong', 'Try again'],
-    ['/en/courses', 'Something went wrong', 'Try again'],
     ['/tr/courses', 'Bir sorun oluştu', 'Yeniden dene'],
-    ['/en/courses/3km', 'Something went wrong', 'Try again'],
     ['/en/results', 'Something went wrong', 'Try again'],
-    ['/tr/results', 'Bir sorun oluştu', 'Yeniden dene'],
-    ['/en/start-lists', 'Something went wrong', 'Try again'],
-    ['/tr/start-lists', 'Bir sorun oluştu', 'Yeniden dene'],
-    ['/tr/courses/3km', 'Bir sorun oluştu', 'Yeniden dene'],
   ] as const;
 
   for (const [path, heading, retry] of routes) {

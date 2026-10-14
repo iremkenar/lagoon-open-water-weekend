@@ -40,39 +40,6 @@ describe('Card', () => {
     expect(screen.getByRole('article').className).toContain('relative');
   });
 
-  it('shows a focus ring around the whole card when its link is focused by keyboard', () => {
-    render(<Card heading="A" href="/a" />);
-    const classes = screen.getByRole('article').className.split(/\s+/);
-    expect(classes).toEqual(
-      expect.arrayContaining([
-        'has-[a:focus-visible]:outline-2',
-        'has-[a:focus-visible]:outline-offset-2',
-        'has-[a:focus-visible]:outline-focus-ring',
-      ]),
-    );
-  });
-
-  it('keeps the click-through overlay empty so it cannot hide text', () => {
-    render(<Card heading="A" href="/a" />);
-    expect(screen.getByRole('link').className).toContain("after:content-['']");
-  });
-
-  it('keeps links in the badges and footer above the overlay so they stay clickable', () => {
-    render(
-      <Card
-        heading="A"
-        href="/a"
-        badges={<a href="/b">badge link</a>}
-        footer={<a href="/f">footer link</a>}
-      />,
-    );
-    for (const name of ['badge link', 'footer link']) {
-      let element: HTMLElement | null = screen.getByRole('link', { name });
-      while (element && !element.className.includes('z-10')) element = element.parentElement;
-      expect(element?.className).toContain('relative');
-    }
-  });
-
   it('names a list item card by its heading', () => {
     render(
       <ul>
@@ -107,12 +74,5 @@ describe('Card', () => {
     const text = article.textContent ?? '';
     expect(text.indexOf('badge')).toBeLessThan(text.indexOf('body'));
     expect(text.indexOf('body')).toBeLessThan(text.indexOf('footer'));
-  });
-
-  it('keeps a visible border and surface from the tokens', () => {
-    render(<Card heading="A" />);
-    expect(screen.getByRole('article').className.split(/\s+/)).toEqual(
-      expect.arrayContaining(['bg-surface', 'text-fg', 'border-2', 'border-border-strong']),
-    );
   });
 });

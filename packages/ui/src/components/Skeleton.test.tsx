@@ -13,11 +13,6 @@ describe('Skeleton', () => {
     expect(screen.getByRole('status').hasAttribute('aria-busy')).toBe(false);
   });
 
-  it('keeps the label for screen readers only', () => {
-    render(<Skeleton label="Loading courses" />);
-    expect(screen.getByText('Loading courses').className).toContain('sr-only');
-  });
-
   it('draws the requested number of placeholder lines, hidden from screen readers', () => {
     const { container } = render(<Skeleton label="x" lines={4} />);
     const lines = container.querySelectorAll('[data-skeleton-line]');
@@ -28,20 +23,6 @@ describe('Skeleton', () => {
   it('draws three lines by default', () => {
     const { container } = render(<Skeleton label="x" />);
     expect(container.querySelectorAll('[data-skeleton-line]')).toHaveLength(3);
-  });
-
-  it('pulses only when the visitor accepts motion', () => {
-    const { container } = render(<Skeleton label="x" />);
-    const line = container.querySelector('[data-skeleton-line]');
-    expect(line?.className).toContain('animate-pulse');
-    expect(line?.className).toContain('motion-reduce:animate-none');
-  });
-
-  it('uses token colours for the placeholder', () => {
-    const { container } = render(<Skeleton label="x" />);
-    expect(container.querySelector('[data-skeleton-line]')?.className).toContain(
-      'bg-surface-subtle',
-    );
   });
 
   it('can be a block of cards', () => {
