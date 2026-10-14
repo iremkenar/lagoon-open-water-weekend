@@ -56,7 +56,7 @@ for (const child of children) child.on('exit', stop);
 build.on('exit', (code) => {
   if (code !== 0) {
     stop();
-    process.exitCode = code ?? 1;
+    if (code !== null) process.exitCode = code;
     return;
   }
   const site = run('start', '@lagoon/web');

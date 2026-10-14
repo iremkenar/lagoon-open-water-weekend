@@ -18,11 +18,11 @@ The public site can be installed as an app and keeps working without a connectio
 
 | Request | Strategy | Notes |
 | --- | --- | --- |
-| `/_next/static/*`, `/_next/image*`, `/images/*`, `/icons/*` | Cache-first | Files whose names change when their content changes, plus the photos and icons. Fetched once, then served from the cache. Only successful responses are stored |
-| Page navigations under `/en` and `/tr` | Network-first | The network answer is used and saved. If the network fails, or takes longer than 3 seconds and a saved copy exists, the saved copy is served. With no copy the worker answers with a small bilingual notice and status 503 |
+| `/_next/static/*`, `/_next/image*`, `/images/*`, `/icons/*` | Cache-first | Hashed build files, which change name when their content changes, plus the photos and icons, which keep their names. Fetched once, then served from the cache until the cache version is raised by hand; old build files are not removed within a version. Only responses with status 200 are stored |
+| Page navigations under `/en` and `/tr` | Network-first | The network answer is used and saved. If the network fails, or takes longer than 3 seconds and a saved copy exists, the saved copy is served. A response with an error status is returned as it is, even if a saved copy exists. Pages are saved without delaying the response. With no copy the worker answers with a small bilingual notice and status 503 |
 | Anything else | Not handled | Non-GET requests, `Range` requests, requests to another origin (the API and the WebSocket server), requests that are not navigations (the data requests of in-page navigation) and `ws:` or `wss:` addresses |
 
-On install the worker saves the five list pages of each locale (home, courses, schedule, start lists, results), ten pages in all, so they work offline after a first visit even if they were never opened. Course pages and any other page are saved when visited. Error responses and redirects are never saved. Cache names carry a version (`static-v1`, `pages-v1`); a worker with a new version deletes the caches of the old one when it activates.
+On install the worker saves the five list pages of each locale (home, courses, schedule, start lists, results), ten pages in all, so their HTML is available offline after a first visit even if they were never opened. Their scripts, styles and images are saved only once a page controlled by the worker loads them, so a second page load is needed before they show fully styled offline. Course pages and any other page are saved when visited. The saved key is the full address, so a query string creates its own entry. Error responses and redirects are never saved. Cache names carry a version (`static-v1`, `pages-v1`); a worker with a new version deletes the caches of the old one when it activates.
 
 Network-first was chosen for pages instead of stale-while-revalidate. With stale-while-revalidate the visitor would see the previous copy first even when online, and the start lists and results change at fixed moments, so an old answer would be wrong while a correct one is available.
 
@@ -80,7 +80,7 @@ The worker is written by hand ([decision 0034](decisions/0034-hand-written-servi
 
 - Node: the manifest and its icon files; the worker file itself, loaded into a Node `vm` context with a fake cache and a fake `fetch` (request classification, both strategies, the timeout, install, activate); the online status subscription; the registration rules.
 - jsdom: the banner appears on the `offline` event and goes away on `online`.
-- Playwright (`pwa` project, three tests): a visited page opens offline with the banner, which goes away when the connection returns; a fresh visit works and a page that was never opened is available offline; the live race socket is untouched ([testing](testing.md)).
+- Playwright (`pwa` project, three tests): a visited page opens offline with the banner, which goes away when the connection returns; a fresh visit works and, after a second load, a page that was never opened is available offline; the live race socket is untouched ([testing](testing.md)).
 - The worker file is part of the coverage measure.
 
 ## Limitations
@@ -89,5 +89,8 @@ The worker is written by hand ([decision 0034](decisions/0034-hand-written-servi
 - Offline mode was simulated with the browser's network switch in the tests, not on a real device without a signal.
 - In-page links are unreliable offline (see above).
 - A page is available offline only if it was opened, or is one of the ten list pages.
+- The banner follows the browser's online flag, which does not detect a weak or captive connection. On such a connection the 3 second fallback serves a saved copy with no banner.
+- The manifest starts the installed app at `/en`, so a Turkish visitor opens the English site first.
+- The banner has no styling of its own; its contrast in the dark and high-contrast themes was not checked.
 - The saved copy of a page can be out of date, including the publish gate.
 - No maskable icon, no push notifications and no background sync.

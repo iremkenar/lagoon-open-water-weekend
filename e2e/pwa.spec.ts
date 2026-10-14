@@ -42,8 +42,10 @@ test('a fresh visit works, and a page that was never opened is available offline
     return ready.scope;
   });
   expect(registration).toBe(new URL('/', page.url()).href);
+  await page.reload();
+  await workerControls(page);
   await expect
-    .poll(() => page.evaluate(async () => (await caches.keys()).includes('pages-v1')))
+    .poll(() => page.evaluate(async () => (await caches.keys()).includes('static-v1')))
     .toBe(true);
   await expect
     .poll(() =>
