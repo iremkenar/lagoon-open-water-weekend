@@ -80,6 +80,16 @@ The editor, signed in as the organizer.
 
 A visitor login is refused.
 
+![The schedule page opened offline: a line at the top says the pages are saved copies and may be out of date, above the site navigation and the Friday and Saturday sessions](docs/media/offline-banner.png)
+
+The schedule page opened offline, with the saved-copies banner at the top.
+
+![The browser's manifest panel for the site, showing the app name, start URL, display mode and the two icons](docs/media/pwa-manifest.png)
+
+The manifest panel in the browser's developer tools.
+
+The service worker is active when the site runs with `npm run demo`, because it is registered in production builds only ([offline use](docs/pwa.md)).
+
 Open http://localhost:3000/en/results, http://localhost:3000/en/start-lists and http://localhost:3001/editor.
 
 ## Testing
