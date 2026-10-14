@@ -58,6 +58,10 @@ describe('readCookie', () => {
     expect(readCookie(undefined, 'lagoon_access')).toBeNull();
   });
 
+  it('refuses a cookie name that appears twice', () => {
+    expect(readCookie('lagoon_access=a; lagoon_access=b', 'lagoon_access')).toBeNull();
+  });
+
   it('does not match a cookie whose name only ends the same way', () => {
     expect(readCookie('x_lagoon_access=abc', 'lagoon_access')).toBeNull();
   });
