@@ -45,10 +45,7 @@ See [docs/architecture.md](docs/architecture.md). More documentation:
 npm install
 
 # start the API (4000), the public site (3000) and the CMS (3001),
-# with a local fake sign-in provider and demonstration-only values;
-# it prints the live demo race page and the editor sign-in with the two test logins;
-# the demo pins the clock to the event weekend so every list is visible, and the normal
-# server keeps the real publication dates
+# with a local fake sign-in provider and demonstration-only values (see Demo)
 npm run demo
 
 # run the tests, and the tests with coverage
@@ -60,6 +57,28 @@ npm run test:e2e:full
 ```
 
 Open http://localhost:3000 for the public site (it redirects to `/tr` or `/en` from the browser language) and http://localhost:3001 for the CMS. The API listens on `127.0.0.1` by default. `npm run demo` sets fake values for `JWT_SECRET` and the sign-in settings for its own processes only; they are for demonstration and must never be used in production. `npm run dev` on its own needs `JWT_SECRET` (at least 32 characters) in the environment, and so does every other command that starts the API ([docs/security.md](docs/security.md)). Set `HOST` to change that and `PORT` to change its port (see [docs/trpc.md](docs/trpc.md#configuring-the-api)). If another process already uses one of the three ports, `npm run dev` stops; free the port first. To see the course status in each state, start the API with a fixed clock (see [docs/public-pages.md](docs/public-pages.md#how-to-run-and-try-it)). Two settings exist only for demos and tests: `TEST_CONTROLS=1` allows them, and `NOW=<date and time with a UTC offset>` fixes the API clock, which decides course status, whether start lists are published and whether results are shown (see [docs/trpc.md](docs/trpc.md#configuring-the-api)).
+
+## Demo
+
+`npm run demo` starts the site, the editor and a local sign-in provider with two test logins, and pins the clock to the event weekend so every list is visible; the normal server keeps the real publication dates.
+
+![The live race board on the results page: a Watch the demo race button, the status Live, 8 of 13 finished, and a table of swimmers with rank, progress and time](docs/media/live-race.png)
+
+The live race board during a replay of the seeded 1.5 km results, at 60 times real speed.
+
+![The start list page for the 1.5 km swim: a table of entrants with bib, name and age group](docs/media/start-list.png)
+
+A filled start list.
+
+![The organizer editor, signed in as demo-organizer, with a course selector and one editable row per entrant](docs/media/editor.png)
+
+The editor, signed in as the organizer.
+
+![The editor page for a visitor login, with the message that the account is not on the organizer list and a Sign in button](docs/media/visitor-refused.png)
+
+A visitor login is refused.
+
+Open http://localhost:3000/en/results, http://localhost:3000/en/start-lists and http://localhost:3001/editor.
 
 ## Testing
 
