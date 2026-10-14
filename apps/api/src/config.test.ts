@@ -9,7 +9,10 @@ import {
   parsePort,
   parseTestControls,
   readConfig,
+  parseAllowedOrigins,
+  parseJwtSecret,
   parseOperatorToken,
+  parseTrustProxy,
 } from './config';
 
 describe('parsePort', () => {
@@ -201,5 +204,81 @@ describe('parseOperatorToken', () => {
       'test-operator-token',
     );
     expect('operatorToken' in readConfig({})).toBe(false);
+  });
+});
+
+describe('parseJwtSecret', () => {
+  const longEnough = 'fake-test-secret-fake-test-secret';
+
+  it('is absent when unset or empty', () => {
+    expect(parseJwtSecret(undefined)).toBeUndefined();
+    expect(parseJwtSecret('')).toBeUndefined();
+  });
+
+  it('returns a secret of at least 32 characters as it is', () => {
+    expect(parseJwtSecret(longEnough)).toBe(longEnough);
+  });
+
+  it('rejects a short secret without printing it', () => {
+    expect(() => parseJwtSecret('too-short-fake')).toThrow(
+      'Invalid JWT_SECRET: expected at least 32 characters',
+    );
+  });
+});
+
+describe('parseTrustProxy', () => {
+  it('is off when unset, empty or 0', () => {
+    expect(parseTrustProxy(undefined)).toBe(false);
+    expect(parseTrustProxy('')).toBe(false);
+    expect(parseTrustProxy('0')).toBe(false);
+  });
+
+  it('is on for 1', () => {
+    expect(parseTrustProxy('1')).toBe(true);
+  });
+
+  it('rejects any other value', () => {
+    expect(() => parseTrustProxy('yes')).toThrow('Invalid TRUST_PROXY');
+  });
+});
+
+describe('parseAllowedOrigins', () => {
+  it('is empty when unset or empty', () => {
+    expect(parseAllowedOrigins(undefined)).toEqual([]);
+    expect(parseAllowedOrigins('')).toEqual([]);
+  });
+
+  it('splits a comma separated list of origins', () => {
+    expect(parseAllowedOrigins('http://localhost:3001, https://cms.example')).toEqual([
+      'http://localhost:3001',
+      'https://cms.example',
+    ]);
+  });
+
+  it.each(['localhost:3001', 'http://localhost:3001/path', 'ftp://cms.example', 'http://a.test/'])(
+    'rejects "%s", which is not a plain http or https origin',
+    (value) => {
+      expect(() => parseAllowedOrigins(value)).toThrow('Invalid ALLOWED_ORIGINS');
+    },
+  );
+});
+
+describe('readConfig sessions', () => {
+  it('reads the secret, the proxy setting and the origins from the environment', () => {
+    const config = readConfig({
+      JWT_SECRET: 'fake-test-secret-fake-test-secret',
+      TRUST_PROXY: '1',
+      ALLOWED_ORIGINS: 'http://localhost:3001',
+    });
+    expect(config.jwtSecret).toBe('fake-test-secret-fake-test-secret');
+    expect(config.trustProxy).toBe(true);
+    expect(config.allowedOrigins).toEqual(['http://localhost:3001']);
+  });
+
+  it('defaults to no secret, no trusted proxy and no origins', () => {
+    const config = readConfig({});
+    expect('jwtSecret' in config).toBe(false);
+    expect(config.trustProxy).toBe(false);
+    expect(config.allowedOrigins).toEqual([]);
   });
 });
