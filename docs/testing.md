@@ -11,11 +11,11 @@ The tests form a pyramid: many fast tests in Node at the bottom, fewer component
 | Layer | Runs with | Count | What it is for in this repository |
 | --- | --- | --- | --- |
 | Type tests | `tsc`, started by Vitest | 4 files | The API contract that the web app and the CMS depend on. A change to a procedure's input or output that breaks a caller fails to compile ([tRPC](trpc.md)) |
-| Unit, procedure, settings and workflow tests | Vitest, Node | 962 tests in 70 files | The domain rules (ranking, statuses, age groups, zoned times, course status), the router procedures called through `createCaller` with a fixed clock, the API settings, the metadata, sitemap and structured data builders, the message files, and tests that parse the CI workflow and check the architecture rules |
-| Component and page tests | Vitest, jsdom, Testing Library | 483 tests in 40 files | What a component or a page renders for given data, in both languages: tables, notes, headings, the error panel, focus handling and metadata. Server components are called as functions with a stubbed API |
-| Browser tests | Playwright, Chromium, against `next build` output | 174 tests in 16 files | What only a browser shows: redirects, cookies, response status and headers, the head of the served page, computed styles, a sample of measured text contrast and map pixels, keyboard focus, 360 px overflow on a sample of pages, console errors on the main pages and one axe scan for each page template plus one in a high-contrast run, and the CMS editor's sign-in through a local fake provider, saving, refused sign-ins, a cross-origin mutation, a hostile name with per-request nonces and an axe scan |
+| Unit, procedure, settings and workflow tests | Vitest, Node | 1048 tests in 75 files | The domain rules (ranking, statuses, age groups, zoned times, course status), the router procedures called through `createCaller` with a fixed clock, the API settings, the live message format, resume rules and race simulator, the WebSocket server against a real `ws` client, the metadata, sitemap and structured data builders, the message files, and tests that parse the CI workflow and check the architecture rules |
+| Component and page tests | Vitest, jsdom, Testing Library | 504 tests in 42 files | What a component or a page renders for given data, in both languages: tables, notes, headings, the error panel, focus handling and metadata. Server components are called as functions with a stubbed API |
+| Browser tests | Playwright, Chromium, against `next build` output | 177 tests in 17 files | What only a browser shows: redirects, cookies, response status and headers, the head of the served page, computed styles, a sample of measured text contrast and map pixels, the demo race (the board moves, a cut connection resumes, the page without `WebSocket` keeps the server-rendered results), keyboard focus, 360 px overflow on a sample of pages, console errors on the main pages and one axe scan for each page template plus one in a high-contrast run, and the CMS editor's sign-in through a local fake provider, saving, refused sign-ins, a cross-origin mutation, a hostile name with per-request nonces and an axe scan |
 
-The browser tests run as four Playwright projects against four servers: the site with a fixed API clock (143 tests), the site with no API behind it (16), the site with an early API clock (4) and the CMS (11, which includes the editor, served by its own API instance so that saving an edit does not change the data the read-only tests use). The split lets one test run with indexing on and the API stopped, and another before the start lists are published, without changing the same server.
+The browser tests run as four Playwright projects against four servers: the site with a fixed API clock (146 tests), the site with no API behind it (16), the site with an early API clock (4) and the CMS (11, which includes the editor, served by its own API instance so that saving an edit does not change the data the read-only tests use). The split lets one test run with indexing on and the API stopped, and another before the start lists are published, without changing the same server.
 
 ## How a rule is tested
 
@@ -40,9 +40,9 @@ The suites were trimmed once after they grew. Tests were removed when they polic
 
 Measured on 2026-10-14 on Node 24 with the commands above:
 
-- `npx vitest run`: 110 test files and 1445 tests pass with no type errors (962 in 70 files in the Node project, 483 in 40 files in the jsdom project).
-- `npx vitest run --coverage`: statements 93.61% (1597/1706), branches 88.55% (952/1075), functions 94.63% (494/522), lines 94.44% (1428/1512), over all `src` files.
-- `npx playwright test --list`: 174 tests (143, 16, 4 and 11 per project).
+- `npx vitest run`: 117 test files and 1552 tests pass with no type errors (1048 in 75 files in the Node project, 504 in 42 files in the jsdom project).
+- `npx vitest run --coverage`: statements 94.27% (1879/1993), branches 89.34% (1107/1239), functions 94.98% (549/578), lines 95.07% (1679/1766), over all `src` files.
+- `npx playwright test --list`: 177 tests (146, 16, 4 and 11 per project).
 
 The CI workflow runs these checks on every pull request ([continuous integration](ci.md)).
 
@@ -50,5 +50,5 @@ The CI workflow runs these checks on every pull request ([continuous integration
 
 - Chromium only, so there is no cross-browser coverage.
 - Coverage is a measure of lines run, not of rules checked. Several folders are well below the total, for example `apps/web/src/i18n` and the CMS, and the README lists the files at 0%.
-- The load test of the API and the WebSocket server that the plan calls for does not exist yet. It belongs with the realtime server, which is not built.
+- There is no load test of the API or the WebSocket server and no latency measurement. The realtime piece skipped them by decision ([realtime](realtime.md)).
 - The browser tests cannot show how search engines or social platforms treat a page. They check what the server sends.

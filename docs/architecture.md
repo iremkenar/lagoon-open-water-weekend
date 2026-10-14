@@ -14,7 +14,7 @@ Lagoon Open Water Weekend is a demonstration of an open-water swim race weekend,
 | `apps/web` | Public site: locale-prefixed routes (`/tr`, `/en`) with a home page, a schedule, a course list, course pages with a schematic map, start lists, results and a photo credits page that stream real data from the API, error pages with retry, titles, canonical addresses, structured data, a sitemap and `robots.txt` (port 3000). | Next.js 16 (App Router), React 19, next-intl |
 | `apps/cms` | CMS: placeholder home page with the shared design foundation; the typed API client is in place, and there is no schedule editor yet (port 3001) | Next.js 16 (App Router), React 19 |
 
-Browser tests (Playwright) run against production builds of both apps, started together with the API; see the [UI foundation](ui-foundation.md) and the [public pages](public-pages.md). Not built: team results for the relay, a WebSocket server for live updates, a race simulator, authentication and roles, a database and offline support.
+Browser tests (Playwright) run against production builds of both apps, started together with the API; see the [UI foundation](ui-foundation.md) and the [public pages](public-pages.md). A listen-only WebSocket server plays a simulated demo race on the results page; see the [realtime demo race](realtime.md). Not built: team results for the relay, authentication and roles, a database and offline support.
 
 ## Data flow
 

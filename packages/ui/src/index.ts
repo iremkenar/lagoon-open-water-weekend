@@ -40,3 +40,4 @@ export { Skeleton } from './components/Skeleton';
 export type { SkeletonProps } from './components/Skeleton';
 export { ErrorPanel } from './components/ErrorPanel';
 export type { ErrorPanelProps } from './components/ErrorPanel';
+export { TableRegion, cellClasses, headerClasses } from './components/TableRegion';

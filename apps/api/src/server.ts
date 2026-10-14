@@ -4,6 +4,7 @@ import { createHTTPHandler } from '@trpc/server/adapters/standalone';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createAuthHandler, isAuthPath, isSessionRead } from './auth';
 import type { OAuthSettings } from './config';
+import { attachLive, type LiveSettings } from './live';
 import { isSafeMethod, violatesCsrfRule } from './csrf';
 import { clientKey, createRateLimiter } from './rate-limit';
 import { resolveSession } from './session';
@@ -22,6 +23,7 @@ export interface ApiServerOptions {
   trustProxy?: boolean | undefined;
   allowedOrigins?: readonly string[] | undefined;
   oauth?: OAuthSettings | undefined;
+  live?: Partial<LiveSettings> | undefined;
   rateLimits?: { auth?: RateLimitSetting; mutation?: RateLimitSetting } | undefined;
 }
 
@@ -62,7 +64,7 @@ export function createApiServer(store: Store, options: ApiServerOptions = {}): S
     return isSafeMethod(method) ? null : mutationLimiter;
   }
 
-  return createServer((req, res) => {
+  const server = createServer((req, res) => {
     const limiter = limiterFor(req.url, req.method);
     const verdict = limiter?.take(clientKey(req, trustProxy));
     if (verdict !== undefined && !verdict.allowed) {
@@ -84,4 +86,12 @@ export function createApiServer(store: Store, options: ApiServerOptions = {}): S
     }
     handleTrpc(req, res);
   });
+
+  attachLive(server, {
+    allowedOrigins,
+    trustProxy,
+    results: () => store.listResults(),
+    settings: options.live,
+  });
+  return server;
 }
