@@ -116,6 +116,58 @@ export function parseAllowedOrigins(value: string | undefined): string[] {
   return origins;
 }
 
+export interface OAuthSettings {
+  authorizeUrl: string;
+  tokenUrl: string;
+  userUrl: string;
+  clientId: string;
+  clientSecret: string;
+  redirectUri: string;
+  organizerLogins: string[];
+}
+
+const oauthUrlSettings = {
+  OAUTH_AUTHORIZE_URL: 'authorizeUrl',
+  OAUTH_TOKEN_URL: 'tokenUrl',
+  OAUTH_USER_URL: 'userUrl',
+  OAUTH_REDIRECT_URI: 'redirectUri',
+} as const;
+
+function isWebUrl(value: string): boolean {
+  try {
+    const { protocol } = new URL(value);
+    return protocol === 'http:' || protocol === 'https:';
+  } catch {
+    return false;
+  }
+}
+
+export function parseOAuth(env: Record<string, string | undefined>): OAuthSettings | undefined {
+  const required = [...Object.keys(oauthUrlSettings), 'OAUTH_CLIENT_ID', 'OAUTH_CLIENT_SECRET'];
+  const present = required.filter((name) => env[name] !== undefined && env[name] !== '');
+  if (present.length === 0) return undefined;
+  const missing = required.filter((name) => !present.includes(name));
+  if (missing.length > 0)
+    throw new Error(`Incomplete OAuth settings: also set ${missing.join(', ')}`);
+  for (const name of Object.keys(oauthUrlSettings)) {
+    if (!isWebUrl(env[name] ?? '')) {
+      throw new Error(`Invalid ${name}: expected an http or https URL`);
+    }
+  }
+  return {
+    authorizeUrl: env['OAUTH_AUTHORIZE_URL'] ?? '',
+    tokenUrl: env['OAUTH_TOKEN_URL'] ?? '',
+    userUrl: env['OAUTH_USER_URL'] ?? '',
+    clientId: env['OAUTH_CLIENT_ID'] ?? '',
+    clientSecret: env['OAUTH_CLIENT_SECRET'] ?? '',
+    redirectUri: env['OAUTH_REDIRECT_URI'] ?? '',
+    organizerLogins: (env['ORGANIZER_LOGINS'] ?? '')
+      .split(',')
+      .map((login) => login.trim().toLowerCase())
+      .filter(Boolean),
+  };
+}
+
 export interface ListenConfig {
   host: string;
   port: number;
@@ -125,6 +177,12 @@ export interface ListenConfig {
   jwtSecret?: string;
   trustProxy: boolean;
   allowedOrigins: string[];
+  oauth?: OAuthSettings;
+}
+
+export function requireJwtSecret(config: ListenConfig): ListenConfig {
+  if (config.jwtSecret === undefined) throw new Error('JWT_SECRET is required');
+  return config;
 }
 
 export function readConfig(env: Record<string, string | undefined>): ListenConfig {
@@ -133,6 +191,7 @@ export function readConfig(env: Record<string, string | undefined>): ListenConfi
   const now = parseNow(env.NOW);
   const operatorToken = parseOperatorToken(env.OPERATOR_TOKEN);
   const jwtSecret = parseJwtSecret(env.JWT_SECRET);
+  const oauth = parseOAuth(env);
   return {
     host: parseHost(env.HOST),
     port: parsePort(env.PORT),
@@ -142,5 +201,6 @@ export function readConfig(env: Record<string, string | undefined>): ListenConfi
     ...(jwtSecret === undefined ? {} : { jwtSecret }),
     trustProxy: parseTrustProxy(env.TRUST_PROXY),
     allowedOrigins: parseAllowedOrigins(env.ALLOWED_ORIGINS),
+    ...(oauth === undefined ? {} : { oauth }),
   };
 }
