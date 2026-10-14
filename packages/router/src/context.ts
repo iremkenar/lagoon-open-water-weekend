@@ -7,9 +7,13 @@ export interface Store {
   listResults(): Result[];
   listEntrants(): Entrant[];
   listUntimedFinishers(): UntimedFinisher[];
+  updateEntrant(entrant: Entrant): boolean;
+  updateResult(result: Result): boolean;
 }
 
 export interface Context {
   store: Store;
   now: () => Date;
+  operatorToken?: string | null | undefined;
+  requestToken?: string | null | undefined;
 }
