@@ -1,4 +1,5 @@
 import { spawn } from 'node:child_process';
+import process from 'node:process';
 
 const providerPort = 4010;
 const providerUrl = `http://127.0.0.1:${providerPort}`;
@@ -18,7 +19,7 @@ const demoEnvironment = {
   ALLOWED_ORIGINS: cmsUrl,
 };
 
-console.log(
+process.stdout.write(
   'Demonstration mode: fake provider and demonstration-only values. Never use them in production.',
 );
 

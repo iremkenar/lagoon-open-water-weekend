@@ -344,7 +344,8 @@ describe('parseOAuth', () => {
   });
 
   it('names the missing settings without printing any value', () => {
-    const { OAUTH_CLIENT_SECRET: _omitted, ...partial } = complete;
+    const partial: Record<string, string> = { ...complete };
+    delete partial['OAUTH_CLIENT_SECRET'];
     expect(() => parseOAuth(partial)).toThrow('OAUTH_CLIENT_SECRET');
   });
 
