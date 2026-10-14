@@ -64,7 +64,7 @@ The browser opens `ws://` for an `http` page and `wss://` when the page, or `LIV
 
 ## TLS
 
-The API speaks plain HTTP and WebSocket. TLS is ended by a reverse proxy in front of it, which must pass the `Upgrade` and `Connection` headers and, with `TRUST_PROXY=1`, set `x-client-address` itself, replacing any value the browser sent. The running demo uses `ws://localhost`.
+The API speaks plain HTTP and WebSocket. TLS is ended by a reverse proxy in front of it, which must pass the `Upgrade` and `Connection` headers and, with `TRUST_PROXY=1`, set `x-client-address` itself, replacing any value the browser sent. The running demo uses `ws://localhost`. Behind a proxy, `TRUST_PROXY=1` is needed for the per-client limits to tell visitors apart: without it every visitor shares the proxy's address and one set of limits (3 open connections and 30 upgrades a minute).
 
 An example for a local setup with Caddy, **not run or tested here**:
 
