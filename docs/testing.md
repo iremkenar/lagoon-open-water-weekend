@@ -11,7 +11,7 @@ The tests form a pyramid: many fast tests in Node at the bottom, fewer component
 | Layer | Runs with | Count | What it is for in this repository |
 | --- | --- | --- | --- |
 | Type tests | `tsc`, started by Vitest | 4 files | The API contract that the web app and the CMS depend on. A change to a procedure's input or output that breaks a caller fails to compile ([tRPC](trpc.md)) |
-| Unit, procedure, settings and workflow tests | Vitest, Node | 958 tests in 70 files | The domain rules (ranking, statuses, age groups, zoned times, course status), the router procedures called through `createCaller` with a fixed clock, the API settings, the metadata, sitemap and structured data builders, the message files, and tests that parse the CI workflow and check the architecture rules |
+| Unit, procedure, settings and workflow tests | Vitest, Node | 962 tests in 70 files | The domain rules (ranking, statuses, age groups, zoned times, course status), the router procedures called through `createCaller` with a fixed clock, the API settings, the metadata, sitemap and structured data builders, the message files, and tests that parse the CI workflow and check the architecture rules |
 | Component and page tests | Vitest, jsdom, Testing Library | 483 tests in 40 files | What a component or a page renders for given data, in both languages: tables, notes, headings, the error panel, focus handling and metadata. Server components are called as functions with a stubbed API |
 | Browser tests | Playwright, Chromium, against `next build` output | 174 tests in 16 files | What only a browser shows: redirects, cookies, response status and headers, the head of the served page, computed styles, a sample of measured text contrast and map pixels, keyboard focus, 360 px overflow on a sample of pages, console errors on the main pages and one axe scan for each page template plus one in a high-contrast run, and the CMS editor's sign-in through a local fake provider, saving, refused sign-ins, a cross-origin mutation, a hostile name with per-request nonces and an axe scan |
 
@@ -40,8 +40,8 @@ The suites were trimmed once after they grew. Tests were removed when they polic
 
 Measured on 2026-10-14 on Node 24 with the commands above:
 
-- `npx vitest run`: 110 test files and 1441 tests pass with no type errors (958 in 70 files in the Node project, 483 in 40 files in the jsdom project).
-- `npx vitest run --coverage`: statements 93.63% (1588/1696), branches 88.50% (939/1061), functions 94.81% (494/521), lines 94.41% (1420/1504), over all `src` files.
+- `npx vitest run`: 110 test files and 1445 tests pass with no type errors (962 in 70 files in the Node project, 483 in 40 files in the jsdom project).
+- `npx vitest run --coverage`: statements 93.61% (1597/1706), branches 88.55% (952/1075), functions 94.63% (494/522), lines 94.44% (1428/1512), over all `src` files.
 - `npx playwright test --list`: 174 tests (143, 16, 4 and 11 per project).
 
 The CI workflow runs these checks on every pull request ([continuous integration](ci.md)).

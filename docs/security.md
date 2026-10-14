@@ -64,7 +64,8 @@ An in-memory fixed window ([`rate-limit.ts`](../apps/api/src/rate-limit.ts)) all
 ## Limitations
 
 - Used refresh tokens and rate-limit counters are kept in memory. After an API restart a refresh token that was already used works once more, and counters start at zero. They are not shared between API instances.
-- Sessions cannot be revoked before they expire, except a refresh token at logout.
+- Sessions cannot be revoked before they expire, except a refresh token at logout. Replaying a rotated refresh token is refused, but the token issued in its place stays valid. Removing a login from `ORGANIZER_LOGINS` ends its session at the next refresh, not at once.
+- The rate-limit address is the first `x-forwarded-for` entry, which a client can set unless the platform in front overwrites it. With `TRUST_PROXY=1` the API must not be reachable except through the proxy.
 - Only the organizer role can sign in, from an allowlist of logins.
 - The public site has no sign-in, nonce policy or added headers.
 
