@@ -44,7 +44,7 @@ describe('parseLiveMessage', () => {
   });
 
   it('refuses a board entry without a rank', () => {
-    const { rank: _rank, ...withoutRank } = entry;
+    const withoutRank = { bib: 104, name: 'Test Swimmer', progress: 0.5, finishSeconds: null };
     const text = JSON.stringify({ type: 'update', seq: 0, board: [withoutRank] });
     expect(parseLiveMessage(text)).toBeNull();
   });

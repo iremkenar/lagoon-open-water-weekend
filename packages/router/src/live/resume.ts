@@ -1,7 +1,5 @@
 export type ResumeRequest =
-  | { kind: 'fresh' }
-  | { kind: 'resume'; runId: string; after: number }
-  | { kind: 'invalid' };
+  { kind: 'fresh' } | { kind: 'resume'; runId: string; after: number } | { kind: 'invalid' };
 
 const runIdPattern = /^[A-Za-z0-9_-]{8,64}$/;
 const afterPattern = /^\d{1,6}$/;
