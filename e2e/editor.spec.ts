@@ -7,19 +7,22 @@ async function unlock(page: Page, token: string) {
   await page.getByRole('button', { name: 'Unlock editor' }).click();
 }
 
-const firstName = (page: Page) => page.getByRole('textbox', { name: /^Name, bib/ }).first();
+const firstRow = (page: Page) => page.locator('tbody tr').first();
+const firstName = (page: Page) => firstRow(page).getByRole('textbox', { name: /^Name, bib/ });
 
 test('the editor asks for the token, saves an edit and keeps it after a reload', async ({
   page,
 }) => {
   await page.goto('/editor');
   await unlock(page, 'wrong-token');
-  await expect(page.getByRole('alert')).toHaveText('The operator token was not accepted.');
+  await expect(page.getByRole('alert').filter({ hasText: /\S/ })).toHaveText(
+    'The operator token was not accepted.',
+  );
 
   await unlock(page, operatorToken);
   const name = firstName(page);
   await expect(name).toBeVisible();
-  const row = page.locator('tr').filter({ has: name });
+  const row = firstRow(page);
   await name.fill('Edited Entrant');
   await expect(row.getByText('Unsaved')).toBeVisible();
   await row.getByRole('button', { name: 'Save' }).click();
