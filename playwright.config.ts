@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { earlyClock, eventClock, ports } from './e2e/constants';
+import { earlyClock, eventClock, operatorToken, ports } from './e2e/constants';
 
 const webPort = ports.web;
 const cmsPort = ports.cms;
@@ -11,6 +11,7 @@ const webWithoutApiPort = ports.webWithoutApi;
 const webWithoutApiUrl = `http://localhost:${webWithoutApiPort}`;
 const webEarlyUrl = `http://localhost:${ports.webEarly}`;
 const earlyApiUrl = `http://127.0.0.1:${ports.earlyApi}`;
+const editorApiUrl = `http://127.0.0.1:${ports.editorApi}`;
 const siteUrl = 'https://lagoon.example';
 
 export default defineConfig({
@@ -39,7 +40,7 @@ export default defineConfig({
     },
     {
       name: 'cms',
-      testMatch: /cms\.spec\.ts$/,
+      testMatch: /(cms|editor)\.spec\.ts$/,
       use: { ...devices['Desktop Chrome'], baseURL: cmsUrl },
     },
   ],
@@ -55,6 +56,13 @@ export default defineConfig({
       command: 'npm run start -w @lagoon/api',
       url: `${earlyApiUrl}/event.get`,
       env: { PORT: String(ports.earlyApi), TEST_CONTROLS: '1', NOW: earlyClock },
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: 'npm run start -w @lagoon/api',
+      url: `${editorApiUrl}/event.get`,
+      env: { PORT: String(ports.editorApi), OPERATOR_TOKEN: operatorToken },
       reuseExistingServer: false,
       timeout: 60_000,
     },
@@ -89,6 +97,7 @@ export default defineConfig({
     {
       command: `npx next start -p ${cmsPort}`,
       cwd: 'apps/cms',
+      env: { API_URL: editorApiUrl },
       url: cmsUrl,
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
