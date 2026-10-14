@@ -1,5 +1,5 @@
 import { defineConfig, devices } from '@playwright/test';
-import { earlyClock, eventClock, operatorToken, ports } from './e2e/constants';
+import { earlyClock, eventClock, fakeJwtSecret, fakeOAuth, ports } from './e2e/constants';
 
 const webPort = ports.web;
 const cmsPort = ports.cms;
@@ -12,6 +12,7 @@ const webWithoutApiUrl = `http://localhost:${webWithoutApiPort}`;
 const webEarlyUrl = `http://localhost:${ports.webEarly}`;
 const earlyApiUrl = `http://127.0.0.1:${ports.earlyApi}`;
 const editorApiUrl = `http://127.0.0.1:${ports.editorApi}`;
+const providerUrl = `http://127.0.0.1:${ports.fakeProvider}`;
 const siteUrl = 'https://lagoon.example';
 
 export default defineConfig({
@@ -48,21 +49,54 @@ export default defineConfig({
     {
       command: 'npm run start -w @lagoon/api',
       url: `${apiUrl}/event.get`,
-      env: { PORT: String(apiPort), TEST_CONTROLS: '1', NOW: eventClock },
+      env: {
+        PORT: String(apiPort),
+        TEST_CONTROLS: '1',
+        NOW: eventClock,
+        JWT_SECRET: fakeJwtSecret,
+      },
       reuseExistingServer: false,
       timeout: 60_000,
     },
     {
       command: 'npm run start -w @lagoon/api',
       url: `${earlyApiUrl}/event.get`,
-      env: { PORT: String(ports.earlyApi), TEST_CONTROLS: '1', NOW: earlyClock },
+      env: {
+        PORT: String(ports.earlyApi),
+        TEST_CONTROLS: '1',
+        NOW: earlyClock,
+        JWT_SECRET: fakeJwtSecret,
+      },
       reuseExistingServer: false,
       timeout: 60_000,
     },
     {
       command: 'npm run start -w @lagoon/api',
       url: `${editorApiUrl}/event.get`,
-      env: { PORT: String(ports.editorApi), OPERATOR_TOKEN: operatorToken },
+      env: {
+        PORT: String(ports.editorApi),
+        JWT_SECRET: fakeJwtSecret,
+        ALLOWED_ORIGINS: cmsUrl,
+        ORGANIZER_LOGINS: fakeOAuth.organizer,
+        OAUTH_AUTHORIZE_URL: `${providerUrl}/authorize`,
+        OAUTH_TOKEN_URL: `${providerUrl}/token`,
+        OAUTH_USER_URL: `${providerUrl}/user`,
+        OAUTH_CLIENT_ID: fakeOAuth.clientId,
+        OAUTH_CLIENT_SECRET: fakeOAuth.clientSecret,
+        OAUTH_REDIRECT_URI: `${cmsUrl}/auth/callback`,
+      },
+      reuseExistingServer: false,
+      timeout: 60_000,
+    },
+    {
+      command: 'npm run fake-oauth -w @lagoon/api',
+      url: `${providerUrl}/user`,
+      env: {
+        FAKE_OAUTH_PORT: String(ports.fakeProvider),
+        OAUTH_CLIENT_ID: fakeOAuth.clientId,
+        OAUTH_CLIENT_SECRET: fakeOAuth.clientSecret,
+        FAKE_OAUTH_LOGINS: `${fakeOAuth.organizer},${fakeOAuth.visitor}`,
+      },
       reuseExistingServer: false,
       timeout: 60_000,
     },

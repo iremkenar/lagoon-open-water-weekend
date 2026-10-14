@@ -2,7 +2,7 @@ import { readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import AxeBuilder from '@axe-core/playwright';
 import { spawn } from 'node:child_process';
-import { eventClock, ports } from './constants';
+import { eventClock, fakeJwtSecret, ports } from './constants';
 import { expect, type BrowserContext, type Locator, type Page } from '@playwright/test';
 
 export const themeCookieName = 'lagoon-theme';
@@ -94,6 +94,7 @@ export async function startApi(
       ...process.env,
       PORT: String(ports.apiOnDemand),
       TEST_CONTROLS: '1',
+      JWT_SECRET: fakeJwtSecret,
       NOW: options.now ?? eventClock,
       ...(options.delayMs === undefined ? {} : { TEST_API_DELAY_MS: String(options.delayMs) }),
     },

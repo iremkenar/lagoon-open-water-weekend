@@ -9,7 +9,14 @@ export const ports = {
   earlyApi: 3204,
   webEarly: 3205,
   editorApi: 3206,
+  fakeProvider: 3207,
   apiOnDemand: 3299,
 } as const;
 
-export const operatorToken = 'e2e-operator-token';
+export const fakeJwtSecret = 'fake-e2e-secret-fake-e2e-secret-000';
+export const fakeOAuth = {
+  clientId: 'e2e-client-id',
+  clientSecret: 'e2e-client-secret',
+  organizer: 'e2e-organizer',
+  visitor: 'e2e-visitor',
+} as const;

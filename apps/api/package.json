@@ -4,7 +4,8 @@
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/main.ts",
-    "start": "tsx src/main.ts"
+    "start": "tsx src/main.ts",
+    "fake-oauth": "tsx src/fake-oauth-provider-main.ts"
   },
   "dependencies": {
     "@lagoon/router": "*",
