@@ -8,5 +8,8 @@ export const ports = {
   webWithoutApi: 3203,
   earlyApi: 3204,
   webEarly: 3205,
+  editorApi: 3206,
   apiOnDemand: 3299,
 } as const;
+
+export const operatorToken = 'e2e-operator-token';
