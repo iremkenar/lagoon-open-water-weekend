@@ -7,6 +7,8 @@ import {
   sessionCookies,
 } from './cookies';
 import { resolveSession } from './session';
+import type { OAuthSettings } from './config';
+import { createOAuthHandlers } from './oauth';
 import type { TokenService } from './tokens';
 
 type Handler = (request: IncomingMessage, response: ServerResponse) => Promise<void>;
@@ -31,11 +33,20 @@ export function isAuthPath(url: string | undefined): boolean {
   return pathname === '/auth' || pathname.startsWith('/auth/');
 }
 
+export function isSessionRead(url: string | undefined): boolean {
+  return new URL(url ?? '/', 'http://api.local').pathname === '/auth/session';
+}
+
 export function createAuthHandler(options: {
   tokens: TokenService | undefined;
   trustProxy: boolean;
+  oauth?: OAuthSettings | undefined;
 }): Handler {
-  const { tokens, trustProxy } = options;
+  const { tokens, trustProxy, oauth } = options;
+  const flow =
+    tokens !== undefined && oauth !== undefined
+      ? createOAuthHandlers({ settings: oauth, tokens, trustProxy })
+      : undefined;
 
   const routes: Record<string, { method: string; run: Handler }> = {
     session: {
@@ -80,16 +91,14 @@ export function createAuthHandler(options: {
         });
       },
     },
-    login: {
-      method: 'GET',
-      run: async (_request, response) => send(response, 501, { error: 'Not implemented' }),
-    },
+    login: { method: 'GET', run: async (request, response) => flow?.login(request, response) },
     callback: {
       method: 'GET',
-      run: async (_request, response) => send(response, 501, { error: 'Not implemented' }),
+      run: async (request, response) => flow?.callback(request, response),
     },
   };
   const needsTokens = new Set(['session', 'refresh', 'logout']);
+  const needsFlow = new Set(['login', 'callback']);
 
   return async (request, response) => {
     const { pathname } = new URL(request.url ?? '/', 'http://api.local');
@@ -105,6 +114,10 @@ export function createAuthHandler(options: {
     }
     if (tokens === undefined && needsTokens.has(name)) {
       send(response, 503, { error: 'Sessions are not configured' });
+      return;
+    }
+    if (flow === undefined && needsFlow.has(name)) {
+      send(response, 503, { error: 'Sign-in is not configured' });
       return;
     }
     await route.run(request, response);

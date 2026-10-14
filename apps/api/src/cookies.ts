@@ -2,7 +2,9 @@ import { accessLifetimeSeconds, refreshLifetimeSeconds } from './tokens';
 
 export const accessCookie = 'lagoon_access';
 export const refreshCookie = 'lagoon_refresh';
+export const oauthCookie = 'lagoon_oauth';
 export const refreshCookiePath = '/auth';
+const oauthLifetimeSeconds = 600;
 
 interface CookieSpec {
   name: string;
@@ -74,4 +76,18 @@ interface SecureCheckRequest {
 export function isSecureRequest(request: SecureCheckRequest, trustProxy: boolean): boolean {
   if ('encrypted' in request.socket && request.socket.encrypted === true) return true;
   return trustProxy && request.headers['x-forwarded-proto'] === 'https';
+}
+
+export function oauthStateCookie(value: string, secure: boolean): string {
+  return serialize({
+    name: oauthCookie,
+    value,
+    path: refreshCookiePath,
+    maxAge: oauthLifetimeSeconds,
+    secure,
+  });
+}
+
+export function clearedOauthCookie(secure: boolean): string {
+  return serialize({ name: oauthCookie, value: '', path: refreshCookiePath, maxAge: 0, secure });
 }

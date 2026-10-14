@@ -2,7 +2,8 @@ import { createServer, type Server } from 'node:http';
 import { appRouter, type Store } from '@lagoon/router';
 import { createHTTPHandler } from '@trpc/server/adapters/standalone';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { createAuthHandler, isAuthPath } from './auth';
+import { createAuthHandler, isAuthPath, isSessionRead } from './auth';
+import type { OAuthSettings } from './config';
 import { isSafeMethod, violatesCsrfRule } from './csrf';
 import { clientKey, createRateLimiter } from './rate-limit';
 import { resolveSession } from './session';
@@ -20,10 +21,11 @@ export interface ApiServerOptions {
   jwtSecret?: string | undefined;
   trustProxy?: boolean | undefined;
   allowedOrigins?: readonly string[] | undefined;
+  oauth?: OAuthSettings | undefined;
   rateLimits?: { auth?: RateLimitSetting; mutation?: RateLimitSetting } | undefined;
 }
 
-const defaultAuthLimit: RateLimitSetting = { limit: 10, windowMs: 60_000 };
+const defaultAuthLimit: RateLimitSetting = { limit: 30, windowMs: 60_000 };
 const defaultMutationLimit: RateLimitSetting = { limit: 60, windowMs: 60_000 };
 
 export function createApiServer(store: Store, options: ApiServerOptions = {}): Server {
@@ -53,11 +55,15 @@ export function createApiServer(store: Store, options: ApiServerOptions = {}): S
       };
     },
   });
-  const handleAuth = createAuthHandler({ tokens, trustProxy });
+  const handleAuth = createAuthHandler({ tokens, trustProxy, oauth: options.oauth });
+
+  function limiterFor(url: string | undefined, method: string | undefined) {
+    if (isAuthPath(url)) return isSessionRead(url) ? null : authLimiter;
+    return isSafeMethod(method) ? null : mutationLimiter;
+  }
 
   return createServer((req, res) => {
-    const auth = isAuthPath(req.url);
-    const limiter = auth ? authLimiter : isSafeMethod(req.method) ? null : mutationLimiter;
+    const limiter = limiterFor(req.url, req.method);
     const verdict = limiter?.take(clientKey(req, trustProxy));
     if (verdict !== undefined && !verdict.allowed) {
       res
@@ -69,7 +75,7 @@ export function createApiServer(store: Store, options: ApiServerOptions = {}): S
       res.writeHead(403).end('Cross-origin request refused');
       return;
     }
-    if (auth) {
+    if (isAuthPath(req.url)) {
       handleAuth(req, res).catch(() => {
         if (!res.headersSent) res.writeHead(500);
         res.end();

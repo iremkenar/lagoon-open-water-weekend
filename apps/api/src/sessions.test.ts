@@ -147,9 +147,9 @@ describe('origin rule over HTTP', () => {
 describe('rate limits over HTTP', () => {
   it('answers 429 with Retry-After once the auth limit is used up', async () => {
     const url = await start({ rateLimits: { auth: { limit: 2, windowMs: 60_000 } } });
-    expect((await fetch(`${url}/auth/session`)).status).toBe(401);
-    expect((await fetch(`${url}/auth/session`)).status).toBe(401);
-    const limited = await fetch(`${url}/auth/session`);
+    expect((await fetch(`${url}/auth/login`)).status).toBe(503);
+    expect((await fetch(`${url}/auth/login`)).status).toBe(503);
+    const limited = await fetch(`${url}/auth/login`);
     expect(limited.status).toBe(429);
     expect(Number(limited.headers.get('retry-after'))).toBeGreaterThan(0);
   });
@@ -165,19 +165,19 @@ describe('rate limits over HTTP', () => {
   it('counts by socket address and ignores the forwarded address unless the proxy is trusted', async () => {
     const options = { rateLimits: { auth: { limit: 1, windowMs: 60_000 } } };
     const untrusted = await start(options);
-    await fetch(`${untrusted}/auth/session`, { headers: { 'x-client-address': '198.51.100.1' } });
-    const second = await fetch(`${untrusted}/auth/session`, {
+    await fetch(`${untrusted}/auth/login`, { headers: { 'x-client-address': '198.51.100.1' } });
+    const second = await fetch(`${untrusted}/auth/login`, {
       headers: { 'x-client-address': '198.51.100.2' },
     });
     expect(second.status).toBe(429);
 
     const trusted = await start({ ...options, trustProxy: true });
-    await fetch(`${trusted}/auth/session`, { headers: { 'x-client-address': '198.51.100.1' } });
-    const other = await fetch(`${trusted}/auth/session`, {
+    await fetch(`${trusted}/auth/login`, { headers: { 'x-client-address': '198.51.100.1' } });
+    const other = await fetch(`${trusted}/auth/login`, {
       headers: { 'x-client-address': '198.51.100.2' },
     });
-    expect(other.status).toBe(401);
-    const same = await fetch(`${trusted}/auth/session`, {
+    expect(other.status).toBe(503);
+    const same = await fetch(`${trusted}/auth/login`, {
       headers: { 'x-client-address': '198.51.100.1' },
     });
     expect(same.status).toBe(429);
@@ -244,10 +244,15 @@ describe('auth routes', () => {
     expect(plain.headers.getSetCookie().some((c) => c.includes('Secure'))).toBe(false);
   });
 
-  it('leaves the sign-in steps for the next part', async () => {
+  it('does not count session reads against the auth limit', async () => {
+    const url = await start({ rateLimits: { auth: { limit: 1, windowMs: 60_000 } } });
+    for (let i = 0; i < 3; i += 1) expect((await fetch(`${url}/auth/session`)).status).toBe(401);
+  });
+
+  it('answers 503 on the sign-in steps when no provider is configured', async () => {
     const url = await start();
-    expect((await fetch(`${url}/auth/login`)).status).toBe(501);
-    expect((await fetch(`${url}/auth/callback`)).status).toBe(501);
+    expect((await fetch(`${url}/auth/login`)).status).toBe(503);
+    expect((await fetch(`${url}/auth/callback`)).status).toBe(503);
   });
 
   it('answers 404 for an unknown route and 405 for the wrong method', async () => {
