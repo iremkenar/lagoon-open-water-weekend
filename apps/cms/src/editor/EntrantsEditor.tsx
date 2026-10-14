@@ -8,23 +8,20 @@ import { copy } from '../copy';
 import { selectEntrantRowsForCourse, type EditorRow } from '../state/selectors';
 import { editorStore, useEditorStore } from '../state/use-editor-store';
 import { cellClasses, fieldClasses, headerClasses } from './classes';
-import { useOperatorToken } from './EditorProviders';
+import { useEditorSession } from './EditorProviders';
 import { useTRPC } from './trpc-react';
-import { isUnauthorized } from './unauthorized';
 
 const headers = copy.editor.entrants.headers;
 const sexes = Object.keys(copy.editor.sex) as Entrant['sex'][];
 
 function EntrantRow({ row, courseIds }: { row: EditorRow<Entrant>; courseIds: readonly string[] }) {
   const trpc = useTRPC();
-  const { reject } = useOperatorToken();
+  const { reportFailure } = useEditorSession();
   const { dispatch } = editorStore.getState();
   const save = useMutation(
     trpc.editor.updateEntrant.mutationOptions({
       onSuccess: (saved) => dispatch({ type: 'saved', entity: 'entrant', row: saved }),
-      onError: (error) => {
-        if (isUnauthorized(error)) reject();
-      },
+      onError: reportFailure,
     }),
   );
   const { current } = row;
