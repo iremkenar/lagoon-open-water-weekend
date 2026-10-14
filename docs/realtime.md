@@ -56,7 +56,7 @@ Runs that are past their 30 seconds are dropped each time a connection is upgrad
 
 | Where | Setting | Purpose |
 | --- | --- | --- |
-| API | `ALLOWED_ORIGINS` | Must include the site's origin, for example `http://localhost:3000`. |
+| API | `ALLOWED_ORIGINS` | Must include the site's origin, for example `http://localhost:3000`. `npm run demo` lists both the site and the CMS. |
 | API | `LIVE_MAX_CONNECTIONS`, `LIVE_MAX_PER_CLIENT` | The limits above. Whole numbers from 1 to 10000. |
 | Site | `LIVE_URL` | The API's address as the browser reaches it, read at request time. Defaults to `http://localhost:4000`. |
 
