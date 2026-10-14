@@ -231,5 +231,8 @@
       "swimBuoyMandatory": "Bu parkurda yüzme şamandırası zorunludur."
     },
     "legendLabel": "Gösterge"
+  },
+  "offline": {
+    "banner": "Çevrimdışısınız. Gördüğünüz sayfalar kayıtlı kopyalardır ve güncel olmayabilir. Bir başlangıç listesi yayımlanmış olsa bile hâlâ yayımlanacağını söyleyebilir."
   }
 }

@@ -45,7 +45,9 @@ See [docs/architecture.md](docs/architecture.md). More documentation:
 npm install
 
 # start the API (4000), the public site (3000) and the CMS (3001),
-# with a local fake sign-in provider and demonstration-only values (see Demo)
+# with a local fake sign-in provider and demonstration-only values (see Demo);
+# the first start builds the site, so it takes longer, and the site runs as a
+# production build so that the offline mode works
 npm run demo
 
 # run the tests, and the tests with coverage
@@ -96,9 +98,9 @@ Open http://localhost:3000/en/results, http://localhost:3000/en/start-lists and 
 
 Latest measured results, on 2026-10-14 on Node 24.13.0, from one run of the final tree:
 
-- `npm run test:coverage` (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 163 files): 117 test files and 1552 tests pass with no type errors (the Node project has 75 files and 1048 tests, the jsdom project 42 files and 504 tests). Statements 94.27% (1879/1993), branches 89.34% (1107/1239), functions 94.98% (549/578), lines 95.07% (1679/1766). The file counts and the list below come from the `json-summary` reporter (`npx vitest run --coverage --coverage.reporter=json-summary`).
+- `npm run test:coverage` (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages` and over `apps/web/public/sw.js`, 169 files): 122 test files and 1591 tests pass with no type errors (the Node project has 79 files and 1086 tests, the jsdom project 43 files and 505 tests). Statements 94.35% (1971/2089), branches 89.66% (1145/1277), functions 94.75% (578/610), lines 95.11% (1754/1844). The file counts and the list below come from the `json-summary` reporter (`npx vitest run --coverage --coverage.reporter=json-summary`).
 - Sixteen files with executable lines have none covered: `apps/api/src/main.ts` (started by tests in a child process, which the coverage counters do not see), `apps/api/src/fake-oauth-provider-main.ts`, `apps/cms/src/lib/trpc.ts`, `apps/cms/src/app/page.tsx`, `apps/cms/src/app/editor/page.tsx`, `apps/cms/src/app/trpc/[...path]/route.ts`, `apps/cms/src/app/auth/[action]/route.ts`, `apps/web/src/i18n/request.ts`, `EventStructuredData.tsx` and the seven `error.tsx` files. Only the browser tests exercise them.
-- `npm run test:e2e:full`: 177 Playwright tests pass in Chromium against production builds, in 54.3 seconds of test time after the builds (146 for the site, 16 against a site instance with no API behind it, 4 against a site instance whose API clock is before the start lists are published, 11 for the CMS).
+- `npm run test:e2e:full`: 180 Playwright tests pass in Chromium against production builds, in 56.7 seconds of test time after the builds (146 for the site, 3 for offline use with the service worker, 16 against a site instance with no API behind it, 4 against a site instance whose API clock is before the start lists are published, 11 for the CMS).
 - `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run build` pass.
 - The measured text contrast over the photos, the pixel measurement of the map routes and the image weights have their numbers in [photos](docs/images.md) and [course maps](docs/course-maps.md).
 

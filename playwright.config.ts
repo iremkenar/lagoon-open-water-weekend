@@ -27,22 +27,27 @@ export default defineConfig({
       name: 'web',
       testMatch:
         /(locale|theme|layout|pages|seo|header|results|live|console|images|maps|map-pixels|legibility)\.spec\.ts$/,
+      use: { ...devices['Desktop Chrome'], baseURL: webUrl, serviceWorkers: 'block' },
+    },
+    {
+      name: 'pwa',
+      testMatch: /pwa\.spec\.ts$/,
       use: { ...devices['Desktop Chrome'], baseURL: webUrl },
     },
     {
       name: 'without-api',
       testMatch: /without-api\.spec\.ts$/,
-      use: { ...devices['Desktop Chrome'], baseURL: webWithoutApiUrl },
+      use: { ...devices['Desktop Chrome'], baseURL: webWithoutApiUrl, serviceWorkers: 'block' },
     },
     {
       name: 'early-clock',
       testMatch: /early-clock\.spec\.ts$/,
-      use: { ...devices['Desktop Chrome'], baseURL: webEarlyUrl },
+      use: { ...devices['Desktop Chrome'], baseURL: webEarlyUrl, serviceWorkers: 'block' },
     },
     {
       name: 'cms',
       testMatch: /(cms|editor)\.spec\.ts$/,
-      use: { ...devices['Desktop Chrome'], baseURL: cmsUrl },
+      use: { ...devices['Desktop Chrome'], baseURL: cmsUrl, serviceWorkers: 'block' },
     },
   ],
   webServer: [

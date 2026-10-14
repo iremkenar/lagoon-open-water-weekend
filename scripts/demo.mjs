@@ -25,6 +25,7 @@ const demoEnvironment = {
 process.stdout.write(
   [
     'Demonstration mode: fake provider and demonstration-only values. Never use them in production.',
+    'The site runs as a production build so the offline mode works.',
     `Live demo race: ${webUrl}/en/results`,
     `Editor sign-in: ${cmsUrl}/editor (logins: demo-organizer can edit, demo-visitor is refused)`,
     '',
@@ -32,15 +33,33 @@ process.stdout.write(
 );
 
 const env = { ...process.env, ...demoEnvironment };
+const run = (workspaceScript, workspace) =>
+  spawn('npm', ['run', workspaceScript, '-w', workspace], { env, stdio: 'inherit' });
+
 const children = [
   spawn('npm', ['run', 'fake-oauth', '-w', '@lagoon/api'], { env, stdio: 'inherit' }),
-  spawn('npm', ['run', 'dev'], { env, stdio: 'inherit' }),
+  run('dev', '@lagoon/api'),
+  run('dev', '@lagoon/cms'),
 ];
 
+process.stdout.write('Building the site (the first start takes longer)\n');
+const build = run('build', '@lagoon/web');
+
 function stop() {
-  for (const child of children) child.kill('SIGTERM');
+  for (const child of [...children, build]) child.kill('SIGTERM');
 }
 
 process.on('SIGINT', stop);
 process.on('SIGTERM', stop);
 for (const child of children) child.on('exit', stop);
+
+build.on('exit', (code) => {
+  if (code !== 0) {
+    stop();
+    if (code !== null) process.exitCode = code;
+    return;
+  }
+  const site = run('start', '@lagoon/web');
+  children.push(site);
+  site.on('exit', stop);
+});

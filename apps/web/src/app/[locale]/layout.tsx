@@ -7,9 +7,11 @@ import type { Metadata } from 'next';
 import type { ReactNode } from 'react';
 import { IndexingProvider } from '../../components/IndexingState';
 import { NavStateProvider } from '../../components/NavState';
+import { OfflineBanner } from '../../components/OfflineBanner';
 import { PathLanguageSwitch } from '../../components/PathLanguageSwitch';
 import { PhotoBackground } from '../../components/PhotoBackground';
 import { PhotoSourcesNote } from '../../components/PhotoSourcesNote';
+import { ServiceWorkerRegistration } from '../../components/ServiceWorkerRegistration';
 import { SiteNav } from '../../components/SiteNav';
 import { localeLabels } from '../../i18n/locales';
 import { routing } from '../../i18n/routing';
@@ -47,9 +49,14 @@ export default async function LocaleLayout({
     <html lang={locale} data-theme={theme ?? undefined}>
       <body className="min-h-screen antialiased">
         <SkipLink>{t('a11y.skipToContent')}</SkipLink>
-        <NextIntlClientProvider locale={locale} messages={{ error: messages.error }}>
+        <NextIntlClientProvider
+          locale={locale}
+          messages={{ error: messages.error, offline: messages.offline }}
+        >
           <IndexingProvider indexing={indexingAllowed()}>
             <NavStateProvider>
+              <ServiceWorkerRegistration />
+              <OfflineBanner />
               <header className="border-border-strong border-b">
                 <div className="mx-auto flex max-w-5xl flex-wrap items-center justify-between gap-x-4 gap-y-2 px-4 py-2 sm:flex-nowrap">
                   <SiteNav
