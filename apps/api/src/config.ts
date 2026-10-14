@@ -79,12 +79,52 @@ export function parseOperatorToken(value: string | undefined): string | undefine
   return value;
 }
 
+const minimumSecretLength = 32;
+
+export function parseJwtSecret(value: string | undefined): string | undefined {
+  if (value === undefined || value === '') return undefined;
+  if (value.length < minimumSecretLength) {
+    throw new Error(`Invalid JWT_SECRET: expected at least ${minimumSecretLength} characters`);
+  }
+  return value;
+}
+
+export function parseTrustProxy(value: string | undefined): boolean {
+  if (value === undefined || value === '' || value === '0') return false;
+  if (value === '1') return true;
+  throw new Error(`Invalid TRUST_PROXY ${JSON.stringify(value)}: expected 1, or leave it unset`);
+}
+
+function isPlainOrigin(value: string): boolean {
+  try {
+    const url = new URL(value);
+    return (url.protocol === 'http:' || url.protocol === 'https:') && url.origin === value;
+  } catch {
+    return false;
+  }
+}
+
+export function parseAllowedOrigins(value: string | undefined): string[] {
+  if (value === undefined || value === '') return [];
+  const origins = value.split(',').map((origin) => origin.trim());
+  const bad = origins.find((origin) => !isPlainOrigin(origin));
+  if (bad !== undefined) {
+    throw new Error(
+      `Invalid ALLOWED_ORIGINS ${JSON.stringify(bad)}: expected origins such as http://localhost:3001, separated by commas`,
+    );
+  }
+  return origins;
+}
+
 export interface ListenConfig {
   host: string;
   port: number;
   now?: Date;
   delayMs: number;
   operatorToken?: string;
+  jwtSecret?: string;
+  trustProxy: boolean;
+  allowedOrigins: string[];
 }
 
 export function readConfig(env: Record<string, string | undefined>): ListenConfig {
@@ -92,11 +132,15 @@ export function readConfig(env: Record<string, string | undefined>): ListenConfi
   requireTestControls(env);
   const now = parseNow(env.NOW);
   const operatorToken = parseOperatorToken(env.OPERATOR_TOKEN);
+  const jwtSecret = parseJwtSecret(env.JWT_SECRET);
   return {
     host: parseHost(env.HOST),
     port: parsePort(env.PORT),
     ...(now === undefined ? {} : { now }),
     delayMs: parseDelayMs(env.TEST_API_DELAY_MS),
     ...(operatorToken === undefined ? {} : { operatorToken }),
+    ...(jwtSecret === undefined ? {} : { jwtSecret }),
+    trustProxy: parseTrustProxy(env.TRUST_PROXY),
+    allowedOrigins: parseAllowedOrigins(env.ALLOWED_ORIGINS),
   };
 }

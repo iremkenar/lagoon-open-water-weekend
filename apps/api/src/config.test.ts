@@ -52,7 +52,13 @@ describe('parseHost', () => {
 
 describe('readConfig', () => {
   it('uses 127.0.0.1:4000 when nothing is set', () => {
-    expect(readConfig({})).toEqual({ host: '127.0.0.1', port: 4000, delayMs: 0 });
+    expect(readConfig({})).toEqual({
+      host: '127.0.0.1',
+      port: 4000,
+      delayMs: 0,
+      trustProxy: false,
+      allowedOrigins: [],
+    });
   });
 
   it('reads HOST and PORT from the environment', () => {
@@ -60,6 +66,8 @@ describe('readConfig', () => {
       host: '0.0.0.0',
       port: 4100,
       delayMs: 0,
+      trustProxy: false,
+      allowedOrigins: [],
     });
   });
 });
@@ -137,7 +145,13 @@ describe('readConfig test settings', () => {
   });
 
   it('accepts test controls on their own', () => {
-    expect(readConfig(enabled)).toEqual({ host: '127.0.0.1', port: 4000, delayMs: 0 });
+    expect(readConfig(enabled)).toEqual({
+      host: '127.0.0.1',
+      port: 4000,
+      delayMs: 0,
+      trustProxy: false,
+      allowedOrigins: [],
+    });
   });
 
   it.each([
@@ -161,6 +175,8 @@ describe('readConfig test settings', () => {
       host: '127.0.0.1',
       port: 4000,
       delayMs: 0,
+      trustProxy: false,
+      allowedOrigins: [],
     });
   });
 });
