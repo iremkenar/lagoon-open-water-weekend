@@ -9,8 +9,10 @@ import {
   parsePort,
   parseTestControls,
   readConfig,
+  requireJwtSecret,
   parseAllowedOrigins,
   parseJwtSecret,
+  parseOAuth,
   parseOperatorToken,
   parseTrustProxy,
 } from './config';
@@ -296,5 +298,64 @@ describe('readConfig sessions', () => {
     expect('jwtSecret' in config).toBe(false);
     expect(config.trustProxy).toBe(false);
     expect(config.allowedOrigins).toEqual([]);
+  });
+});
+
+describe('requireJwtSecret', () => {
+  it('returns the configuration when a secret is set', () => {
+    const config = readConfig({ JWT_SECRET: 'fake-test-secret-fake-test-secret' });
+    expect(requireJwtSecret(config)).toBe(config);
+  });
+
+  it('refuses to start without a secret', () => {
+    expect(() => requireJwtSecret(readConfig({}))).toThrow('JWT_SECRET is required');
+  });
+});
+
+describe('parseOAuth', () => {
+  const complete = {
+    OAUTH_AUTHORIZE_URL: 'http://127.0.0.1:4010/authorize',
+    OAUTH_TOKEN_URL: 'http://127.0.0.1:4010/token',
+    OAUTH_USER_URL: 'http://127.0.0.1:4010/user',
+    OAUTH_CLIENT_ID: 'fake-client-id',
+    OAUTH_CLIENT_SECRET: 'fake-client-secret',
+    OAUTH_REDIRECT_URI: 'http://localhost:3001/auth/callback',
+    ORGANIZER_LOGINS: 'Test-Organizer, other-login',
+  };
+
+  it('is absent when no OAuth setting is present', () => {
+    expect(parseOAuth({})).toBeUndefined();
+  });
+
+  it('reads every setting and lowercases the allowlist', () => {
+    expect(parseOAuth(complete)).toEqual({
+      authorizeUrl: complete.OAUTH_AUTHORIZE_URL,
+      tokenUrl: complete.OAUTH_TOKEN_URL,
+      userUrl: complete.OAUTH_USER_URL,
+      clientId: 'fake-client-id',
+      clientSecret: 'fake-client-secret',
+      redirectUri: complete.OAUTH_REDIRECT_URI,
+      organizerLogins: ['test-organizer', 'other-login'],
+    });
+  });
+
+  it('allows nobody when the allowlist is empty', () => {
+    expect(parseOAuth({ ...complete, ORGANIZER_LOGINS: '' })?.organizerLogins).toEqual([]);
+  });
+
+  it('names the missing settings without printing any value', () => {
+    const { OAUTH_CLIENT_SECRET: _omitted, ...partial } = complete;
+    expect(() => parseOAuth(partial)).toThrow('OAUTH_CLIENT_SECRET');
+  });
+
+  it('rejects a URL that is not http or https', () => {
+    expect(() => parseOAuth({ ...complete, OAUTH_TOKEN_URL: 'ftp://x.test/token' })).toThrow(
+      'Invalid OAUTH_TOKEN_URL',
+    );
+  });
+
+  it('is carried by readConfig', () => {
+    expect(readConfig(complete).oauth?.clientId).toBe('fake-client-id');
+    expect('oauth' in readConfig({})).toBe(false);
   });
 });
