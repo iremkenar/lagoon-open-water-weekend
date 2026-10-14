@@ -61,6 +61,14 @@ function refuse(socket: Duplex, status: number, headers: Record<string, string> 
   socket.destroy();
 }
 
+function parseTarget(target: string | undefined): URL | null {
+  try {
+    return new URL(target ?? '/', 'http://localhost');
+  } catch {
+    return null;
+  }
+}
+
 export function attachLive(server: Server, options: LiveOptions): void {
   const settings = { ...defaultLiveSettings, ...options.settings };
   const now = options.now ?? Date.now;
@@ -132,7 +140,11 @@ export function attachLive(server: Server, options: LiveOptions): void {
       send({ type: 'hello', runId });
       sent = null;
     }
-    if (run === undefined) return;
+    if (run === undefined) {
+      send({ type: 'expired' });
+      ws.close(expiredCloseCode, 'Expired');
+      return;
+    }
     run.open += 1;
     const active = run;
 
@@ -162,7 +174,11 @@ export function attachLive(server: Server, options: LiveOptions): void {
       refuse(socket, 429, { 'Retry-After': String(verdict.retryAfterSeconds) });
       return;
     }
-    const url = new URL(request.url ?? '/', 'http://localhost');
+    const url = parseTarget(request.url);
+    if (url === null) {
+      refuse(socket, 400);
+      return;
+    }
     if (url.pathname !== demoPath) {
       refuse(socket, 404);
       return;
