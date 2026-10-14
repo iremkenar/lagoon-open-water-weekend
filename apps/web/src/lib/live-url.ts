@@ -1,4 +1,4 @@
-import { demoPath } from '@lagoon/router';
+import { demoPath } from '@lagoon/router/live';
 
 export const defaultLiveOrigin = 'http://localhost:4000';
 

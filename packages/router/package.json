@@ -3,7 +3,8 @@
   "private": true,
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./live": "./src/live/index.ts"
   },
   "dependencies": {
     "@trpc/server": "11.19.0",

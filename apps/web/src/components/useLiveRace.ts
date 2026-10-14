@@ -5,7 +5,7 @@ import {
   expiredCloseCode,
   parseLiveMessage,
   type BoardEntry,
-} from '@lagoon/router';
+} from '@lagoon/router/live';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { ResumePoint } from '../lib/live-url';
 
