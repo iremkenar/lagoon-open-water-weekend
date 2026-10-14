@@ -1,6 +1,6 @@
 import { NextRequest } from 'next/server';
 import { describe, expect, it } from 'vitest';
-import { config, proxy } from '../proxy';
+import { config, proxy } from './proxy';
 
 function run(path = '/editor') {
   return proxy(new NextRequest(`http://cms.test${path}`));
