@@ -22,6 +22,7 @@ describe('forwardToApi', () => {
         origin: 'http://cms.test',
         'x-client-address': 'spoofed',
         'x-forwarded-for': '198.51.100.7, 10.0.0.1',
+        'x-forwarded-proto': 'https',
         'x-forwarded-host': 'elsewhere.test',
       },
     });
@@ -39,6 +40,7 @@ describe('forwardToApi', () => {
       cookie: 'lagoon_access=abc',
       origin: 'http://cms.test',
       'x-client-address': '198.51.100.7',
+      'x-forwarded-proto': 'https',
     });
     expect(response.status).toBe(201);
     expect(await response.text()).toBe('{"saved":true}');
