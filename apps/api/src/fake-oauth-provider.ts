@@ -80,7 +80,12 @@ export function createFakeOAuthProvider(options: FakeOAuthProviderOptions): Serv
     const code = randomBytes(16).toString('base64url');
     const redirectUri = query.get('redirect_uri') ?? '';
     codes.set(code, { login, challenge: query.get('code_challenge') ?? '', redirectUri });
-    const target = new URL(redirectUri);
+    let target: URL;
+    try {
+      target = new URL(redirectUri);
+    } catch {
+      return reply(response, 400, 'Invalid redirect address');
+    }
     target.searchParams.set('code', code);
     target.searchParams.set('state', query.get('state') ?? '');
     return response.writeHead(302, { location: target.toString() }).end();
@@ -124,7 +129,7 @@ export function createFakeOAuthProvider(options: FakeOAuthProviderOptions): Serv
       return authorizePage(searchParams, response);
     if (request.method === 'GET' && pathname === '/grant') return grant(searchParams, response);
     if (request.method === 'POST' && pathname === '/token') {
-      void token(request, response);
+      token(request, response).catch(() => reply(response, 500, 'Server error'));
       return;
     }
     if (request.method === 'GET' && pathname === '/user') return user(request, response);

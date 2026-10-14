@@ -100,6 +100,12 @@ describe('fake OAuth provider', () => {
     expect((await exchange(code)).status).toBe(400);
   });
 
+  it('answers 400 for a redirect address that is not a URL', async () => {
+    const query = authorizeQuery({ redirect_uri: 'not a url' });
+    query.set('login', 'test-organizer');
+    expect((await fetch(`${base}/grant?${query}`, { redirect: 'manual' })).status).toBe(400);
+  });
+
   it('refuses a login that is not offered and an unknown token', async () => {
     const query = authorizeQuery();
     query.set('login', 'someone-else');
