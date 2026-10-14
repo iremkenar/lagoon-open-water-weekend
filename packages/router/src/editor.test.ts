@@ -1,71 +1,61 @@
 import { describe, expect, it } from 'vitest';
+import { roles, type Role } from './roles';
 import { createCaller } from './router';
 import { resultStatusSchema } from './status';
 import { createTestStore } from './test-store.test-helper';
 
-const operatorToken = 'test-operator-token';
 const beforeAnyStart = () => new Date('2027-05-01T09:00:00+03:00');
 
-function callerWith(requestToken: string | null, configured: string | null = operatorToken) {
+function callerAs(role: Role | null) {
   return createCaller({
     store: createTestStore(),
     now: beforeAnyStart,
-    operatorToken: configured,
-    requestToken,
+    session: role === null ? null : { login: 'test-login', role },
   });
 }
 
-const operator = () => callerWith(operatorToken);
+const operator = () => callerAs('organizer');
 
 describe('editor access', () => {
-  const calls = {
-    entrants: (c: ReturnType<typeof callerWith>) => c.editor.entrants(),
-    results: (c: ReturnType<typeof callerWith>) => c.editor.results(),
-    updateEntrant: (c: ReturnType<typeof callerWith>) =>
-      c.editor.updateEntrant({ bib: 1, name: 'Test One', courseId: 'c1', sex: 'women', age: 31 }),
-    updateResult: (c: ReturnType<typeof callerWith>) =>
-      c.editor.updateResult({
-        bib: 1,
-        name: 'Test One',
-        courseId: 'c1',
-        status: 'finished',
-        finishSeconds: 1700,
-      }),
+  type Caller = ReturnType<typeof callerAs>;
+  const calls: Record<string, { call: (c: Caller) => Promise<unknown>; allowed: Role[] }> = {
+    entrants: { call: (c) => c.editor.entrants(), allowed: ['organizer'] },
+    updateEntrant: {
+      call: (c) =>
+        c.editor.updateEntrant({ bib: 1, name: 'Test One', courseId: 'c1', sex: 'women', age: 31 }),
+      allowed: ['organizer'],
+    },
+    results: { call: (c) => c.editor.results(), allowed: ['organizer', 'timing-operator'] },
+    updateResult: {
+      call: (c) =>
+        c.editor.updateResult({
+          bib: 1,
+          name: 'Test One',
+          courseId: 'c1',
+          status: 'finished',
+          finishSeconds: 1700,
+        }),
+      allowed: ['organizer', 'timing-operator'],
+    },
   };
 
-  it.each(Object.keys(calls) as (keyof typeof calls)[])(
-    '%s rejects a request without a token',
-    async (name) => {
-      await expect(calls[name](callerWith(null))).rejects.toMatchObject({ code: 'UNAUTHORIZED' });
-    },
-  );
-
-  it('rejects a wrong token', async () => {
-    await expect(callerWith('wrong').editor.entrants()).rejects.toMatchObject({
+  it.each(Object.keys(calls))('%s rejects a request without a session', async (name) => {
+    await expect(calls[name]!.call(callerAs(null))).rejects.toMatchObject({
       code: 'UNAUTHORIZED',
     });
   });
 
-  it.each(['test-operator', 'test-operator-token-extra'])(
-    'rejects a token that only shares a prefix with the real one (%s)',
-    async (presented) => {
-      await expect(callerWith(presented).editor.entrants()).rejects.toMatchObject({
-        code: 'UNAUTHORIZED',
-      });
-    },
-  );
-
-  it('rejects every request when no operator token is configured', async () => {
-    await expect(callerWith('', null).editor.entrants()).rejects.toMatchObject({
-      code: 'UNAUTHORIZED',
-    });
-    await expect(callerWith('anything', null).editor.entrants()).rejects.toMatchObject({
-      code: 'UNAUTHORIZED',
-    });
+  it.each(Object.keys(calls))('%s accepts exactly the roles in the table', async (name) => {
+    const { call, allowed } = calls[name]!;
+    for (const role of roles) {
+      const outcome = call(callerAs(role));
+      if (allowed.includes(role)) await expect(outcome).resolves.toBeDefined();
+      else await expect(outcome).rejects.toMatchObject({ code: 'FORBIDDEN' });
+    }
   });
 
-  it('accepts the configured token', async () => {
-    await expect(operator().editor.entrants()).resolves.toHaveLength(9);
+  it('keeps the public procedures open to a caller without a session', async () => {
+    await expect(callerAs(null).event.get()).resolves.toBeDefined();
   });
 });
 
