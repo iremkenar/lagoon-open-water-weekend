@@ -26,7 +26,7 @@ export default defineConfig({
     {
       name: 'web',
       testMatch:
-        /(locale|theme|layout|pages|seo|header|results|console|images|maps|map-pixels|legibility)\.spec\.ts$/,
+        /(locale|theme|layout|pages|seo|header|results|live|console|images|maps|map-pixels|legibility)\.spec\.ts$/,
       use: { ...devices['Desktop Chrome'], baseURL: webUrl },
     },
     {
@@ -54,6 +54,7 @@ export default defineConfig({
         TEST_CONTROLS: '1',
         NOW: eventClock,
         JWT_SECRET: fakeJwtSecret,
+        ALLOWED_ORIGINS: webUrl,
       },
       reuseExistingServer: false,
       timeout: 60_000,
@@ -111,7 +112,7 @@ export default defineConfig({
     {
       command: `npx next start -p ${webPort}`,
       cwd: 'apps/web',
-      env: { API_URL: apiUrl, SITE_URL: siteUrl },
+      env: { API_URL: apiUrl, LIVE_URL: apiUrl, SITE_URL: siteUrl },
       url: `${webUrl}/en`,
       reuseExistingServer: !process.env.CI,
       timeout: 60_000,
