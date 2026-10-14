@@ -5,7 +5,11 @@ export default defineConfig({
     server: { deps: { inline: ['next-intl'] } },
     coverage: {
       provider: 'v8',
-      include: ['apps/*/src/**/*.{ts,tsx}', 'packages/*/src/**/*.{ts,tsx}'],
+      include: [
+        'apps/*/src/**/*.{ts,tsx}',
+        'packages/*/src/**/*.{ts,tsx}',
+        'apps/web/public/sw.js',
+      ],
       exclude: [
         '**/*.test.ts',
         '**/*.test.tsx',
