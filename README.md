@@ -45,7 +45,9 @@ See [docs/architecture.md](docs/architecture.md). More documentation:
 npm install
 
 # start the API (4000), the public site (3000) and the CMS (3001),
-# with a local fake sign-in provider and demonstration-only values (see Demo)
+# with a local fake sign-in provider and demonstration-only values (see Demo);
+# the first start builds the site, so it takes longer, and the site runs as a
+# production build so that the offline mode works
 npm run demo
 
 # run the tests, and the tests with coverage
