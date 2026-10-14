@@ -9,7 +9,12 @@ import {
   parsePort,
   parseTestControls,
   readConfig,
+  requireJwtSecret,
+  parseAllowedOrigins,
+  parseJwtSecret,
+  parseOAuth,
   parseOperatorToken,
+  parseTrustProxy,
 } from './config';
 
 describe('parsePort', () => {
@@ -49,7 +54,13 @@ describe('parseHost', () => {
 
 describe('readConfig', () => {
   it('uses 127.0.0.1:4000 when nothing is set', () => {
-    expect(readConfig({})).toEqual({ host: '127.0.0.1', port: 4000, delayMs: 0 });
+    expect(readConfig({})).toEqual({
+      host: '127.0.0.1',
+      port: 4000,
+      delayMs: 0,
+      trustProxy: false,
+      allowedOrigins: [],
+    });
   });
 
   it('reads HOST and PORT from the environment', () => {
@@ -57,6 +68,8 @@ describe('readConfig', () => {
       host: '0.0.0.0',
       port: 4100,
       delayMs: 0,
+      trustProxy: false,
+      allowedOrigins: [],
     });
   });
 });
@@ -134,7 +147,13 @@ describe('readConfig test settings', () => {
   });
 
   it('accepts test controls on their own', () => {
-    expect(readConfig(enabled)).toEqual({ host: '127.0.0.1', port: 4000, delayMs: 0 });
+    expect(readConfig(enabled)).toEqual({
+      host: '127.0.0.1',
+      port: 4000,
+      delayMs: 0,
+      trustProxy: false,
+      allowedOrigins: [],
+    });
   });
 
   it.each([
@@ -158,6 +177,8 @@ describe('readConfig test settings', () => {
       host: '127.0.0.1',
       port: 4000,
       delayMs: 0,
+      trustProxy: false,
+      allowedOrigins: [],
     });
   });
 });
@@ -201,5 +222,141 @@ describe('parseOperatorToken', () => {
       'test-operator-token',
     );
     expect('operatorToken' in readConfig({})).toBe(false);
+  });
+});
+
+describe('parseJwtSecret', () => {
+  const longEnough = 'fake-test-secret-fake-test-secret';
+
+  it('is absent when unset or empty', () => {
+    expect(parseJwtSecret(undefined)).toBeUndefined();
+    expect(parseJwtSecret('')).toBeUndefined();
+  });
+
+  it('returns a secret of at least 32 characters as it is', () => {
+    expect(parseJwtSecret(longEnough)).toBe(longEnough);
+  });
+
+  it('rejects a short secret without printing it', () => {
+    expect(() => parseJwtSecret('too-short-fake')).toThrow(
+      'Invalid JWT_SECRET: expected at least 32 characters',
+    );
+  });
+});
+
+describe('parseTrustProxy', () => {
+  it('is off when unset, empty or 0', () => {
+    expect(parseTrustProxy(undefined)).toBe(false);
+    expect(parseTrustProxy('')).toBe(false);
+    expect(parseTrustProxy('0')).toBe(false);
+  });
+
+  it('is on for 1', () => {
+    expect(parseTrustProxy('1')).toBe(true);
+  });
+
+  it('rejects any other value', () => {
+    expect(() => parseTrustProxy('yes')).toThrow('Invalid TRUST_PROXY');
+  });
+});
+
+describe('parseAllowedOrigins', () => {
+  it('is empty when unset or empty', () => {
+    expect(parseAllowedOrigins(undefined)).toEqual([]);
+    expect(parseAllowedOrigins('')).toEqual([]);
+  });
+
+  it('splits a comma separated list of origins', () => {
+    expect(parseAllowedOrigins('http://localhost:3001, https://cms.example')).toEqual([
+      'http://localhost:3001',
+      'https://cms.example',
+    ]);
+  });
+
+  it.each(['localhost:3001', 'http://localhost:3001/path', 'ftp://cms.example', 'http://a.test/'])(
+    'rejects "%s", which is not a plain http or https origin',
+    (value) => {
+      expect(() => parseAllowedOrigins(value)).toThrow('Invalid ALLOWED_ORIGINS');
+    },
+  );
+});
+
+describe('readConfig sessions', () => {
+  it('reads the secret, the proxy setting and the origins from the environment', () => {
+    const config = readConfig({
+      JWT_SECRET: 'fake-test-secret-fake-test-secret',
+      TRUST_PROXY: '1',
+      ALLOWED_ORIGINS: 'http://localhost:3001',
+    });
+    expect(config.jwtSecret).toBe('fake-test-secret-fake-test-secret');
+    expect(config.trustProxy).toBe(true);
+    expect(config.allowedOrigins).toEqual(['http://localhost:3001']);
+  });
+
+  it('defaults to no secret, no trusted proxy and no origins', () => {
+    const config = readConfig({});
+    expect('jwtSecret' in config).toBe(false);
+    expect(config.trustProxy).toBe(false);
+    expect(config.allowedOrigins).toEqual([]);
+  });
+});
+
+describe('requireJwtSecret', () => {
+  it('returns the configuration when a secret is set', () => {
+    const config = readConfig({ JWT_SECRET: 'fake-test-secret-fake-test-secret' });
+    expect(requireJwtSecret(config)).toBe(config);
+  });
+
+  it('refuses to start without a secret', () => {
+    expect(() => requireJwtSecret(readConfig({}))).toThrow('JWT_SECRET is required');
+  });
+});
+
+describe('parseOAuth', () => {
+  const complete = {
+    OAUTH_AUTHORIZE_URL: 'http://127.0.0.1:4010/authorize',
+    OAUTH_TOKEN_URL: 'http://127.0.0.1:4010/token',
+    OAUTH_USER_URL: 'http://127.0.0.1:4010/user',
+    OAUTH_CLIENT_ID: 'fake-client-id',
+    OAUTH_CLIENT_SECRET: 'fake-client-secret',
+    OAUTH_REDIRECT_URI: 'http://localhost:3001/auth/callback',
+    ORGANIZER_LOGINS: 'Test-Organizer, other-login',
+  };
+
+  it('is absent when no OAuth setting is present', () => {
+    expect(parseOAuth({})).toBeUndefined();
+  });
+
+  it('reads every setting and lowercases the allowlist', () => {
+    expect(parseOAuth(complete)).toEqual({
+      authorizeUrl: complete.OAUTH_AUTHORIZE_URL,
+      tokenUrl: complete.OAUTH_TOKEN_URL,
+      userUrl: complete.OAUTH_USER_URL,
+      clientId: 'fake-client-id',
+      clientSecret: 'fake-client-secret',
+      redirectUri: complete.OAUTH_REDIRECT_URI,
+      organizerLogins: ['test-organizer', 'other-login'],
+    });
+  });
+
+  it('allows nobody when the allowlist is empty', () => {
+    expect(parseOAuth({ ...complete, ORGANIZER_LOGINS: '' })?.organizerLogins).toEqual([]);
+  });
+
+  it('names the missing settings without printing any value', () => {
+    const partial: Record<string, string> = { ...complete };
+    delete partial['OAUTH_CLIENT_SECRET'];
+    expect(() => parseOAuth(partial)).toThrow('OAUTH_CLIENT_SECRET');
+  });
+
+  it('rejects a URL that is not http or https', () => {
+    expect(() => parseOAuth({ ...complete, OAUTH_TOKEN_URL: 'ftp://x.test/token' })).toThrow(
+      'Invalid OAUTH_TOKEN_URL',
+    );
+  });
+
+  it('is carried by readConfig', () => {
+    expect(readConfig(complete).oauth?.clientId).toBe('fake-client-id');
+    expect('oauth' in readConfig({})).toBe(false);
   });
 });

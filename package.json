@@ -17,6 +17,7 @@
     "build": "npm run build --workspaces --if-present",
     "test": "vitest run",
     "test:coverage": "vitest run --coverage",
+    "demo": "node scripts/demo.mjs",
     "dev": "concurrently --kill-others-on-fail -n api,web,cms \"npm run dev -w @lagoon/api\" \"npm run dev -w @lagoon/web\" \"npm run dev -w @lagoon/cms\"",
     "test:e2e": "playwright test",
     "test:e2e:full": "npm run build -w @lagoon/web -w @lagoon/cms && playwright test",

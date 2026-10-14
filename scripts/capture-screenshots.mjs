@@ -64,7 +64,13 @@ if (await isUp(`${origin}/en`)) {
 
 const api = spawn(process.execPath, ['--import', 'tsx', 'src/main.ts'], {
   cwd: join(root, 'apps', 'api'),
-  env: { ...process.env, PORT: String(apiPort), TEST_CONTROLS: '1', NOW: eventClock },
+  env: {
+    ...process.env,
+    PORT: String(apiPort),
+    TEST_CONTROLS: '1',
+    NOW: eventClock,
+    JWT_SECRET: 'fake-capture-secret-fake-capture-secret',
+  },
   stdio: ['ignore', 'ignore', 'inherit'],
 });
 api.on('error', (error) => {

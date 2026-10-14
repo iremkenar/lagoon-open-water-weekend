@@ -11,7 +11,7 @@ The data is synthetic and kept in memory. This is a demonstration of the API str
 Three layers, from the data upward ([diagram](diagrams/three-tier-request-flow.md)):
 
 1. **The router package** ([`packages/router`](../packages/router/src)) defines procedures and validation but owns no data.
-   - [`trpc.ts`](../packages/router/src/trpc.ts) initialises tRPC with a `Context` type and exports `router`, `publicProcedure`, `operatorProcedure` and `createCallerFactory`. `operatorProcedure` rejects a request with `UNAUTHORIZED` unless the bearer token it carries equals the token the server was configured with, and rejects every request when no token is configured.
+   - [`trpc.ts`](../packages/router/src/trpc.ts) initialises tRPC with a `Context` type and exports `router`, `publicProcedure`, `roleProcedure` and `createCallerFactory`. `roleProcedure(...roles)` rejects a request with `UNAUTHORIZED` when the context has no session and with `FORBIDDEN` when the session's role is not in the list ([security](security.md)).
    - [`context.ts`](../packages/router/src/context.ts) declares the `Store` interface the router reads through. Whoever hosts the router supplies the store and a clock (`now`) per request.
    - [`routers/event.ts`](../packages/router/src/routers/event.ts), [`courses.ts`](../packages/router/src/routers/courses.ts), [`schedule.ts`](../packages/router/src/routers/schedule.ts), [`results.ts`](../packages/router/src/routers/results.ts) and [`start-list.ts`](../packages/router/src/routers/start-list.ts) define `event.get`, `courses.list`, `courses.byId`, `schedule.list`, `results.list`, `results.standings` and `startList.byCourse`. Each has a Zod `.input()` and `.output()`, so bad requests and bad responses are rejected. An unknown course id answers `NOT_FOUND`.
    - [`routers/editor.ts`](../packages/router/src/routers/editor.ts) defines the operator-only `editor.entrants`, `editor.results` (both without the clock gate), `editor.updateEntrant` and `editor.updateResult`. The updates validate with the shared entrant and result schemas, so a finished result still needs a finish time and the other statuses must not have one. An unknown bib answers `NOT_FOUND` and an unknown course answers `BAD_REQUEST`. The editor page that uses them is described in [state management](state-management.md).
@@ -33,7 +33,7 @@ Three layers, from the data upward ([diagram](diagrams/three-tier-request-flow.m
 | `apps/cms` (CMS) | 3001 | Server Components, and the `/trpc/*` proxy route that forwards the editor's browser calls | No, only through the proxy |
 | `apps/api` | 4000 | Hosts the router; makes no outgoing API calls | Not applicable |
 
-Both client files import `server-only`, so importing them from client code fails the build. Because the browser never contacts `apps/api`, the API sets no CORS headers. The CMS editor is the one Client Component that needs API data. It calls the same-origin route `/trpc/*` of the CMS, and [`api-proxy.ts`](../apps/cms/src/lib/api-proxy.ts) forwards the call to `<API_URL>/<procedures>`, so the API URL stays on the server. The proxy answers 502 when the API cannot be reached, passes on only the method, the body, the content type and the `Authorization` header, answers 400 for any path that is not one procedure path, and cannot change the host it calls. The server reads the API address from `API_URL` and defaults to `http://localhost:4000` (the CMS proxy defaults to `http://127.0.0.1:4000`).
+Both client files import `server-only`, so importing them from client code fails the build. Because the browser never contacts `apps/api`, the API sets no CORS headers. The CMS editor is the one Client Component that needs API data. It calls the same-origin route `/trpc/*` of the CMS, and [`api-proxy.ts`](../apps/cms/src/lib/api-proxy.ts) forwards the call to `<API_URL>/<procedures>`, so the API URL stays on the server. The proxy answers 502 when the API cannot be reached, passes on only the method, the body, the content type, the `Authorization`, `Cookie` and `Origin` headers and the client address, returns `Set-Cookie` and `Location` and does not follow redirects, also serves `/auth/*` for sign-in and sessions, answers 400 for any path that is not one procedure path, and cannot change the host it calls. The server reads the API address from `API_URL` and defaults to `http://localhost:4000` (the CMS proxy defaults to `http://127.0.0.1:4000`).
 
 ## How to run and try it
 
@@ -41,10 +41,10 @@ Requires Node 22.13 or newer. From the repository root:
 
 ```bash
 npm install
-npm run dev
+npm run demo
 ```
 
-This starts the API (4000), the public site (3000) and the CMS (3001) together. The first load of each Next.js page is slower because it compiles on demand. Port 3000, 3001 or 4000 being in use by another process makes `npm run dev` stop, so free it first.
+This starts the API (4000), the public site (3000) and the CMS (3001) together, with a local fake sign-in provider and demonstration-only values ([security](security.md)). `npm run dev` alone needs `JWT_SECRET` in the environment. The first load of each Next.js page is slower because it compiles on demand. Port 3000, 3001 or 4000 being in use by another process makes `npm run dev` stop, so free it first.
 
 Try the API directly:
 
@@ -59,10 +59,14 @@ The first returns the Sunday sessions. The second returns an empty list with the
 
 | Variable | Read by | Default | Meaning |
 | --- | --- | --- | --- |
-| `HOST` | `apps/api` | `127.0.0.1` | Address to listen on. The API has no authentication, so it accepts connections from the local machine only. `HOST=0.0.0.0` listens on all IPv4 interfaces and makes it reachable from other machines. |
+| `HOST` | `apps/api` | `127.0.0.1` | Address to listen on. The API accepts connections from the local machine only. `HOST=0.0.0.0` listens on all IPv4 interfaces and makes it reachable from other machines. |
 | `PORT` | `apps/api` | `4000` | Port to listen on. Must be a whole number from 0 to 65535. |
 | `API_URL` | `apps/web`, `apps/cms` | `http://localhost:4000` for server calls, `http://127.0.0.1:4000` for the CMS proxy | Where the Next.js servers send their API calls. |
-| `OPERATOR_TOKEN` | `apps/api` | unset | The token the editor procedures accept as a bearer token. Must not contain whitespace. When unset, every editor call answers `UNAUTHORIZED`. It is a shared token for the demonstration, not a login. |
+| `OPERATOR_TOKEN` | `apps/api` | unset | Optional bearer token for scripts, accepted only in the `Authorization` header and mapped to the organizer role. Must not contain whitespace. When unset, no bearer token is accepted. |
+| `JWT_SECRET` | `apps/api` | none | Signs the session tokens. At least 32 characters. The API refuses to start without it. |
+| `ALLOWED_ORIGINS` | `apps/api` | none | Comma-separated origins allowed to send cookie requests that change data, such as the CMS origin. |
+| `TRUST_PROXY` | `apps/api` | unset | Set to `1` to read the client address and the protocol from the CMS proxy headers. |
+| `OAUTH_*`, `ORGANIZER_LOGINS` | `apps/api` | unset | The OAuth provider and the organizer allowlist, all set together ([security](security.md)).
 | `TEST_CONTROLS` | `apps/api` | unset | Set to `1` to allow `NOW` and `TEST_API_DELAY_MS`. Any other value except `0` or empty is an error ([decision 0017](decisions/0017-test-controls-behind-test-controls-1.md)). |
 | `NOW` | `apps/api` | the real clock | A date and time with a UTC offset, such as `2027-05-30T09:30:00+03:00`. Fixes the clock that the course status uses. Needs `TEST_CONTROLS=1`. |
 | `TEST_API_DELAY_MS` | `apps/api` | `0` | Delays every response by up to 10 000 ms, to see loading states. Needs `TEST_CONTROLS=1`. |
@@ -88,22 +92,22 @@ What the tests cover:
 - **Type tests** (`*.test-d.ts`) check the inferred inputs and outputs with `expectTypeOf`, that each app's client signatures equal `RouterInputs` and `RouterOutputs`, and that a handler for the status union fails to compile when a status is missing or another one is added. The added-status case is simulated with a local sixth value, since a test cannot change the real enum. Adding `OTL` to the real enum made `tsc` fail in five files until each handled it (see [decision 0007](decisions/0007-domain-model-entrants-statuses-and-ranking.md)).
 - **Server smoke test** ([`server.test.ts`](../apps/api/src/server.test.ts)) starts the real server and store on port 0 (a free port chosen by the operating system) and calls it with the typed client. It also checks HTTP 400 for bad input, 404 for an unknown procedure, and that three concurrent calls make one HTTP request.
 - **Configuration tests** ([`config.test.ts`](../apps/api/src/config.test.ts), [`server.test.ts`](../apps/api/src/server.test.ts)) check the defaults (`127.0.0.1`, port 4000), the `HOST` and `PORT` overrides, and that the smoke-test server listens on `127.0.0.1`.
-- **Editor tests** ([`editor.test.ts`](../packages/router/src/editor.test.ts), [`server.test.ts`](../apps/api/src/server.test.ts), [`api-proxy.test.ts`](../apps/cms/src/lib/api-proxy.test.ts)) check the token guard for every editor procedure, the update validation for each status, the `OPERATOR_TOKEN` settings, HTTP 401 with a missing or wrong token, and the proxy's forwarding and host rule.
+- **Editor tests** ([`editor.test.ts`](../packages/router/src/editor.test.ts), [`server.test.ts`](../apps/api/src/server.test.ts), [`api-proxy.test.ts`](../apps/cms/src/lib/api-proxy.test.ts)) check the role table for every editor procedure, the update validation for each status, HTTP 401 and 403, the `OPERATOR_TOKEN` fallback, and the proxy's forwarding, cookie pass-through and host rule. The sign-in, session and request checks have their own tests ([security](security.md)).
 - **Architecture checks** ([`tests/architecture.test.ts`](../tests/architecture.test.ts)) scan the app sources: they must not import `apps/api` or a store, must import `AppRouter` as a type only, and must not declare API-shaped types by hand. The last check is a secondary text scan; the type tests are the main proof. The scanners are text scans, not a parser: they cover static, multi-line, side-effect and dynamic imports and `require` calls, and they are tested on known-bad samples.
 
 Further tests added with the public pages: the router tests cover `event.get`, `courses.list` and `courses.byId` (including `NOT_FOUND` and the three course states for a fixed clock), the API tests start the server with a fixed clock and a delay and check that a clock sent by the caller is ignored, and the settings tests check every `NOW`, delay and `TEST_CONTROLS` message.
 
 Measured results (2026-10-14, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
-- 99 test files, 1297 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 141 files): statements 93.16% (1186/1273), branches 89.05% (659/740), functions 94.23% (409/434), lines 93.98% (1062/1130).
-- Files with executable lines and none covered: fourteen, listed in the [README](../README.md#testing). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
+- 110 test files, 1445 tests, all passing, no type errors.
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 155 files): statements 93.61% (1597/1706), branches 88.55% (952/1075), functions 94.63% (494/522), lines 94.44% (1428/1512).
+- Files with executable lines and none covered: sixteen, listed in the [README](../README.md#testing). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
 - The remaining gaps in the domain code are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch in `non-finishers.ts`, which is never reached because finished results are filtered out first.
 
 ## Limitations and known gaps
 
 - Seven public read procedures exist (`event.get`, `courses.list`, `courses.byId`, `schedule.list`, `results.list`, `results.standings`, `startList.byCourse`) and four operator-only procedures (`editor.*`), two of them mutations.
-- Apart from the shared operator token on the editor procedures, there is no authentication, role check or rate limiting. Every other procedure is public, and the editor edits are not checked for conflicts between two operators.
+- The editor procedures need a signed-in organizer or timing operator (see [security](security.md)); every other procedure is public. Rate limits apply to the sign-in routes and to requests that change data, in memory. The editor edits are not checked for conflicts between two operators.
 - The store is in memory and resets when the API restarts. The data model covers only what the pages show.
 - The pages are covered by browser tests that start the API, and by component tests that replace the API helpers. Only the browser tests exercise the page entry files and the typed client files, so the coverage counters show them at 0%.
 - That `httpBatchLink` batches concurrent calls is verified in the smoke test by counting `fetch` calls, not by inspecting browser traffic.

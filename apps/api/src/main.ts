@@ -1,10 +1,10 @@
-import { readConfig, type ListenConfig } from './config';
+import { readConfig, requireJwtSecret, type ListenConfig } from './config';
 import { createApiServer } from './server';
 import { createStore } from './store';
 
 let config: ListenConfig;
 try {
-  config = readConfig(process.env);
+  config = requireJwtSecret(readConfig(process.env));
 } catch (error) {
   console.error(`api: ${error instanceof Error ? error.message : String(error)}`);
   process.exit(1);

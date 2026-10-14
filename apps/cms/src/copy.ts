@@ -18,12 +18,16 @@ export const copy = {
   editor: {
     pageTitle: 'Entrants and results',
     intro: 'Edit entrants and results for one course, then save each row.',
-    token: {
-      label: 'Operator token',
-      hint: 'Kept in memory for this tab only.',
-      submit: 'Unlock editor',
-      rejected: 'The operator token was not accepted.',
+    signIn: {
+      hint: 'Sign in with the organizer account to edit entrants and results.',
+      button: 'Sign in',
+      denied: 'This account is not on the organizer list.',
+      failed: 'Sign-in did not complete. Try again.',
+      ended: 'Your session ended. Sign in again.',
     },
+    signedInAs: (login: string) => `Signed in as ${login}`,
+    signOut: 'Sign out',
+    forbidden: 'Your role may not use the editor.',
     course: 'Course',
     loading: 'Loading the lists…',
     loadFailed: 'The lists could not be loaded.',

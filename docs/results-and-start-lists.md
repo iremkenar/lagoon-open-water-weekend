@@ -53,7 +53,7 @@ Every page ends with a footer that holds the demo notice ("Demo only. This is no
 
 ```bash
 npm run build -w @lagoon/web
-TEST_CONTROLS=1 NOW=2027-05-30T11:00:00+03:00 npm run start -w @lagoon/api   # port 4000
+JWT_SECRET=fake-local-secret-fake-local-secret TEST_CONTROLS=1 NOW=2027-05-30T11:00:00+03:00 npm run start -w @lagoon/api   # port 4000
 (cd apps/web && SITE_URL=https://lagoon.example npx next start -p 3000)
 ```
 

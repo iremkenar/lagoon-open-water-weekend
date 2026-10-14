@@ -44,8 +44,9 @@ See [docs/architecture.md](docs/architecture.md). More documentation:
 # install dependencies
 npm install
 
-# start the API (4000), the public site (3000) and the CMS (3001)
-npm run dev
+# start the API (4000), the public site (3000) and the CMS (3001),
+# with a local fake sign-in provider and demonstration-only values
+npm run demo
 
 # run the tests, and the tests with coverage
 npm test
@@ -55,7 +56,7 @@ npm run test:coverage
 npm run test:e2e:full
 ```
 
-Open http://localhost:3000 for the public site (it redirects to `/tr` or `/en` from the browser language) and http://localhost:3001 for the CMS. The API listens on `127.0.0.1` by default because it has no authentication. Set `HOST` to change that and `PORT` to change its port (see [docs/trpc.md](docs/trpc.md#configuring-the-api)). If another process already uses one of the three ports, `npm run dev` stops; free the port first. To see the course status in each state, start the API with a fixed clock (see [docs/public-pages.md](docs/public-pages.md#how-to-run-and-try-it)). Two settings exist only for demos and tests: `TEST_CONTROLS=1` allows them, and `NOW=<date and time with a UTC offset>` fixes the API clock, which decides course status, whether start lists are published and whether results are shown (see [docs/trpc.md](docs/trpc.md#configuring-the-api)).
+Open http://localhost:3000 for the public site (it redirects to `/tr` or `/en` from the browser language) and http://localhost:3001 for the CMS. The API listens on `127.0.0.1` by default. `npm run demo` sets fake values for `JWT_SECRET` and the sign-in settings for its own processes only; they are for demonstration and must never be used in production. `npm run dev` on its own needs `JWT_SECRET` (at least 32 characters) in the environment, and so does every other command that starts the API ([docs/security.md](docs/security.md)). Set `HOST` to change that and `PORT` to change its port (see [docs/trpc.md](docs/trpc.md#configuring-the-api)). If another process already uses one of the three ports, `npm run dev` stops; free the port first. To see the course status in each state, start the API with a fixed clock (see [docs/public-pages.md](docs/public-pages.md#how-to-run-and-try-it)). Two settings exist only for demos and tests: `TEST_CONTROLS=1` allows them, and `NOW=<date and time with a UTC offset>` fixes the API clock, which decides course status, whether start lists are published and whether results are shown (see [docs/trpc.md](docs/trpc.md#configuring-the-api)).
 
 ## Testing
 
@@ -73,9 +74,9 @@ Open http://localhost:3000 for the public site (it redirects to `/tr` or `/en` f
 
 Latest measured results, on 2026-10-14 on Node 24.13.0, from one run of the final tree:
 
-- `npm run test:coverage` (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 141 files): 99 test files and 1297 tests pass with no type errors, in 14.6 s (the Node project has 59 files and 821 tests, the jsdom project 40 files and 476 tests). Statements 93.16% (1186/1273), branches 89.05% (659/740), functions 94.23% (409/434), lines 93.98% (1062/1130). The file counts and the list below come from the `json-summary` reporter (`npx vitest run --coverage --coverage.reporter=json-summary`).
-- Fourteen files with executable lines have none covered: `apps/api/src/main.ts` (started by tests in a child process, which the coverage counters do not see), `apps/cms/src/lib/trpc.ts`, `apps/cms/src/app/page.tsx`, `apps/cms/src/app/editor/page.tsx`, `apps/cms/src/app/trpc/[...path]/route.ts`, `apps/web/src/i18n/request.ts`, `EventStructuredData.tsx` and the seven `error.tsx` files. Only the browser tests exercise them.
-- `npm run test:e2e:full`: 171 Playwright tests pass in Chromium against production builds, in 53 seconds after the builds (143 for the site, 16 against a site instance with no API behind it, 4 against a site instance whose API clock is before the start lists are published, 8 for the CMS).
+- `npm run test:coverage` (Vitest 5.0.3, `v8` coverage over every `src` file in `apps` and `packages`, 155 files): 110 test files and 1445 tests pass with no type errors (the Node project has 70 files and 962 tests, the jsdom project 40 files and 483 tests). Statements 93.61% (1597/1706), branches 88.55% (952/1075), functions 94.63% (494/522), lines 94.44% (1428/1512). The file counts and the list below come from the `json-summary` reporter (`npx vitest run --coverage --coverage.reporter=json-summary`).
+- Sixteen files with executable lines have none covered: `apps/api/src/main.ts` (started by tests in a child process, which the coverage counters do not see), `apps/api/src/fake-oauth-provider-main.ts`, `apps/cms/src/lib/trpc.ts`, `apps/cms/src/app/page.tsx`, `apps/cms/src/app/editor/page.tsx`, `apps/cms/src/app/trpc/[...path]/route.ts`, `apps/cms/src/app/auth/[action]/route.ts`, `apps/web/src/i18n/request.ts`, `EventStructuredData.tsx` and the seven `error.tsx` files. Only the browser tests exercise them.
+- `npm run test:e2e:full`: 174 Playwright tests pass in Chromium against production builds, in 58.9 seconds against the existing builds (143 for the site, 16 against a site instance with no API behind it, 4 against a site instance whose API clock is before the start lists are published, 11 for the CMS).
 - `npm run typecheck`, `npm run lint`, `npm run format:check` and `npm run build` pass.
 - The measured text contrast over the photos, the pixel measurement of the map routes and the image weights have their numbers in [photos](docs/images.md) and [course maps](docs/course-maps.md).
 

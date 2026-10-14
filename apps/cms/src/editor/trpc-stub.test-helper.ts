@@ -1,27 +1,53 @@
 import { vi } from 'vitest';
 
-export function stubTrpc(options: { token: string; data: Record<string, unknown> }) {
+export interface StubSession {
+  login: string;
+  role: string;
+}
+
+export interface StubOptions {
+  session: StubSession | null;
+  data: Record<string, unknown>;
+  forbidden?: boolean;
+}
+
+export function stubCms(options: StubOptions) {
+  const live = { session: options.session };
   const stub = vi.fn<typeof fetch>(async (input, init) => {
     const url = new URL(String(input), 'http://cms.test');
+    if (url.pathname === '/auth/session') {
+      return live.session === null
+        ? new Response('{"error":"Not signed in"}', { status: 401 })
+        : Response.json(live.session);
+    }
+    if (url.pathname === '/auth/logout') {
+      live.session = null;
+      return new Response(null, { status: 204 });
+    }
     const names = decodeURIComponent(url.pathname.replace(/^\/trpc\//, '')).split(',');
-    const authorized =
-      new Headers(init?.headers).get('authorization') === `Bearer ${options.token}`;
+    const refusal =
+      live.session === null
+        ? { code: 'UNAUTHORIZED', httpStatus: 401, message: 'Sign-in required' }
+        : options.forbidden
+          ? { code: 'FORBIDDEN', httpStatus: 403, message: 'This role may not call this procedure' }
+          : null;
     const body = names.map((path) =>
-      authorized
+      refusal === null
         ? { result: { data: options.data[path] } }
         : {
             error: {
-              message: 'Operator token required',
+              message: refusal.message,
               code: -32001,
-              data: { code: 'UNAUTHORIZED', httpStatus: 401, path },
+              data: { code: refusal.code, httpStatus: refusal.httpStatus, path },
             },
           },
     );
+    void init;
     return new Response(JSON.stringify(body), {
-      status: authorized ? 200 : 401,
+      status: refusal?.httpStatus ?? 200,
       headers: { 'content-type': 'application/json' },
     });
   });
   vi.stubGlobal('fetch', stub);
-  return stub;
+  return { stub, live };
 }
