@@ -187,6 +187,7 @@ describe('readConfig test settings', () => {
       delayMs: 0,
       trustProxy: false,
       allowedOrigins: [],
+      live: { maxConnections: 50, maxPerClient: 3 },
     });
   });
 
@@ -213,6 +214,7 @@ describe('readConfig test settings', () => {
       delayMs: 0,
       trustProxy: false,
       allowedOrigins: [],
+      live: { maxConnections: 50, maxPerClient: 3 },
     });
   });
 });

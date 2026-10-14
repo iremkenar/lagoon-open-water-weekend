@@ -168,6 +168,26 @@ export function parseOAuth(env: Record<string, string | undefined>): OAuthSettin
   };
 }
 
+export const defaultLiveMaxConnections = 50;
+export const defaultLiveMaxPerClient = 3;
+const maxLiveLimit = 10_000;
+
+export function parseLiveLimit(name: string, value: string | undefined, fallback: number): number {
+  if (value === undefined || value === '') return fallback;
+  const limit = /^\d+$/.test(value) ? Number(value) : Number.NaN;
+  if (!(limit >= 1 && limit <= maxLiveLimit)) {
+    throw new Error(
+      `Invalid ${name} ${JSON.stringify(value)}: expected a whole number from 1 to ${maxLiveLimit}`,
+    );
+  }
+  return limit;
+}
+
+export interface LiveLimits {
+  maxConnections: number;
+  maxPerClient: number;
+}
+
 export interface ListenConfig {
   host: string;
   port: number;
@@ -177,6 +197,7 @@ export interface ListenConfig {
   jwtSecret?: string;
   trustProxy: boolean;
   allowedOrigins: string[];
+  live: LiveLimits;
   oauth?: OAuthSettings;
 }
 
@@ -201,6 +222,18 @@ export function readConfig(env: Record<string, string | undefined>): ListenConfi
     ...(jwtSecret === undefined ? {} : { jwtSecret }),
     trustProxy: parseTrustProxy(env.TRUST_PROXY),
     allowedOrigins: parseAllowedOrigins(env.ALLOWED_ORIGINS),
+    live: {
+      maxConnections: parseLiveLimit(
+        'LIVE_MAX_CONNECTIONS',
+        env.LIVE_MAX_CONNECTIONS,
+        defaultLiveMaxConnections,
+      ),
+      maxPerClient: parseLiveLimit(
+        'LIVE_MAX_PER_CLIENT',
+        env.LIVE_MAX_PER_CLIENT,
+        defaultLiveMaxPerClient,
+      ),
+    },
     ...(oauth === undefined ? {} : { oauth }),
   };
 }
