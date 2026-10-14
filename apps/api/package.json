@@ -9,6 +9,7 @@
   "dependencies": {
     "@lagoon/router": "*",
     "@trpc/server": "11.19.0",
+    "jose": "6.2.12",
     "tsx": "4.23.15"
   },
   "devDependencies": {
