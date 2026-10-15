@@ -94,4 +94,6 @@ The public site sends no content security policy yet ([security](security.md)). 
 - Not met from the original plan: a timing record reaching the leaderboard in about a second, wss in the running demo, two instances kept in step through Redis ([decision 0033](decisions/0033-redis-only-as-a-scaling-decision.md)), and a load test with measured latency.
 - Runs and counters live in the memory of one process. A second process would answer `expired` to a resume that lands on it.
 - The race snapshot is read from the store when a connection opens. An edit made through the editor during a race can make a resumed connection differ from the first.
+- There is no heartbeat, so a half-open connection holds its slot until the race ends.
+- Expired runs are pruned only when a new connection arrives.
 - Only Chromium was used in the browser tests, and the TLS example was not run.

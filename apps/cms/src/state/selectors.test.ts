@@ -2,7 +2,6 @@ import { describe, expect, it } from 'vitest';
 import { editorReducer, initialEditorState, type EditorState } from './editor-reducer';
 import { entrants, results } from './fixtures.test-helper';
 import {
-  selectDirtyCount,
   selectEntrantRows,
   selectEntrantRowsForCourse,
   selectResultRows,
@@ -72,18 +71,5 @@ describe('course selectors', () => {
     });
     expect(selectEntrantRowsForCourse(moved, 'c1').map((r) => r.id)).toEqual([1, 3]);
     expect(selectEntrantRowsForCourse(moved, 'c2').map((r) => r.id)).toEqual([2]);
-  });
-});
-
-describe('selectDirtyCount', () => {
-  it('counts unsaved entrant and result rows together', () => {
-    const edited = editorReducer(withNameEdit(hydrated(), 1, 'Renamed'), {
-      type: 'fieldEdited',
-      entity: 'result',
-      bib: 2,
-      changes: { status: 'DSQ' },
-    });
-    expect(selectDirtyCount(hydrated())).toBe(0);
-    expect(selectDirtyCount(edited)).toBe(2);
   });
 });

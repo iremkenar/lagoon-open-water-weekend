@@ -73,12 +73,6 @@ function requireTestControls(env: Record<string, string | undefined>): void {
   }
 }
 
-export function parseOperatorToken(value: string | undefined): string | undefined {
-  if (value === undefined || value === '') return undefined;
-  if (/\s/.test(value)) throw new Error('Invalid OPERATOR_TOKEN: expected no whitespace');
-  return value;
-}
-
 const minimumSecretLength = 32;
 
 export function parseJwtSecret(value: string | undefined): string | undefined {
@@ -193,7 +187,6 @@ export interface ListenConfig {
   port: number;
   now?: Date;
   delayMs: number;
-  operatorToken?: string;
   jwtSecret?: string;
   trustProxy: boolean;
   allowedOrigins: string[];
@@ -210,7 +203,6 @@ export function readConfig(env: Record<string, string | undefined>): ListenConfi
   parseTestControls(env.TEST_CONTROLS);
   requireTestControls(env);
   const now = parseNow(env.NOW);
-  const operatorToken = parseOperatorToken(env.OPERATOR_TOKEN);
   const jwtSecret = parseJwtSecret(env.JWT_SECRET);
   const oauth = parseOAuth(env);
   return {
@@ -218,7 +210,6 @@ export function readConfig(env: Record<string, string | undefined>): ListenConfi
     port: parsePort(env.PORT),
     ...(now === undefined ? {} : { now }),
     delayMs: parseDelayMs(env.TEST_API_DELAY_MS),
-    ...(operatorToken === undefined ? {} : { operatorToken }),
     ...(jwtSecret === undefined ? {} : { jwtSecret }),
     trustProxy: parseTrustProxy(env.TRUST_PROXY),
     allowedOrigins: parseAllowedOrigins(env.ALLOWED_ORIGINS),

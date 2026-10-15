@@ -41,7 +41,7 @@ The schedule page opened offline. More images are in [UI foundation](docs/ui-fou
 
 ## Tests
 
-1591 Vitest tests in 122 files pass, and 180 Playwright tests cover the browser. Commands, coverage and the files with no covered lines are in [testing](docs/testing.md#measured-results).
+1573 Vitest tests in 121 files pass, and 180 Playwright tests cover the browser. Commands, coverage and the files with no covered lines are in [testing](docs/testing.md#measured-results).
 
 ## Documentation
 

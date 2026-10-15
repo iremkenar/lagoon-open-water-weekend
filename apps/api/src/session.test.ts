@@ -6,7 +6,6 @@ const tokens = createTokenService({
   secret: 'fake-test-secret-fake-test-secret',
   now: () => new Date(),
 });
-const operatorToken = 'fake-operator-token';
 
 function request(headers: Record<string, string>) {
   return { headers };
@@ -22,7 +21,7 @@ describe('resolveSession', () => {
   });
 
   it('has no session without a cookie or a header', async () => {
-    expect(await resolveSession(request({}), { tokens, operatorToken })).toBeNull();
+    expect(await resolveSession(request({}), { tokens })).toBeNull();
   });
 
   it('has no session from a bad cookie', async () => {
@@ -35,34 +34,19 @@ describe('resolveSession', () => {
     expect(await resolveSession(request({ cookie: `lagoon_access=${access}` }), {})).toBeNull();
   });
 
-  it('maps the operator token in a bearer header to the organizer role', async () => {
-    const session = await resolveSession(request({ authorization: `Bearer ${operatorToken}` }), {
-      tokens,
-      operatorToken,
-    });
-    expect(session).toEqual({ login: 'operator-token', role: 'organizer' });
-  });
-
   it('refuses a wrong bearer token, even next to a valid cookie', async () => {
     const access = await tokens.issueAccess({ login: 'test-marshal', role: 'marshal' });
     const session = await resolveSession(
       request({ authorization: 'Bearer wrong', cookie: `lagoon_access=${access}` }),
-      { tokens, operatorToken },
+      { tokens },
     );
     expect(session).toBeNull();
   });
 
-  it('refuses every bearer token when no operator token is configured', async () => {
+  it('refuses every bearer header', async () => {
     expect(
-      await resolveSession(request({ authorization: `Bearer ${operatorToken}` }), { tokens }),
+      await resolveSession(request({ authorization: 'Bearer test-token' }), { tokens }),
     ).toBeNull();
     expect(await resolveSession(request({ authorization: 'Bearer ' }), { tokens })).toBeNull();
-  });
-
-  it('never takes the operator token from a cookie', async () => {
-    const cookies = `lagoon_access=${operatorToken}; operator_token=${operatorToken}`;
-    expect(
-      await resolveSession(request({ cookie: cookies }), { tokens, operatorToken }),
-    ).toBeNull();
   });
 });

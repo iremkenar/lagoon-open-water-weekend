@@ -6,7 +6,6 @@ import { createStore } from './store';
 import { createTokenService } from './tokens';
 
 const secret = 'fake-test-secret-fake-test-secret';
-const operatorToken = 'fake-operator-token';
 const cmsOrigin = 'http://localhost:3001';
 const tokens = createTokenService({ secret, now: () => new Date() });
 
@@ -16,7 +15,6 @@ async function start(options: ApiServerOptions = {}): Promise<string> {
   const server = createApiServer(createStore(), {
     jwtSecret: secret,
     allowedOrigins: [cmsOrigin],
-    operatorToken,
     ...options,
   });
   await new Promise<void>((resolve) => server.listen(0, defaultHost, resolve));
@@ -71,36 +69,12 @@ describe('role checks over HTTP', () => {
     const url = await start();
     expect((await fetch(`${url}/event.get`)).status).toBe(200);
   });
-
-  it('accepts the operator token as a bearer header and as the organizer role', async () => {
-    const url = await start();
-    const response = await fetch(`${url}/editor.entrants`, {
-      headers: { authorization: `Bearer ${operatorToken}` },
-    });
-    expect(response.status).toBe(200);
-  });
-
-  it('does not accept the operator token in a cookie', async () => {
-    const url = await start();
-    const response = await fetch(`${url}/editor.entrants`, {
-      headers: { cookie: `lagoon_access=${operatorToken}` },
-    });
-    expect(response.status).toBe(401);
-  });
-
-  it('refuses the operator token when none is configured', async () => {
-    const url = await start({ operatorToken: undefined });
-    const response = await fetch(`${url}/editor.entrants`, {
-      headers: { authorization: `Bearer ${operatorToken}` },
-    });
-    expect(response.status).toBe(401);
-  });
 });
 
 describe('origin rule over HTTP', () => {
   async function firstEntrant(url: string) {
     const listed = await fetch(`${url}/editor.entrants`, {
-      headers: { authorization: `Bearer ${operatorToken}` },
+      headers: { cookie: await accessCookie('organizer') },
     });
     const body = (await listed.json()) as { result: { data: { name: string }[] } };
     return body.result.data[0]!;
@@ -131,17 +105,6 @@ describe('origin rule over HTTP', () => {
     expect(allowed.status).toBe(200);
     expect((await firstEntrant(url)).name).toBe('Test Renamed');
   });
-
-  it('does not apply to a bearer request, which carries no ambient credential', async () => {
-    const url = await start();
-    const entrant = await firstEntrant(url);
-    const response = await post(
-      `${url}/editor.updateEntrant`,
-      { authorization: `Bearer ${operatorToken}`, origin: 'http://evil.test' },
-      JSON.stringify(entrant),
-    );
-    expect(response.status).toBe(200);
-  });
 });
 
 describe('rate limits over HTTP', () => {
@@ -156,7 +119,7 @@ describe('rate limits over HTTP', () => {
 
   it('limits mutations and leaves reads alone', async () => {
     const url = await start({ rateLimits: { mutation: { limit: 1, windowMs: 60_000 } } });
-    const headers = { authorization: `Bearer ${operatorToken}` };
+    const headers = { cookie: await accessCookie('organizer'), origin: cmsOrigin };
     expect((await post(`${url}/editor.updateEntrant`, headers)).status).toBe(400);
     expect((await post(`${url}/editor.updateEntrant`, headers)).status).toBe(429);
     for (let i = 0; i < 5; i += 1) expect((await fetch(`${url}/event.get`)).status).toBe(200);

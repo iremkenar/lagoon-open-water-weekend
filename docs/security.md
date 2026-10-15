@@ -36,8 +36,6 @@ Tokens are JWTs signed with HS256 by `jose` ([`tokens.ts`](../apps/api/src/token
 
 All three are `HttpOnly` and `SameSite=Lax`, and `Secure` when the request is HTTPS (behind a proxy, only when `TRUST_PROXY=1` and `x-forwarded-proto` says so). `/auth/refresh` rotates the pair: a refresh token works once, and a second use answers 401 and clears the cookies. `/auth/logout` revokes the refresh token and clears the cookies.
 
-The `OPERATOR_TOKEN` setting remains as an API-level fallback for scripts. It is active only when set, is accepted only as a bearer header, never from a cookie, and maps to the organizer role. The editor does not use it.
-
 ## Roles
 
 `roleProcedure` ([`trpc.ts`](../packages/router/src/trpc.ts)) answers 401 without a session and 403 for a role outside the list. Only the four editor procedures are protected; the seven read procedures are public, as spectators need no sign-in.
@@ -51,7 +49,7 @@ Marshal and swimmer exist in the role type and in the middleware tests, but no p
 
 ## CSRF
 
-Cookies are sent automatically, so a request that changes data and carries a session cookie must come from an allowed origin ([`csrf.ts`](../apps/api/src/csrf.ts)): the `Origin` header has to equal an entry of `ALLOWED_ORIGINS` exactly, otherwise the API answers 403. A missing origin is refused. Safe methods, requests without a session cookie and requests with an `Authorization` header are not checked, since a cross-site page cannot set that header. `SameSite=Lax` is a second layer.
+Cookies are sent automatically, so a request that changes data and carries a session cookie must come from an allowed origin ([`csrf.ts`](../apps/api/src/csrf.ts)): the `Origin` header has to equal an entry of `ALLOWED_ORIGINS` exactly, otherwise the API answers 403. A missing origin is refused. Safe methods, requests without a session cookie and requests with an `Authorization` header are not checked, since a cross-site page cannot set that header. `SameSite=Lax` is a second layer. No client sends an `Authorization` header since the operator token was removed, so that exemption is not used.
 
 ## Rate limits
 

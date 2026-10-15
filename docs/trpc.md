@@ -23,7 +23,7 @@ Three layers, from the data upward ([diagram](diagrams/three-tier-request-flow.m
    - [`store.ts`](../apps/api/src/store.ts) holds the synthetic event, courses, schedule and results, and checks every session time against the event zone when it is built.
    - [`main.ts`](../apps/api/src/main.ts) starts the server on `PORT` (default 4000). [`config.ts`](../apps/api/src/config.ts) reads the settings.
 
-3. **The apps** ([`apps/web`](../apps/web/src), [`apps/cms`](../apps/cms/src)) call the server with `createTRPCClient<AppRouter>` and `httpBatchLink` in `src/lib/trpc.ts`, and take row types from `RouterOutputs`, for example `RouterOutputs['schedule']['list'][number]`. They import `AppRouter` as a type only, so no router code reaches a browser bundle.
+3. **The apps** ([`apps/web`](../apps/web/src), [`apps/cms`](../apps/cms/src)) call the server with `createTRPCClient<AppRouter>` and `httpBatchLink` in `apps/web/src/lib/trpc.ts` (the CMS editor calls the API through its [proxy](#where-calls-to-appsapi-happen) instead), and take row types from `RouterOutputs`, for example `RouterOutputs['schedule']['list'][number]`. They import `AppRouter` as a type only, so no router code reaches a browser bundle.
 
 ### Where calls to `apps/api` happen
 
@@ -33,7 +33,7 @@ Three layers, from the data upward ([diagram](diagrams/three-tier-request-flow.m
 | `apps/cms` (CMS) | 3001 | Server Components, and the `/trpc/*` proxy route that forwards the editor's browser calls | No, only through the proxy |
 | `apps/api` | 4000 | Hosts the router; makes no outgoing API calls | Not applicable |
 
-Both client files import `server-only`, so importing them from client code fails the build. Because the browser never contacts `apps/api`, the API sets no CORS headers. The CMS editor is the one Client Component that needs API data. It calls the same-origin route `/trpc/*` of the CMS, and [`api-proxy.ts`](../apps/cms/src/lib/api-proxy.ts) forwards the call to `<API_URL>/<procedures>`, so the API URL stays on the server. The proxy answers 502 when the API cannot be reached, passes on only the method, the body, the content type, the `Authorization`, `Cookie` and `Origin` headers and the client address, returns `Set-Cookie` and `Location` and does not follow redirects, also serves `/auth/*` for sign-in and sessions, answers 400 for any path that is not one procedure path, and cannot change the host it calls. The server reads the API address from `API_URL` and defaults to `http://localhost:4000` (the CMS proxy defaults to `http://127.0.0.1:4000`).
+The web client file imports `server-only`, so importing it from client code fails the build. Because the browser never contacts `apps/api`, the API sets no CORS headers. The CMS editor is the one Client Component that needs API data. It calls the same-origin route `/trpc/*` of the CMS, and [`api-proxy.ts`](../apps/cms/src/lib/api-proxy.ts) forwards the call to `<API_URL>/<procedures>`, so the API URL stays on the server. The proxy answers 502 when the API cannot be reached, passes on only the method, the body, the content type, the `Authorization`, `Cookie` and `Origin` headers and the client address, returns `Set-Cookie` and `Location` and does not follow redirects, also serves `/auth/*` for sign-in and sessions, answers 400 for any path that is not one procedure path, and cannot change the host it calls. The server reads the API address from `API_URL` and defaults to `http://localhost:4000` (the CMS proxy defaults to `http://127.0.0.1:4000`).
 
 ## How to run and try it
 
@@ -62,7 +62,6 @@ The first returns the Sunday sessions. The second returns an empty list with the
 | `HOST` | `apps/api` | `127.0.0.1` | Address to listen on. The API accepts connections from the local machine only. `HOST=0.0.0.0` listens on all IPv4 interfaces and makes it reachable from other machines. |
 | `PORT` | `apps/api` | `4000` | Port to listen on. Must be a whole number from 0 to 65535. |
 | `API_URL` | `apps/web`, `apps/cms` | `http://localhost:4000` for server calls, `http://127.0.0.1:4000` for the CMS proxy | Where the Next.js servers send their API calls. |
-| `OPERATOR_TOKEN` | `apps/api` | unset | Optional bearer token for scripts, accepted only in the `Authorization` header and mapped to the organizer role. Must not contain whitespace. When unset, no bearer token is accepted. |
 | `JWT_SECRET` | `apps/api` | none | Signs the session tokens. At least 32 characters. The API refuses to start without it. |
 | `ALLOWED_ORIGINS` | `apps/api` | none | Comma-separated origins allowed to send cookie requests that change data, such as the CMS origin. |
 | `TRUST_PROXY` | `apps/api` | unset | Set to `1` to read the client address and the protocol from the CMS proxy headers. |
@@ -92,16 +91,16 @@ What the tests cover:
 - **Type tests** (`*.test-d.ts`) check the inferred inputs and outputs with `expectTypeOf`, that each app's client signatures equal `RouterInputs` and `RouterOutputs`, and that a handler for the status union fails to compile when a status is missing or another one is added. The added-status case is simulated with a local sixth value, since a test cannot change the real enum. Adding `OTL` to the real enum made `tsc` fail in five files until each handled it (see [decision 0007](decisions/0007-domain-model-entrants-statuses-and-ranking.md)).
 - **Server smoke test** ([`server.test.ts`](../apps/api/src/server.test.ts)) starts the real server and store on port 0 (a free port chosen by the operating system) and calls it with the typed client. It also checks HTTP 400 for bad input, 404 for an unknown procedure, and that three concurrent calls make one HTTP request.
 - **Configuration tests** ([`config.test.ts`](../apps/api/src/config.test.ts), [`server.test.ts`](../apps/api/src/server.test.ts)) check the defaults (`127.0.0.1`, port 4000), the `HOST` and `PORT` overrides, and that the smoke-test server listens on `127.0.0.1`.
-- **Editor tests** ([`editor.test.ts`](../packages/router/src/editor.test.ts), [`server.test.ts`](../apps/api/src/server.test.ts), [`api-proxy.test.ts`](../apps/cms/src/lib/api-proxy.test.ts)) check the role table for every editor procedure, the update validation for each status, HTTP 401 and 403, the `OPERATOR_TOKEN` fallback, and the proxy's forwarding, cookie pass-through and host rule. The sign-in, session and request checks have their own tests ([security](security.md)).
+- **Editor tests** ([`editor.test.ts`](../packages/router/src/editor.test.ts), [`server.test.ts`](../apps/api/src/server.test.ts), [`api-proxy.test.ts`](../apps/cms/src/lib/api-proxy.test.ts)) check the role table for every editor procedure, the update validation for each status, HTTP 401 and 403, and the proxy's forwarding, cookie pass-through and host rule. The sign-in, session and request checks have their own tests ([security](security.md)).
 - **Architecture checks** ([`tests/architecture.test.ts`](../tests/architecture.test.ts)) scan the app sources: they must not import `apps/api` or a store, must import `AppRouter` as a type only, and must not declare API-shaped types by hand. The last check is a secondary text scan; the type tests are the main proof. The scanners are text scans, not a parser: they cover static, multi-line, side-effect and dynamic imports and `require` calls, and they are tested on known-bad samples.
 
 Further tests added with the public pages: the router tests cover `event.get`, `courses.list` and `courses.byId` (including `NOT_FOUND` and the three course states for a fixed clock), the API tests start the server with a fixed clock and a delay and check that a clock sent by the caller is ignored, and the settings tests check every `NOW`, delay and `TEST_CONTROLS` message.
 
-Measured results (2026-10-14, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
+Measured results (2026-10-15, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
-- 122 test files, 1591 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 169 files): statements 94.35% (1971/2089), branches 89.66% (1145/1277), functions 94.75% (578/610), lines 95.11% (1754/1844).
-- Files with executable lines and none covered: sixteen, listed in [testing](testing.md#measured-results). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
+- 121 test files, 1573 tests, all passing, no type errors.
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 168 files): statements 94.71% (1954/2063), branches 90.22% (1126/1248), functions 94.55% (573/606), lines 95.49% (1739/1821).
+- Files with executable lines and none covered: fifteen, listed in [testing](testing.md#measured-results). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
 - The remaining gaps in the domain code are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch in `non-finishers.ts`, which is never reached because finished results are filtered out first.
 
 ## Limitations and known gaps
