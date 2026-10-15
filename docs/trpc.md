@@ -23,7 +23,7 @@ Three layers, from the data upward ([diagram](diagrams/three-tier-request-flow.m
    - [`store.ts`](../apps/api/src/store.ts) holds the synthetic event, courses, schedule and results, and checks every session time against the event zone when it is built.
    - [`main.ts`](../apps/api/src/main.ts) starts the server on `PORT` (default 4000). [`config.ts`](../apps/api/src/config.ts) reads the settings.
 
-3. **The apps** ([`apps/web`](../apps/web/src), [`apps/cms`](../apps/cms/src)) call the server with `createTRPCClient<AppRouter>` and `httpBatchLink` in `src/lib/trpc.ts`, and take row types from `RouterOutputs`, for example `RouterOutputs['schedule']['list'][number]`. They import `AppRouter` as a type only, so no router code reaches a browser bundle.
+3. **The apps** ([`apps/web`](../apps/web/src), [`apps/cms`](../apps/cms/src)) call the server with `createTRPCClient<AppRouter>` and `httpBatchLink` in `apps/web/src/lib/trpc.ts` (the CMS editor calls the API through its [proxy](#where-calls-to-appsapi-happen) instead), and take row types from `RouterOutputs`, for example `RouterOutputs['schedule']['list'][number]`. They import `AppRouter` as a type only, so no router code reaches a browser bundle.
 
 ### Where calls to `apps/api` happen
 
@@ -33,7 +33,7 @@ Three layers, from the data upward ([diagram](diagrams/three-tier-request-flow.m
 | `apps/cms` (CMS) | 3001 | Server Components, and the `/trpc/*` proxy route that forwards the editor's browser calls | No, only through the proxy |
 | `apps/api` | 4000 | Hosts the router; makes no outgoing API calls | Not applicable |
 
-Both client files import `server-only`, so importing them from client code fails the build. Because the browser never contacts `apps/api`, the API sets no CORS headers. The CMS editor is the one Client Component that needs API data. It calls the same-origin route `/trpc/*` of the CMS, and [`api-proxy.ts`](../apps/cms/src/lib/api-proxy.ts) forwards the call to `<API_URL>/<procedures>`, so the API URL stays on the server. The proxy answers 502 when the API cannot be reached, passes on only the method, the body, the content type, the `Authorization`, `Cookie` and `Origin` headers and the client address, returns `Set-Cookie` and `Location` and does not follow redirects, also serves `/auth/*` for sign-in and sessions, answers 400 for any path that is not one procedure path, and cannot change the host it calls. The server reads the API address from `API_URL` and defaults to `http://localhost:4000` (the CMS proxy defaults to `http://127.0.0.1:4000`).
+The web client file imports `server-only`, so importing it from client code fails the build. Because the browser never contacts `apps/api`, the API sets no CORS headers. The CMS editor is the one Client Component that needs API data. It calls the same-origin route `/trpc/*` of the CMS, and [`api-proxy.ts`](../apps/cms/src/lib/api-proxy.ts) forwards the call to `<API_URL>/<procedures>`, so the API URL stays on the server. The proxy answers 502 when the API cannot be reached, passes on only the method, the body, the content type, the `Authorization`, `Cookie` and `Origin` headers and the client address, returns `Set-Cookie` and `Location` and does not follow redirects, also serves `/auth/*` for sign-in and sessions, answers 400 for any path that is not one procedure path, and cannot change the host it calls. The server reads the API address from `API_URL` and defaults to `http://localhost:4000` (the CMS proxy defaults to `http://127.0.0.1:4000`).
 
 ## How to run and try it
 

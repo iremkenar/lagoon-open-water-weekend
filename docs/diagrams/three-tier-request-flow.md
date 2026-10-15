@@ -25,7 +25,7 @@ The browser only talks to a Next.js app. The Next.js server calls `apps/api` wit
 
 Source files:
 
-- [`apps/web/src/lib/trpc.ts`](../../apps/web/src/lib/trpc.ts) and [`apps/cms/src/lib/trpc.ts`](../../apps/cms/src/lib/trpc.ts): the typed clients
+- [`apps/web/src/lib/trpc.ts`](../../apps/web/src/lib/trpc.ts): the typed client
 - [`apps/api/src/server.ts`](../../apps/api/src/server.ts) and [`apps/api/src/store.ts`](../../apps/api/src/store.ts): the HTTP server and the store
 - [`packages/router/src/router.ts`](../../packages/router/src/router.ts): the router and its exported types
 - [`packages/router/src/routers/schedule.ts`](../../packages/router/src/routers/schedule.ts), [`packages/router/src/routers/results.ts`](../../packages/router/src/routers/results.ts): the procedures
