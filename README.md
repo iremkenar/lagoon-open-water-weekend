@@ -2,7 +2,40 @@
 
 A demonstration of a fictional open-water swim race weekend at Ölüdeniz, built as an npm workspaces monorepo. A public site in Turkish and English and an organizer editor share one end-to-end typed tRPC API. A listen-only WebSocket server replays a simulated race on the results page, and the site can be installed and opened offline. Everything in it is synthetic, and it is a demo, not a timing or safety system.
 
-## Run it
+![The home page of the public site](docs/media/home.png)
+
+There is no hosted version. Screenshots of the app can be viewed from here:
+
+- [Live race board](docs/media/live-race.png)
+- [Start list](docs/media/start-list.png)
+- [Organizer editor](docs/media/editor.png)
+- [Visitor refused by the editor](docs/media/visitor-refused.png)
+- [Offline banner on the schedule page](docs/media/offline-banner.png)
+- [Web app manifest](docs/media/pwa-manifest.png)
+
+## Technologies
+
+- TypeScript 6.0 with npm workspaces (Node 22.13 or newer)
+- tRPC 11 and Zod 4, with a Node API server that owns the in-memory data
+- Next.js 16 and React 19, Tailwind CSS 4 and next-intl 4
+- `ws` for the WebSocket server, `jose` for sessions
+- PWA: web app manifest, hand-written service worker, offline banner
+- Vitest 5 and Testing Library, Playwright 1.64; Prettier and ESLint
+
+## Tests
+
+1573 Vitest tests in 121 files pass, and 180 Playwright tests cover the browser. Commands, coverage and the files with no covered lines are in [testing](docs/testing.md#measured-results).
+
+## Documentation
+
+- [Architecture](docs/architecture.md), [diagrams](docs/diagrams/README.md) and [decision records](docs/decisions/README.md)
+- [tRPC](docs/trpc.md), [API styles compared](docs/api-styles.md) and [domain model](docs/domain-model.md)
+- [UI foundation](docs/ui-foundation.md), [accessibility](docs/accessibility.md) and [photos](docs/images.md)
+- [Public pages](docs/public-pages.md), [server rendering](docs/server-rendering.md), [results and start lists](docs/results-and-start-lists.md) and [course maps](docs/course-maps.md)
+- [Realtime demo race](docs/realtime.md), [offline use](docs/pwa.md), [state management](docs/state-management.md) and [security](docs/security.md)
+- [Testing](docs/testing.md) and [continuous integration](docs/ci.md)
+
+## Demo
 
 ```bash
 npm install
@@ -12,8 +45,6 @@ npm run demo
 `npm run demo` starts the API (4000), the public site (3000), the editor (3001) and a local sign-in provider with two test logins. It pins the clock to the event weekend so every list is visible. The first start builds the site, so it takes longer, and the site runs as a production build so that the offline mode works.
 
 Open http://localhost:3000 (it redirects to `/tr` or `/en`), http://localhost:3000/en/results for the demo race and http://localhost:3001/editor for the editor. The demo sets fake values for `JWT_SECRET` and the sign-in settings for its own processes only. They must never be used in production ([security](docs/security.md)). Other settings are in [tRPC](docs/trpc.md#configuring-the-api).
-
-## Screenshots
 
 ![The live race board on the results page: a Watch the demo race button, the status Live, 8 of 13 finished, and a table of swimmers with rank, progress and time](docs/media/live-race.png)
 
@@ -30,27 +61,6 @@ The editor, signed in as the organizer.
 ![The schedule page opened offline: a line at the top says the pages are saved copies and may be out of date, above the site navigation and the Friday and Saturday sessions](docs/media/offline-banner.png)
 
 The schedule page opened offline. More images are in [UI foundation](docs/ui-foundation.md) and [photos](docs/images.md#screenshots).
-
-## Main technologies
-
-- TypeScript 6.0 with npm workspaces (Node 22.13 or newer)
-- tRPC 11 and Zod 4, with a Node API server that owns the in-memory data
-- Next.js 16 and React 19, Tailwind CSS 4 and next-intl 4
-- `ws` for the WebSocket server, `jose` for sessions
-- Vitest 5 and Testing Library, Playwright 1.64; Prettier and ESLint
-
-## Tests
-
-1573 Vitest tests in 121 files pass, and 180 Playwright tests cover the browser. Commands, coverage and the files with no covered lines are in [testing](docs/testing.md#measured-results).
-
-## Documentation
-
-- [Architecture](docs/architecture.md), [diagrams](docs/diagrams/README.md) and [decision records](docs/decisions/README.md)
-- [tRPC](docs/trpc.md), [API styles compared](docs/api-styles.md) and [domain model](docs/domain-model.md)
-- [UI foundation](docs/ui-foundation.md), [accessibility](docs/accessibility.md) and [photos](docs/images.md)
-- [Public pages](docs/public-pages.md), [server rendering](docs/server-rendering.md), [results and start lists](docs/results-and-start-lists.md) and [course maps](docs/course-maps.md)
-- [Realtime demo race](docs/realtime.md), [offline use](docs/pwa.md), [state management](docs/state-management.md) and [security](docs/security.md)
-- [Testing](docs/testing.md) and [continuous integration](docs/ci.md)
 
 ## Limitations
 
