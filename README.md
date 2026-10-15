@@ -4,14 +4,7 @@ A demonstration of a fictional open-water swim race weekend at Ölüdeniz, built
 
 ![The home page of the public site](docs/media/home.png)
 
-There is no hosted version. Screenshots of the app can be viewed from here:
-
-- [Live race board](docs/media/live-race.png)
-- [Start list](docs/media/start-list.png)
-- [Organizer editor](docs/media/editor.png)
-- [Visitor refused by the editor](docs/media/visitor-refused.png)
-- [Offline banner on the schedule page](docs/media/offline-banner.png)
-- [Web app manifest](docs/media/pwa-manifest.png)
+There is no hosted version. More screenshots of the app, including the default, dark and high-contrast themes at 360 and 1280 px, and the demo screens, are in [docs/media](docs/media).
 
 ## Technologies
 
