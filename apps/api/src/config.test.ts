@@ -16,7 +16,6 @@ import {
   parseAllowedOrigins,
   parseJwtSecret,
   parseOAuth,
-  parseOperatorToken,
   parseTrustProxy,
 } from './config';
 
@@ -236,28 +235,6 @@ describe('start-up messages stay on one line', () => {
     }
     expect(message).not.toBe('');
     expect(message).not.toMatch(/[\r\n]/);
-  });
-});
-
-describe('parseOperatorToken', () => {
-  it('is absent when unset or empty', () => {
-    expect(parseOperatorToken(undefined)).toBeUndefined();
-    expect(parseOperatorToken('')).toBeUndefined();
-  });
-
-  it('returns a token without whitespace as it is', () => {
-    expect(parseOperatorToken('test-operator-token')).toBe('test-operator-token');
-  });
-
-  it.each(['has space', ' padded', 'tab\there'])('rejects "%s"', (value) => {
-    expect(() => parseOperatorToken(value)).toThrow('Invalid OPERATOR_TOKEN');
-  });
-
-  it('is read from the environment and left out when unset', () => {
-    expect(readConfig({ OPERATOR_TOKEN: 'test-operator-token' }).operatorToken).toBe(
-      'test-operator-token',
-    );
-    expect('operatorToken' in readConfig({})).toBe(false);
   });
 });
 

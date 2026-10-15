@@ -18,7 +18,6 @@ export interface RateLimitSetting {
 export interface ApiServerOptions {
   now?: Date | undefined;
   delayMs?: number | undefined;
-  operatorToken?: string | undefined;
   jwtSecret?: string | undefined;
   trustProxy?: boolean | undefined;
   allowedOrigins?: readonly string[] | undefined;
@@ -31,7 +30,7 @@ const defaultAuthLimit: RateLimitSetting = { limit: 30, windowMs: 60_000 };
 const defaultMutationLimit: RateLimitSetting = { limit: 60, windowMs: 60_000 };
 
 export function createApiServer(store: Store, options: ApiServerOptions = {}): Server {
-  const { now, delayMs = 0, operatorToken, jwtSecret, trustProxy = false } = options;
+  const { now, delayMs = 0, jwtSecret, trustProxy = false } = options;
   const allowedOrigins = options.allowedOrigins ?? [];
   const tokens =
     jwtSecret === undefined
@@ -53,7 +52,7 @@ export function createApiServer(store: Store, options: ApiServerOptions = {}): S
       return {
         store,
         now: () => now ?? new Date(),
-        session: await resolveSession(req, { tokens, operatorToken }),
+        session: await resolveSession(req, { tokens }),
       };
     },
   });
