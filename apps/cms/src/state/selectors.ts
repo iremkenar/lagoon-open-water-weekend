@@ -54,6 +54,3 @@ export const selectEntrantRowsForCourse = (state: EditorState, courseId: string)
 
 export const selectResultRowsForCourse = (state: EditorState, courseId: string) =>
   resultsInCourse(state.results, selectResultRows(state), courseId);
-
-export const selectDirtyCount = (state: EditorState) =>
-  Object.keys(state.entrantDrafts).length + Object.keys(state.resultDrafts).length;
