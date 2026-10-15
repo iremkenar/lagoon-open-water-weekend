@@ -49,7 +49,7 @@ Marshal and swimmer exist in the role type and in the middleware tests, but no p
 
 ## CSRF
 
-Cookies are sent automatically, so a request that changes data and carries a session cookie must come from an allowed origin ([`csrf.ts`](../apps/api/src/csrf.ts)): the `Origin` header has to equal an entry of `ALLOWED_ORIGINS` exactly, otherwise the API answers 403. A missing origin is refused. Safe methods, requests without a session cookie and requests with an `Authorization` header are not checked, since a cross-site page cannot set that header. `SameSite=Lax` is a second layer.
+Cookies are sent automatically, so a request that changes data and carries a session cookie must come from an allowed origin ([`csrf.ts`](../apps/api/src/csrf.ts)): the `Origin` header has to equal an entry of `ALLOWED_ORIGINS` exactly, otherwise the API answers 403. A missing origin is refused. Safe methods, requests without a session cookie and requests with an `Authorization` header are not checked, since a cross-site page cannot set that header. `SameSite=Lax` is a second layer. No client sends an `Authorization` header since the operator token was removed, so that exemption is not used.
 
 ## Rate limits
 

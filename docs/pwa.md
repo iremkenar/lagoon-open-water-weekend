@@ -97,4 +97,5 @@ The worker is written by hand ([decision 0034](decisions/0034-hand-written-servi
 - The manifest starts the installed app at `/en`, so a Turkish visitor opens the English site first.
 - The banner has no styling of its own; its contrast in the dark and high-contrast themes was not checked.
 - The saved copy of a page can be out of date, including the publish gate.
+- The static cache is not pruned within a version: files that were saved stay until the cache name changes with a new version.
 - No maskable icon, no push notifications and no background sync.
