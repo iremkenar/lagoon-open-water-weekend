@@ -56,6 +56,7 @@ export default defineConfig({
       url: `${apiUrl}/event.get`,
       env: {
         PORT: String(apiPort),
+        DATABASE_PATH: ':memory:',
         TEST_CONTROLS: '1',
         NOW: eventClock,
         JWT_SECRET: fakeJwtSecret,
@@ -69,6 +70,7 @@ export default defineConfig({
       url: `${earlyApiUrl}/event.get`,
       env: {
         PORT: String(ports.earlyApi),
+        DATABASE_PATH: ':memory:',
         TEST_CONTROLS: '1',
         NOW: earlyClock,
         JWT_SECRET: fakeJwtSecret,
@@ -81,6 +83,7 @@ export default defineConfig({
       url: `${editorApiUrl}/event.get`,
       env: {
         PORT: String(ports.editorApi),
+        DATABASE_PATH: ':memory:',
         JWT_SECRET: fakeJwtSecret,
         ALLOWED_ORIGINS: cmsUrl,
         ORGANIZER_LOGINS: fakeOAuth.organizer,

@@ -1,4 +1,6 @@
 import { spawn } from 'node:child_process';
+import { rmSync } from 'node:fs';
+import { join } from 'node:path';
 import process from 'node:process';
 
 const providerPort = 4010;
@@ -6,7 +8,10 @@ const providerUrl = `http://127.0.0.1:${providerPort}`;
 const webUrl = 'http://localhost:3000';
 const cmsUrl = 'http://localhost:3001';
 
+const databasePath = join(import.meta.dirname, '..', 'apps', 'api', 'data', 'demo.db');
+
 const demoEnvironment = {
+  DATABASE_PATH: databasePath,
   JWT_SECRET: 'demo-only-secret-never-use-in-production',
   OAUTH_CLIENT_ID: 'demo-client-id',
   OAUTH_CLIENT_SECRET: 'demo-client-secret',
@@ -26,11 +31,14 @@ process.stdout.write(
   [
     'Demonstration mode: fake provider and demonstration-only values. Never use them in production.',
     'The site runs as a production build so the offline mode works.',
+    'The demo database is rebuilt from the seed data on every start.',
     `Live demo race: ${webUrl}/en/results`,
     `Editor sign-in: ${cmsUrl}/editor (logins: demo-organizer can edit, demo-visitor is refused)`,
     '',
   ].join('\n'),
 );
+
+for (const suffix of ['', '-wal', '-shm']) rmSync(`${databasePath}${suffix}`, { force: true });
 
 const env = { ...process.env, ...demoEnvironment };
 const run = (workspaceScript, workspace) =>
