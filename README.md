@@ -9,7 +9,7 @@ There is no hosted version. More screenshots of the app, including the default, 
 ## Technologies
 
 - TypeScript 6.0 with npm workspaces (Node 22.13 or newer)
-- tRPC 11 and Zod 4, with a Node API server that owns the in-memory data
+- tRPC 11 and Zod 4, with a Node API server that keeps its data in SQLite through Drizzle and `better-sqlite3`
 - Next.js 16 and React 19, Tailwind CSS 4 and next-intl 4
 - `ws` for the WebSocket server, `jose` for sessions
 - PWA: web app manifest, hand-written service worker, offline banner
@@ -18,7 +18,7 @@ There is no hosted version. More screenshots of the app, including the default, 
 
 ## Tests
 
-1536 Vitest tests in 120 files pass, and 180 Playwright tests cover the browser. Commands, coverage and the files with no covered lines are in [testing](docs/testing.md#measured-results).
+1572 Vitest tests in 123 files pass, and 180 Playwright tests cover the browser. Commands, coverage and the files with no covered lines are in [testing](docs/testing.md#measured-results).
 
 A single Lighthouse run of the English home page on a production build scored 96 for Performance and 100 for Accessibility, Best Practices and SEO ([details and setup](docs/testing.md#lighthouse-run)).
 
@@ -27,7 +27,7 @@ A single Lighthouse run of the English home page on a production build scored 96
 ## Documentation
 
 - [Architecture](docs/architecture.md), [diagrams](docs/diagrams/README.md) and [decision records](docs/decisions/README.md)
-- [tRPC](docs/trpc.md), [API styles compared](docs/api-styles.md) and [domain model](docs/domain-model.md)
+- [tRPC](docs/trpc.md), [database](docs/database.md), [API styles compared](docs/api-styles.md) and [domain model](docs/domain-model.md)
 - [UI foundation](docs/ui-foundation.md), [accessibility](docs/accessibility.md) and [photos](docs/images.md)
 - [Public pages](docs/public-pages.md), [server rendering](docs/server-rendering.md), [results and start lists](docs/results-and-start-lists.md) and [course maps](docs/course-maps.md)
 - [Realtime demo race](docs/realtime.md), [offline use](docs/pwa.md), [state management](docs/state-management.md) and [security](docs/security.md)
@@ -40,7 +40,7 @@ npm install
 npm run demo
 ```
 
-`npm run demo` starts the API (4000), the public site (3000), the editor (3001) and a local sign-in provider with two test logins. It pins the clock to the event weekend so every list is visible. The first start builds the site, so it takes longer, and the site runs as a production build so that the offline mode works.
+`npm run demo` starts the API (4000), the public site (3000), the editor (3001) and a local sign-in provider with two test logins. It pins the clock to the event weekend so every list is visible, and it deletes the demo database file on each start so the data always begins from the seed. The first start builds the site, so it takes longer, and the site runs as a production build so that the offline mode works.
 
 Open http://localhost:3000 (it redirects to `/tr` or `/en`), http://localhost:3000/en/results for the demo race and http://localhost:3001/editor for the editor. The demo sets fake values for `JWT_SECRET` and the sign-in settings for its own processes only. They must never be used in production ([security](docs/security.md)). Other settings are in [tRPC](docs/trpc.md#configuring-the-api).
 
@@ -62,7 +62,7 @@ The schedule page opened offline. More images are in [UI foundation](docs/ui-fou
 
 ## Limitations
 
-- The data is in memory and resets when the API restarts. There is no database.
+- The data is in a local SQLite file. A normal start keeps edits between restarts, and `npm run demo` rebuilds the file from the seed on every start. There is no backup and no conflict check between two editors ([database](docs/database.md#limitations)).
 - Team results for the relay are not built. The demo race is a replay, not live timing.
 - The development API returns error stack traces ([security](docs/security.md#limitations)).
 - The browser tests cover Chromium only, and no real screen reader was used ([accessibility](docs/accessibility.md#not-tested)).
