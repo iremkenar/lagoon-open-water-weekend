@@ -52,6 +52,30 @@ Measured on 2026-10-16 on Node 24.13.0 with Vitest 5.0.3:
 
 The CI workflow runs these checks on every pull request ([continuous integration](ci.md)).
 
+## Lighthouse run
+
+![Lighthouse scores for the English home page: Performance 96, Accessibility 100, Best Practices 100, SEO 100](media/lighthouse.png)
+
+Lighthouse was run once by hand against `http://localhost:3000/en`, on a production build, and captured on 2026-10-16.
+
+| Category | Score |
+| --- | --- |
+| Performance | 96 |
+| Accessibility | 100 |
+| Best Practices | 100 |
+| SEO | 100 |
+
+Setup:
+
+- Lighthouse 13.4.1 in Chrome DevTools, Chromium 155.0.0.0, Mobile (emulated Moto G Power, Slow 4G throttling), a single initial page load in an incognito window.
+- The API ran with `TEST_CONTROLS=1` and `NOW=2027-05-30T11:00:00+03:00`, so the pages have content.
+- The site ran with `ALLOW_INDEXING=1` and `SITE_URL=http://localhost:3000`.
+- The service worker was active.
+
+Only the English home page was measured. Scores can vary between runs and machines, and one run is not a median. The Performance score of 96 is recorded as measured, with no claim about its cause.
+
+With indexing off, which is the default, every page carries `noindex`, so the SEO score is lower by design. An earlier local run scored 69; that figure is not part of this run.
+
 ## Limitations and known gaps
 
 - Chromium only, so there is no cross-browser coverage.
