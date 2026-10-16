@@ -9,6 +9,7 @@ import {
   defaultLiveMaxConnections,
   defaultLiveMaxPerClient,
   parseNow,
+  parseDatabasePath,
   parsePort,
   parseTestControls,
   readConfig,
@@ -63,6 +64,7 @@ describe('readConfig', () => {
       trustProxy: false,
       allowedOrigins: [],
       live: { maxConnections: 50, maxPerClient: 3 },
+      databasePath: 'data/lagoon.db',
     });
   });
 
@@ -74,6 +76,7 @@ describe('readConfig', () => {
       trustProxy: false,
       allowedOrigins: [],
       live: { maxConnections: 50, maxPerClient: 3 },
+      databasePath: 'data/lagoon.db',
     });
   });
 
@@ -187,6 +190,7 @@ describe('readConfig test settings', () => {
       trustProxy: false,
       allowedOrigins: [],
       live: { maxConnections: 50, maxPerClient: 3 },
+      databasePath: 'data/lagoon.db',
     });
   });
 
@@ -214,6 +218,7 @@ describe('readConfig test settings', () => {
       trustProxy: false,
       allowedOrigins: [],
       live: { maxConnections: 50, maxPerClient: 3 },
+      databasePath: 'data/lagoon.db',
     });
   });
 });
@@ -371,5 +376,25 @@ describe('parseOAuth', () => {
   it('is carried by readConfig', () => {
     expect(readConfig(complete).oauth?.clientId).toBe('fake-client-id');
     expect('oauth' in readConfig({})).toBe(false);
+  });
+});
+
+describe('parseDatabasePath', () => {
+  it('uses data/lagoon.db when nothing is set', () => {
+    expect(parseDatabasePath(undefined)).toBe('data/lagoon.db');
+    expect(parseDatabasePath('')).toBe('data/lagoon.db');
+  });
+
+  it('accepts a file path and the in-memory name', () => {
+    expect(parseDatabasePath('/var/lagoon/race.db')).toBe('/var/lagoon/race.db');
+    expect(parseDatabasePath(':memory:')).toBe(':memory:');
+  });
+
+  it('refuses a path of only spaces', () => {
+    expect(() => parseDatabasePath('   ')).toThrow('Invalid DATABASE_PATH');
+  });
+
+  it('is read by readConfig', () => {
+    expect(readConfig({ DATABASE_PATH: ':memory:' }).databasePath).toBe(':memory:');
   });
 });

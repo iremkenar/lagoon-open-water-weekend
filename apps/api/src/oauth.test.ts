@@ -3,6 +3,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { defaultHost } from './config';
 import { createFakeOAuthProvider } from './fake-oauth-provider';
 import { createApiServer, type ApiServerOptions } from './server';
+import { createTestDatabase } from './db/test-database.test-helper';
 import { createStore } from './store';
 
 const clientId = 'fake-client-id';
@@ -32,7 +33,7 @@ async function startPair(
   });
   const providerUrl = await listen(provider);
   const url = await listen(
-    createApiServer(createStore(), {
+    createApiServer(createStore(createTestDatabase()), {
       jwtSecret: secret,
       allowedOrigins: ['http://cms.test'],
       oauth: {
@@ -111,7 +112,7 @@ describe('sign-in start', () => {
   });
 
   it('answers 503 when no provider is configured', async () => {
-    const server = createApiServer(createStore(), { jwtSecret: secret });
+    const server = createApiServer(createStore(createTestDatabase()), { jwtSecret: secret });
     const url = await listen(server);
     expect((await fetch(`${url}/auth/login`, { redirect: 'manual' })).status).toBe(503);
     expect((await fetch(`${url}/auth/callback`, { redirect: 'manual' })).status).toBe(503);

@@ -12,6 +12,22 @@ function start(env: Record<string, string>) {
 }
 
 describe('start-up with an invalid setting', () => {
+  it('prints one line and exits with code 1 when the database cannot be opened', () => {
+    const result = start({ DATABASE_PATH: join(import.meta.filename, 'lagoon.db') });
+    expect(result.status).toBe(1);
+    const lines = result.stderr.trimEnd().split('\n');
+    expect(lines).toHaveLength(1);
+    expect(lines[0]).toMatch(/^api: Cannot open the database at ".*lagoon\.db": /);
+  });
+
+  it('prints one line and exits with code 1 for an empty DATABASE_PATH of only spaces', () => {
+    const result = start({ DATABASE_PATH: '   ' });
+    expect(result.status).toBe(1);
+    expect(result.stderr.trimEnd().split('\n')).toEqual([
+      'api: Invalid DATABASE_PATH "   ": expected a file path or :memory:',
+    ]);
+  });
+
   it('prints one line and exits with code 1 for an invalid PORT', () => {
     const result = start({ PORT: 'abc' });
     expect(result.status).toBe(1);

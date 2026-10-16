@@ -5,10 +5,11 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import type { LiveSettings } from './live';
 import { createApiServer } from './server';
+import { createTestDatabase } from './db/test-database.test-helper';
 import { createStore } from './store';
 
 const allowedOrigin = 'http://localhost:3000';
-const store = createStore();
+const store = createStore(createTestDatabase());
 const finalSeq = lastSeq(store.listResults());
 
 interface Probe {
@@ -306,5 +307,30 @@ describe('listen-only', () => {
     await until(() => seqsOf(probe).length >= 1);
     probe.socket.send('x'.repeat(5000));
     expect(await probe.closed).toBeGreaterThanOrEqual(1008);
+  });
+});
+
+describe('data from the database', () => {
+  it('reads the results again for each connection, so an edit shows in the next race', async () => {
+    const edited = createStore(createTestDatabase());
+    const target = edited.listResults().find((result) => result.bib === 101);
+    if (target === undefined) throw new Error('Missing seed result');
+    const server = createApiServer(edited, {
+      allowedOrigins: [allowedOrigin],
+      live: { tickMs: 20 },
+    });
+    servers.push(server);
+    await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', resolve));
+    const base = `ws://127.0.0.1:${(server.address() as AddressInfo).port}`;
+    const boardSize = async (): Promise<number> => {
+      const probe = open(base);
+      await until(() => seqsOf(probe).length >= 1);
+      const first = probe.messages.find((message) => message.type === 'update');
+      if (first?.type !== 'update') throw new Error('No update');
+      return first.board.length;
+    };
+    expect(await boardSize()).toBe(13);
+    edited.updateResult({ ...target, status: 'DNF', finishSeconds: null });
+    expect(await boardSize()).toBe(12);
   });
 });

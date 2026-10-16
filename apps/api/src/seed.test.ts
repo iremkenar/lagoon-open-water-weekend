@@ -11,6 +11,7 @@ import {
 } from '@lagoon/shared';
 import { describe, expect, it } from 'vitest';
 import { courses, entrants, results, untimedFinishers } from './seed';
+import { createTestDatabase } from './db/test-database.test-helper';
 import { createStore } from './store';
 
 const courseById = new Map(courses.map((c) => [c.id, c]));
@@ -147,7 +148,7 @@ describe('seed kids swim', () => {
 
 describe('standings from the seed', () => {
   const caller = createCaller({
-    store: createStore(),
+    store: createStore(createTestDatabase()),
     now: () => new Date('2027-05-31T00:00:00+03:00'),
   });
 
@@ -173,7 +174,7 @@ describe('standings from the seed', () => {
 
 describe('start list from the seed', () => {
   const caller = createCaller({
-    store: createStore(),
+    store: createStore(createTestDatabase()),
     now: () => new Date('2027-05-26T12:00:00+03:00'),
   });
 
@@ -185,7 +186,7 @@ describe('start list from the seed', () => {
 
   it('holds the names back a second earlier', async () => {
     const early = createCaller({
-      store: createStore(),
+      store: createStore(createTestDatabase()),
       now: () => new Date('2027-05-26T11:59:59+03:00'),
     });
     expect((await early.startList.byCourse({ courseId: 'kids' })).kind).toBe('unpublished');
