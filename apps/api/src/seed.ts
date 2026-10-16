@@ -1,4 +1,4 @@
-import type { Course, Entrant, Result, ResultStatus, Sex, UntimedFinisher } from '@lagoon/router';
+import type { Course, Entrant, Result, ResultStatus, Sex, UntimedFinisher } from '@lagoon/shared';
 
 export const beach = { tr: '1 No’lu Plaj', en: 'Beach No.\u00a01' };
 const valley = { tr: 'Kelebekler Vadisi', en: 'Kelebekler Vadisi' };

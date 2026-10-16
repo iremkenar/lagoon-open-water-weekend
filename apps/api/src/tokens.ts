@@ -1,5 +1,5 @@
 import { randomUUID } from 'node:crypto';
-import { roles, type AuthSession, type Role } from '@lagoon/router';
+import { roles, type AuthSession, type Role } from '@lagoon/shared';
 import { jwtVerify, SignJWT, type JWTPayload } from 'jose';
 
 export const accessLifetimeSeconds = 10 * 60;

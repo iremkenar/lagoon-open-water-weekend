@@ -1,4 +1,4 @@
-import { pickLocalized, type CourseView, type EventInfo } from '@lagoon/router';
+import { pickLocalized, type CourseView, type EventInfo } from '@lagoon/shared';
 import { Badge, CourseStatusBadge, FactList, StatusAbbr } from '@lagoon/ui';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { durationUnits } from '../lib/duration-units';

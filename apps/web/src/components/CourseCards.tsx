@@ -1,4 +1,4 @@
-import { pickLocalized, type CourseView } from '@lagoon/router';
+import { pickLocalized, type CourseView } from '@lagoon/shared';
 import { Badge, Card, CourseStatusBadge, type HeadingLevel } from '@lagoon/ui';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { getCourses, getEvent } from '../lib/api';

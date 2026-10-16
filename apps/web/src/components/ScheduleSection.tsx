@@ -1,4 +1,4 @@
-import { daySchema, pickLocalized } from '@lagoon/router';
+import { daySchema, pickLocalized } from '@lagoon/shared';
 import { ScheduleDay } from '@lagoon/ui';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { getEvent, getSessions } from '../lib/api';

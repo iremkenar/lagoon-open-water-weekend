@@ -1,4 +1,4 @@
-import { assertNever, type RouterInputs } from '@lagoon/router';
+import { assertNever, type RouterInputs } from '@lagoon/shared';
 import { EntrantTable } from '@lagoon/ui';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { getEvent, getStartList } from '../lib/api';

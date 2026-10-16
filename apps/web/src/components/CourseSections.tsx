@@ -1,4 +1,4 @@
-import { pickLocalized } from '@lagoon/router';
+import { pickLocalized } from '@lagoon/shared';
 import { Badge, Skeleton } from '@lagoon/ui';
 import { getTranslations } from 'next-intl/server';
 import { Suspense } from 'react';

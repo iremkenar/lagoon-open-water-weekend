@@ -8,7 +8,7 @@
     "start": "next start -p 3001"
   },
   "dependencies": {
-    "@lagoon/router": "*",
+    "@lagoon/shared": "*",
     "@lagoon/ui": "*",
     "@tanstack/react-query": "5.104.0",
     "@trpc/client": "11.19.0",

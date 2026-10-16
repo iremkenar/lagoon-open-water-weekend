@@ -1,4 +1,4 @@
-import { pickLocalized, type CourseView } from '@lagoon/router';
+import { pickLocalized, type CourseView } from '@lagoon/shared';
 import { getTranslations } from 'next-intl/server';
 import { formatDistance, type SiteLocale } from '../../lib/format';
 import {

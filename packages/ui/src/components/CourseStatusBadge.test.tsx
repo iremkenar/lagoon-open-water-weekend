@@ -1,6 +1,6 @@
 import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
-import { courseStatusSchema, type CourseStatus } from '@lagoon/router';
+import { courseStatusSchema, type CourseStatus } from '@lagoon/shared';
 import { CourseStatusBadge } from './CourseStatusBadge';
 
 const labels: Record<CourseStatus, string> = {

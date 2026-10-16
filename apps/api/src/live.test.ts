@@ -1,6 +1,6 @@
 import type { Server } from 'node:http';
 import { connect, type AddressInfo } from 'node:net';
-import { demoPath, lastSeq, parseLiveMessage, type LiveMessage } from '@lagoon/router';
+import { demoPath, lastSeq, parseLiveMessage, type LiveMessage } from '@lagoon/shared';
 import { afterEach, describe, expect, it } from 'vitest';
 import { WebSocket } from 'ws';
 import type { LiveSettings } from './live';

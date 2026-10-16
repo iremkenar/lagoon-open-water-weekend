@@ -1,5 +1,5 @@
 // @vitest-environment jsdom
-import type { BoardEntry, LiveMessage } from '@lagoon/router';
+import type { BoardEntry, LiveMessage } from '@lagoon/shared';
 import { act, renderHook } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { ResumePoint } from '../lib/live-url';

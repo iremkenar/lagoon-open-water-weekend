@@ -1,4 +1,4 @@
-import { pickLocalized, type RouterOutputs } from '@lagoon/router';
+import { pickLocalized, type RouterOutputs } from '@lagoon/shared';
 import type { SiteLocale } from './format';
 import { pageUrl } from './site';
 

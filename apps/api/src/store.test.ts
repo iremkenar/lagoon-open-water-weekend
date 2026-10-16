@@ -7,7 +7,7 @@ import {
   resultStatusSchema,
   type Result,
   sessionSchema,
-} from '@lagoon/router';
+} from '@lagoon/shared';
 import { describe, expect, it } from 'vitest';
 import { createStore } from './store';
 

@@ -1,4 +1,4 @@
-import type { RouterInputs, RouterOutputs } from '@lagoon/router';
+import type { RouterInputs, RouterOutputs } from '@lagoon/shared';
 import { expectTypeOf, test } from 'vitest';
 import type { trpc } from './trpc';
 

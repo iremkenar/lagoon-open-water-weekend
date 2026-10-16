@@ -1,4 +1,4 @@
-import type { CourseStatus } from '@lagoon/router';
+import type { CourseStatus } from '@lagoon/shared';
 import type { ReactNode } from 'react';
 import { Badge, type BadgeTone } from './Badge';
 

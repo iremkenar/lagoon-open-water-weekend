@@ -1,4 +1,4 @@
-import type { ResultStatus } from '@lagoon/router';
+import type { ResultStatus } from '@lagoon/shared';
 
 export type StatusCode = Exclude<ResultStatus, 'finished'>;
 

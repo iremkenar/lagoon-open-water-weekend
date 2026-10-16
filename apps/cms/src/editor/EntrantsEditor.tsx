@@ -1,6 +1,6 @@
 'use client';
 
-import type { Entrant } from '@lagoon/router';
+import type { Entrant } from '@lagoon/shared';
 import { Button } from '@lagoon/ui';
 import { useMutation } from '@tanstack/react-query';
 import { useId } from 'react';
