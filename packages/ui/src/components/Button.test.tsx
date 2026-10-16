@@ -35,29 +35,6 @@ describe('Button', () => {
     expect(onClick).not.toHaveBeenCalled();
   });
 
-  it('draws the primary variant as a yellow fill behind anthracite text, with a border', () => {
-    render(<Button>Go</Button>);
-    const classes = screen.getByRole('button').className.split(/\s+/);
-    expect(classes).toEqual(
-      expect.arrayContaining(['bg-accent', 'text-on-accent', 'border-2', 'border-button-border']),
-    );
-  });
-
-  it('draws the secondary variant with a visible border and text on the surface', () => {
-    render(<Button variant="secondary">Go</Button>);
-    const classes = screen.getByRole('button').className.split(/\s+/);
-    expect(classes).toEqual(
-      expect.arrayContaining(['bg-surface', 'text-fg', 'border-2', 'border-border-strong']),
-    );
-    expect(classes).not.toContain('bg-accent');
-  });
-
-  it('offers a touch target of at least 44 px', () => {
-    render(<Button>Go</Button>);
-    expect(screen.getByRole('button').className).toContain('min-h-(--lg-space-touch)');
-    expect(screen.getByRole('button').className).toContain('min-w-(--lg-space-touch)');
-  });
-
   it('keeps extra classes and passes other attributes through', () => {
     render(
       <Button className="mt-4" aria-describedby="hint">

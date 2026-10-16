@@ -28,28 +28,23 @@ function coveredBy(specifiers: string[], codePoint: number): boolean {
 }
 
 describe('self-hosted fonts', () => {
-  it.each([
-    ['Ç', 0xc7],
-    ['Ö', 0xd6],
-    ['Ü', 0xdc],
-    ['Ğ', 0x11e],
-    ['ğ', 0x11f],
-    ['İ', 0x130],
-    ['ı', 0x131],
-    ['Ş', 0x15e],
-    ['ş', 0x15f],
-  ])('cover the Turkish letter %s in both families', (_letter, codePoint) => {
-    expect(
-      coveredBy(
-        imports.filter((s) => s.includes('oswald')),
-        codePoint,
-      ),
-    ).toBe(true);
-    expect(
-      coveredBy(
-        imports.filter((s) => s.includes('roboto')),
-        codePoint,
-      ),
-    ).toBe(true);
+  it('cover the Turkish letters in both families', () => {
+    const letters = [
+      ['Ç', 0xc7],
+      ['Ö', 0xd6],
+      ['Ü', 0xdc],
+      ['Ğ', 0x11e],
+      ['ğ', 0x11f],
+      ['İ', 0x130],
+      ['ı', 0x131],
+      ['Ş', 0x15e],
+      ['ş', 0x15f],
+    ] as const;
+    for (const [letter, codePoint] of letters) {
+      for (const family of ['oswald', 'roboto']) {
+        const files = imports.filter((s) => s.includes(family));
+        expect(coveredBy(files, codePoint), `${letter} in ${family}`).toBe(true);
+      }
+    }
   });
 });
