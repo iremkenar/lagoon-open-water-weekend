@@ -46,9 +46,9 @@ erDiagram
 
 | Situation | `DATABASE_PATH` | What happens |
 | --- | --- | --- |
-| Normal start (`npm run start -w @lagoon/api`) | unset: `data/lagoon.db` in the API folder | The folder is created. Edits stay across restarts. The seed is inserted only when the database has no event. |
+| Normal start (`npm run start -w @lagoon/api`) | unset: `data/lagoon.db`, relative to the working directory (the API folder when started with the npm script) | The folder is created. Edits stay across restarts. The seed is inserted only when the database has no event. |
 | Normal start with a path | any file path | The same, at that path. |
-| `npm run demo` | `apps/api/data/demo.db` | The script deletes the file and any `-wal` and `-shm` files first, so every start begins from the seed. |
+| `npm run demo` | `apps/api/data/demo.db` | The script deletes the file and any `-wal` and `-shm` files first, so every start begins from the seed. The journal mode is the default, so the `-wal` and `-shm` files normally do not exist and their deletion is a precaution. |
 | Browser tests | `:memory:` for each of the three API servers | Each server has its own empty database that is seeded at start, and nothing is left on disk. |
 | Unit tests | `:memory:` from `createTestDatabase()` | A migrated and seeded database. Suites that change data create their own. |
 
@@ -61,6 +61,8 @@ The migrations are SQL files generated from the schema and committed in [`apps/a
 1. Edit `schema.ts`.
 2. Run `npm run db:generate -w @lagoon/api -- --name <what changed>`.
 3. Read the new SQL file and commit it with the schema change.
+
+Foreign keys are on while the migrations run. A future migration that rebuilds a table by dropping and recreating it would have to account for that.
 
 The alternative, `drizzle-kit push`, compares the schema with a live database and changes it directly. It leaves no history to review and cannot run when the API starts, so it is not used.
 

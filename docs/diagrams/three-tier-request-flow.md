@@ -21,7 +21,7 @@ sequenceDiagram
     N-->>B: rendered HTML
 ```
 
-The browser only talks to a Next.js app. The Next.js server calls `apps/api` with a client typed by `AppRouter`, so the API is never reached from the browser and needs no CORS configuration. The shared package holds procedures and validation but no data; the store and its SQLite database live in `apps/api` and enters each request through the context.
+The browser only talks to a Next.js app. The Next.js server calls `apps/api` with a client typed by `AppRouter`, so the API is never reached from the browser and needs no CORS configuration. The shared package holds procedures and validation but no data; the store and its SQLite database live in `apps/api` and enter each request through the context.
 
 Source files:
 
