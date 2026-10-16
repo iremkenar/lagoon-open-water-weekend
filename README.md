@@ -17,7 +17,7 @@ There is no hosted version. More screenshots of the app, including the default, 
 
 ## Tests
 
-1573 Vitest tests in 121 files pass, and 180 Playwright tests cover the browser. Commands, coverage and the files with no covered lines are in [testing](docs/testing.md#measured-results).
+1536 Vitest tests in 120 files pass, and 180 Playwright tests cover the browser. Commands, coverage and the files with no covered lines are in [testing](docs/testing.md#measured-results).
 
 ## Documentation
 
