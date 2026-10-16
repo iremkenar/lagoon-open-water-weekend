@@ -10,12 +10,16 @@
   "dependencies": {
     "@lagoon/shared": "*",
     "@trpc/server": "11.19.0",
+    "better-sqlite3": "13.0.3",
+    "drizzle-orm": "0.45.3",
     "jose": "6.2.12",
     "tsx": "4.23.15",
     "ws": "8.22.0"
   },
   "devDependencies": {
     "@trpc/client": "11.19.0",
-    "@types/ws": "8.18.2"
+    "@types/better-sqlite3": "9.6.0",
+    "@types/ws": "8.18.2",
+    "drizzle-kit": "0.31.11"
   }
 }
