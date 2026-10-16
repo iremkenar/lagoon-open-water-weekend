@@ -1,4 +1,4 @@
-import { accessCookie, readCookie, refreshCookie } from './cookies';
+import { carriesSessionCookie } from './cookies';
 
 const safeMethods = new Set(['GET', 'HEAD', 'OPTIONS']);
 
@@ -19,9 +19,7 @@ export function violatesCsrfRule(request: CsrfRequest, allowedOrigins: readonly 
   if (isSafeMethod(request.method)) return false;
   if (request.headers.authorization !== undefined) return false;
   const { cookie } = request.headers;
-  const carriesSession =
-    readCookie(cookie, accessCookie) !== null || readCookie(cookie, refreshCookie) !== null;
-  if (!carriesSession) return false;
+  if (!carriesSessionCookie(cookie)) return false;
   const { origin } = request.headers;
   return origin === undefined || !allowedOrigins.includes(origin);
 }

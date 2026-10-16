@@ -35,7 +35,7 @@ async function fetchLogin(userUrl: string, accessToken: string): Promise<string 
 
 export function createAuth(options: AuthOptions) {
   const { db, oauth } = options;
-  const allowed = new Set(oauth.organizerLogins);
+  const isOrganizer = (login: string) => oauth.organizerLogins.includes(login.toLowerCase());
   return betterAuth({
     secret: options.secret,
     baseURL: options.baseURL,
@@ -47,7 +47,7 @@ export function createAuth(options: AuthOptions) {
       user: {
         create: {
           before: async (created) => {
-            return allowed.has(created.name.toLowerCase());
+            return isOrganizer(created.name);
           },
         },
       },
@@ -59,7 +59,7 @@ export function createAuth(options: AuthOptions) {
               .from(authSchema.user)
               .where(eq(authSchema.user.id, created.userId))
               .all();
-            return known !== undefined && allowed.has(known.name.toLowerCase());
+            return known !== undefined && isOrganizer(known.name);
           },
         },
       },

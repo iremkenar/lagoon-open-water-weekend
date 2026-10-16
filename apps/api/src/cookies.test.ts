@@ -1,50 +1,52 @@
 import { describe, expect, it } from 'vitest';
 import {
   accessCookie,
-  clearedSessionCookies,
+  accessCookieHeader,
+  carriesSessionCookie,
+  clearedAccessCookie,
   isSecureRequest,
   readCookie,
-  refreshCookie,
-  sessionCookies,
 } from './cookies';
 
 function attributes(cookie: string): string[] {
   return cookie.split('; ').slice(1);
 }
 
-describe('sessionCookies', () => {
-  const [access, refresh] = sessionCookies({ access: 'a.b.c', refresh: 'd.e.f', secure: false });
+describe('accessCookieHeader', () => {
+  const access = accessCookieHeader('a.b.c', false);
 
   it('sets the access cookie for the whole site for 10 minutes', () => {
     expect(access).toMatch(new RegExp(`^${accessCookie}=a.b.c; `));
-    expect(attributes(access ?? '')).toEqual(
+    expect(attributes(access)).toEqual(
       expect.arrayContaining(['Path=/', 'Max-Age=600', 'HttpOnly', 'SameSite=Lax']),
     );
   });
 
-  it('limits the refresh cookie to /auth and sets it for 7 days', () => {
-    expect(refresh).toMatch(new RegExp(`^${refreshCookie}=d.e.f; `));
-    expect(attributes(refresh ?? '')).toEqual(
-      expect.arrayContaining(['Path=/auth', 'Max-Age=604800', 'HttpOnly', 'SameSite=Lax']),
-    );
-  });
-
   it('adds Secure only for https', () => {
-    expect(attributes(access ?? '')).not.toContain('Secure');
-    const secure = sessionCookies({ access: 'a', refresh: 'b', secure: true });
-    for (const cookie of secure) expect(attributes(cookie)).toContain('Secure');
+    expect(attributes(access)).not.toContain('Secure');
+    expect(attributes(accessCookieHeader('a', true))).toContain('Secure');
   });
 });
 
-describe('clearedSessionCookies', () => {
-  it('expires both cookies on the paths they were set for', () => {
-    const [access, refresh] = clearedSessionCookies(true);
-    expect(attributes(access ?? '')).toEqual(
+describe('clearedAccessCookie', () => {
+  it('expires the cookie on the path it was set for', () => {
+    expect(attributes(clearedAccessCookie(true))).toEqual(
       expect.arrayContaining(['Path=/', 'Max-Age=0', 'HttpOnly', 'SameSite=Lax', 'Secure']),
     );
-    expect(attributes(refresh ?? '')).toEqual(
-      expect.arrayContaining(['Path=/auth', 'Max-Age=0', 'HttpOnly', 'SameSite=Lax', 'Secure']),
-    );
+  });
+});
+
+describe('carriesSessionCookie', () => {
+  it.each(['lagoon_access=a', 'lagoon.session_token=a', '__Secure-lagoon.session_token=a'])(
+    'is true for %s',
+    (cookie) => {
+      expect(carriesSessionCookie(`theme=dark; ${cookie}`)).toBe(true);
+    },
+  );
+
+  it('is false for other cookies and for no header', () => {
+    expect(carriesSessionCookie('theme=dark')).toBe(false);
+    expect(carriesSessionCookie(undefined)).toBe(false);
   });
 });
 

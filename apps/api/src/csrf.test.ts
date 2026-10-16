@@ -66,7 +66,10 @@ describe('violatesCsrfRule', () => {
     ).toBe(false);
   });
 
-  it('also guards the refresh cookie', () => {
-    expect(violatesCsrfRule(request('POST', { cookie: 'lagoon_refresh=abc' }), allowed)).toBe(true);
-  });
+  it.each(['lagoon.session_token', '__Secure-lagoon.session_token'])(
+    'also guards the %s cookie',
+    (name) => {
+      expect(violatesCsrfRule(request('POST', { cookie: `${name}=abc` }), allowed)).toBe(true);
+    },
+  );
 });
