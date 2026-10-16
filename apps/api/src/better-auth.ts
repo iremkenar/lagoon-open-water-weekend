@@ -4,8 +4,10 @@ import { genericOAuth } from 'better-auth/plugins/generic-oauth';
 import type { OAuthSettings } from './config';
 import type { AppDatabase } from './db/open';
 import * as authSchema from './db/auth-schema';
+import { eq } from 'drizzle-orm';
 
 export const providerId = 'provider';
+export const deniedError = 'unable_to_create_user';
 const providerTimeoutMs = 5000;
 const loginPattern = /^[A-Za-z0-9._-]{1,100}$/;
 
@@ -33,6 +35,7 @@ async function fetchLogin(userUrl: string, accessToken: string): Promise<string 
 
 export function createAuth(options: AuthOptions) {
   const { db, oauth } = options;
+  const allowed = new Set(oauth.organizerLogins);
   return betterAuth({
     secret: options.secret,
     baseURL: options.baseURL,
@@ -40,6 +43,27 @@ export function createAuth(options: AuthOptions) {
     trustedOrigins: [...options.trustedOrigins],
     database: drizzleAdapter(db, { provider: 'sqlite', schema: authSchema }),
     advanced: { cookiePrefix: 'lagoon' },
+    databaseHooks: {
+      user: {
+        create: {
+          before: async (created) => {
+            return allowed.has(created.name.toLowerCase());
+          },
+        },
+      },
+      session: {
+        create: {
+          before: async (created) => {
+            const [known] = db
+              .select({ name: authSchema.user.name })
+              .from(authSchema.user)
+              .where(eq(authSchema.user.id, created.userId))
+              .all();
+            return known !== undefined && allowed.has(known.name.toLowerCase());
+          },
+        },
+      },
+    },
     plugins: [
       genericOAuth({
         config: [

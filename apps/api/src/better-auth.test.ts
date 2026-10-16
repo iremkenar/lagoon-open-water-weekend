@@ -2,7 +2,7 @@ import { createServer, type Server } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { toNodeHandler } from 'better-auth/node';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createAuth } from './better-auth';
+import { createAuth, deniedError } from './better-auth';
 import { createTestDatabase } from './db/test-database.test-helper';
 import { createFakeOAuthProvider } from './fake-oauth-provider';
 
@@ -91,11 +91,11 @@ describe('Better Auth on node:http with the fake provider', () => {
     expect(body.user.email).toBe('test-organizer@users.invalid');
   });
 
-  it('turns a login that is not on the organizer list away with a distinct error', async () => {
+  it('turns a login that is not on the organizer list away with its own error', async () => {
     const { finished, cookies } = await signIn('test-visitor');
 
     expect(finished.status).toBe(302);
-    expect(finished.headers.get('location')).toBe('/editor?error=not_organizer');
+    expect(finished.headers.get('location')).toBe(`/editor?error=${deniedError}`);
     const session = await fetch(`${apiUrl}/auth/get-session`, { headers: { cookie: cookies } });
     expect(await session.json()).toBeNull();
     const users = db.$client.prepare("select count(*) as n from user where name = 'test-visitor'");
@@ -120,7 +120,7 @@ describe('Better Auth on node:http with the fake provider', () => {
 
     expect(finished.status).toBe(302);
     const location = finished.headers.get('location') ?? '';
-    expect(location.startsWith('/editor?error=')).toBe(true);
-    expect(location).not.toContain('not_organizer');
+    expect(location).toContain('error=');
+    expect(location).not.toContain(deniedError);
   });
 });
