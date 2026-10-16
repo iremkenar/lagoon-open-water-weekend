@@ -21,4 +21,4 @@ Timed results keep their schema. An untimed finisher is `{ bib, courseId }`, and
 - Bad: an untimed course has no status codes, so a child who did not finish is only absent from the list.
 
 ## Links
-- [`untimed-finishers.ts`](../../packages/router/src/domain/untimed-finishers.ts), [`results.ts`](../../packages/router/src/routers/results.ts), [`courses.ts`](../../packages/router/src/domain/courses.ts)
+- [`untimed-finishers.ts`](../../packages/shared/src/domain/untimed-finishers.ts), [`results.ts`](../../packages/shared/src/routers/results.ts), [`courses.ts`](../../packages/shared/src/domain/courses.ts)

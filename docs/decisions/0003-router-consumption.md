@@ -21,6 +21,6 @@ Two Next.js apps call the same API. Their input and output types must come from 
 - Bad: the approach suits a monorepo where every consumer is TypeScript. An outside consumer would need a different contract.
 
 ## Links
-- [`packages/router/src/router.ts`](../../packages/router/src/router.ts), [`apps/web/src/lib/trpc.ts`](../../apps/web/src/lib/trpc.ts)
+- [`packages/router/src/router.ts`](../../packages/shared/src/router.ts), [`apps/web/src/lib/trpc.ts`](../../apps/web/src/lib/trpc.ts)
 - Commits `e03d8b5`, `a9c2832`, `716eb67`
 - [tRPC: inferring types](https://trpc.io/docs/client/vanilla/infer-types)
