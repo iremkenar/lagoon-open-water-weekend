@@ -111,3 +111,5 @@ export const untimedFinishers = sqliteTable('untimed_finishers', {
     .notNull()
     .references(() => courses.id),
 });
+
+export * from './auth-schema';
