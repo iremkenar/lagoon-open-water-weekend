@@ -5,7 +5,7 @@ sequenceDiagram
     participant B as Browser
     participant N as Next.js server (apps/web or apps/cms)
     participant A as apps/api (HTTP server)
-    participant R as appRouter (packages/router)
+    participant R as appRouter (packages/shared)
     participant S as In-memory store (apps/api)
 
     B->>N: GET /
@@ -21,11 +21,11 @@ sequenceDiagram
     N-->>B: rendered HTML
 ```
 
-The browser only talks to a Next.js app. The Next.js server calls `apps/api` with a client typed by `AppRouter`, so the API is never reached from the browser and needs no CORS configuration. The router package holds procedures and validation but no data; the store lives in `apps/api` and enters each request through the context.
+The browser only talks to a Next.js app. The Next.js server calls `apps/api` with a client typed by `AppRouter`, so the API is never reached from the browser and needs no CORS configuration. The shared package holds procedures and validation but no data; the store lives in `apps/api` and enters each request through the context.
 
 Source files:
 
 - [`apps/web/src/lib/trpc.ts`](../../apps/web/src/lib/trpc.ts): the typed client
 - [`apps/api/src/server.ts`](../../apps/api/src/server.ts) and [`apps/api/src/store.ts`](../../apps/api/src/store.ts): the HTTP server and the store
-- [`packages/router/src/router.ts`](../../packages/router/src/router.ts): the router and its exported types
-- [`packages/router/src/routers/schedule.ts`](../../packages/router/src/routers/schedule.ts), [`packages/router/src/routers/results.ts`](../../packages/router/src/routers/results.ts): the procedures
+- [`packages/shared/src/router.ts`](../../packages/shared/src/router.ts): the router and its exported types
+- [`packages/shared/src/routers/schedule.ts`](../../packages/shared/src/routers/schedule.ts), [`packages/shared/src/routers/results.ts`](../../packages/shared/src/routers/results.ts): the procedures

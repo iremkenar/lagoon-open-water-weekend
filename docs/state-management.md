@@ -62,7 +62,7 @@ Open `http://localhost:3001/editor`, sign in as `demo-organizer`, pick a course,
 
 ## How it is tested
 
-- **Unit tests:** the reducer, the store and the selectors ([`apps/cms/src/state`](../apps/cms/src/state)), the operator guard and the update procedures ([`editor.test.ts`](../packages/router/src/editor.test.ts)), the settings and HTTP behaviour in `apps/api`, and the proxy ([`api-proxy.test.ts`](../apps/cms/src/lib/api-proxy.test.ts)).
+- **Unit tests:** the reducer, the store and the selectors ([`apps/cms/src/state`](../apps/cms/src/state)), the operator guard and the update procedures ([`editor.test.ts`](../packages/shared/src/editor.test.ts)), the settings and HTTP behaviour in `apps/api`, and the proxy ([`api-proxy.test.ts`](../apps/cms/src/lib/api-proxy.test.ts)).
 - **Component tests** ([`EditorApp.test.tsx`](../apps/cms/src/editor/EditorApp.test.tsx)): an edit marks its row unsaved and enables Save and Revert, and requests carry no token or authorization header and nothing is kept in browser storage, and sign-out, an ended session and a role without access each show their own message. The API is replaced by a stub that answers in the tRPC format.
 - **Browser tests** ([`editor.spec.ts`](../e2e/editor.spec.ts)): sign-in, an edit that is saved and still present after a reload, sign-out, a login that is not on the organizer list, a mutation from another origin, and an axe scan of the signed-in page. They run against their own API instance, so saving does not change the data the read-only tests use. Counts and coverage are in [testing](testing.md).
 

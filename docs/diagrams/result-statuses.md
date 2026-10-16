@@ -18,4 +18,4 @@ Read the left side as how a recorded finish time becomes `finished` or `OTL`: a 
 
 `statusForFinish` is a function with unit tests and is not called by the API yet; results are stored with their status already set.
 
-Source: [`status.ts`](../../packages/router/src/status.ts), [`courses.ts`](../../packages/router/src/domain/courses.ts), [`non-finishers.ts`](../../packages/router/src/domain/non-finishers.ts), [`ranking.ts`](../../packages/router/src/domain/ranking.ts).
+Source: [`status.ts`](../../packages/shared/src/status.ts), [`courses.ts`](../../packages/shared/src/domain/courses.ts), [`non-finishers.ts`](../../packages/shared/src/domain/non-finishers.ts), [`ranking.ts`](../../packages/shared/src/domain/ranking.ts).

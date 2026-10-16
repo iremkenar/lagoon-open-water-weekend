@@ -38,7 +38,7 @@ All three are `HttpOnly` and `SameSite=Lax`, and `Secure` when the request is HT
 
 ## Roles
 
-`roleProcedure` ([`trpc.ts`](../packages/router/src/trpc.ts)) answers 401 without a session and 403 for a role outside the list. Only the four editor procedures are protected; the seven read procedures are public, as spectators need no sign-in.
+`roleProcedure` ([`trpc.ts`](../packages/shared/src/trpc.ts)) answers 401 without a session and 403 for a role outside the list. Only the four editor procedures are protected; the seven read procedures are public, as spectators need no sign-in.
 
 | Procedure | Organizer | Timing operator | Marshal | Swimmer |
 | --- | --- | --- | --- | --- |

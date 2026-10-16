@@ -17,7 +17,7 @@ Course names, descriptions and places exist in both languages in the API data, k
 | API access | [`lib/api.ts`](../apps/web/src/lib/api.ts), [`lib/trpc.ts`](../apps/web/src/lib/trpc.ts) |
 | Formatting | [`lib/format.ts`](../apps/web/src/lib/format.ts), [`lib/zone-label.ts`](../apps/web/src/lib/zone-label.ts), [`lib/zone-text.ts`](../apps/web/src/lib/zone-text.ts) |
 | SEO | [`lib/site.ts`](../apps/web/src/lib/site.ts), [`metadata.ts`](../apps/web/src/lib/metadata.ts), [`structured-data.ts`](../apps/web/src/lib/structured-data.ts), [`json-ld.ts`](../apps/web/src/lib/json-ld.ts), [`app/robots.ts`](../apps/web/src/app/robots.ts), [`app/sitemap.ts`](../apps/web/src/app/sitemap.ts) |
-| API | [`event.ts`](../packages/router/src/routers/event.ts), [`courses.ts`](../packages/router/src/routers/courses.ts), [`schedule.ts`](../packages/router/src/routers/schedule.ts), the domain in [`packages/router/src/domain/`](../packages/router/src/domain), the seed in [`apps/api/src/`](../apps/api/src) |
+| API | [`event.ts`](../packages/shared/src/routers/event.ts), [`courses.ts`](../packages/shared/src/routers/courses.ts), [`schedule.ts`](../packages/shared/src/routers/schedule.ts), the domain in [`packages/shared/src/domain/`](../packages/shared/src/domain), the seed in [`apps/api/src/`](../apps/api/src) |
 
 ### What the API provides
 
