@@ -54,3 +54,4 @@ One line for each record, grouped by topic. [0000](0000-template.md) is the temp
 - [0033 Redis only as a scaling decision](0033-redis-only-as-a-scaling-decision.md)
 - [0034 Hand-written service worker, registered in production only](0034-hand-written-service-worker-registered-in-production-only.md)
 - [0035 Rename the router package to shared](0035-shared-package-name.md)
+- [0036 SQLite with Drizzle and better-sqlite3](0036-sqlite-with-drizzle-and-better-sqlite3.md)
