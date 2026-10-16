@@ -5,7 +5,8 @@
   "scripts": {
     "dev": "tsx watch src/main.ts",
     "start": "tsx src/main.ts",
-    "fake-oauth": "tsx src/fake-oauth-provider-main.ts"
+    "fake-oauth": "tsx src/fake-oauth-provider-main.ts",
+    "db:generate": "drizzle-kit generate"
   },
   "dependencies": {
     "@lagoon/shared": "*",
