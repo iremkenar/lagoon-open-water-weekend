@@ -44,6 +44,18 @@ export function parseNow(value: string | undefined): Date | undefined {
   return moment;
 }
 
+export const defaultDatabasePath = 'data/lagoon.db';
+
+export function parseDatabasePath(value: string | undefined): string {
+  if (value === undefined || value === '') return defaultDatabasePath;
+  if (value.trim() === '') {
+    throw new Error(
+      `Invalid DATABASE_PATH ${JSON.stringify(value)}: expected a file path or :memory:`,
+    );
+  }
+  return value;
+}
+
 export const maxDelayMs = 10_000;
 
 export function parseDelayMs(value: string | undefined): number {
@@ -191,6 +203,7 @@ export interface ListenConfig {
   trustProxy: boolean;
   allowedOrigins: string[];
   live: LiveLimits;
+  databasePath: string;
   oauth?: OAuthSettings;
 }
 
@@ -225,6 +238,7 @@ export function readConfig(env: Record<string, string | undefined>): ListenConfi
         defaultLiveMaxPerClient,
       ),
     },
+    databasePath: parseDatabasePath(env.DATABASE_PATH),
     ...(oauth === undefined ? {} : { oauth }),
   };
 }
