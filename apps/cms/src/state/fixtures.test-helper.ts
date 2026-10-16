@@ -1,4 +1,4 @@
-import type { Entrant, Result } from '@lagoon/router';
+import type { Entrant, Result } from '@lagoon/shared';
 
 export const entrantOne: Entrant = {
   bib: 1,

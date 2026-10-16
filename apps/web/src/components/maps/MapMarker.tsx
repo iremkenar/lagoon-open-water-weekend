@@ -1,4 +1,4 @@
-import { assertNever } from '@lagoon/router';
+import { assertNever } from '@lagoon/shared';
 import { lineDash, pointShape, type LineKind, type PointKind } from '../../lib/course-maps';
 
 const marker = 'fill-fg-inverse stroke-surface-inverse';

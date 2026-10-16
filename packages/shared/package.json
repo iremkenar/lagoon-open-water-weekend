@@ -1,5 +1,5 @@
 {
-  "name": "@lagoon/router",
+  "name": "@lagoon/shared",
   "private": true,
   "type": "module",
   "exports": {

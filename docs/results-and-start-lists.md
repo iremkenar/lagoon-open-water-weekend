@@ -14,7 +14,7 @@ browser -> apps/web (server components) -> apps/api (tRPC) -> store
 
 - [`CourseSections`](../apps/web/src/components/CourseSections.tsx) lists the courses and renders one section for each, with a heading and a loading skeleton, so every course streams in on its own.
 - [`CourseResults`](../apps/web/src/components/CourseResults.tsx) and [`CourseStartList`](../apps/web/src/components/CourseStartList.tsx) call `getStandings` and `getStartList` in [`lib/api.ts`](../apps/web/src/lib/api.ts), which wrap the typed client in React `cache()`.
-- The API procedures are `results.standings` and `startList.byCourse` ([`results.ts`](../packages/router/src/routers/results.ts), [`start-list.ts`](../packages/router/src/routers/start-list.ts)). `results.list` returns raw result rows.
+- The API procedures are `results.standings` and `startList.byCourse` ([`results.ts`](../packages/shared/src/routers/results.ts), [`start-list.ts`](../packages/shared/src/routers/start-list.ts)). `results.list` returns raw result rows.
 - Each procedure answers with a union tagged by `kind`, and every consumer handles the union with an exhaustive `switch` that ends in `assertNever`, so a new kind fails the build until it is handled.
 
 | Procedure | Kinds | Meaning |
@@ -64,7 +64,7 @@ JWT_SECRET=fake-local-secret-fake-local-secret TEST_CONTROLS=1 NOW=2027-05-30T11
 
 ## How it is tested
 
-- The router tests ([`standings.test.ts`](../packages/router/src/standings.test.ts), [`start-list.test.ts`](../packages/router/src/start-list.test.ts)) cover each kind, the clock boundary one second either side, an unscheduled course and an unknown course. The seed tests check kids entrants and finishers and the relay.
+- The router tests ([`standings.test.ts`](../packages/shared/src/standings.test.ts), [`start-list.test.ts`](../packages/shared/src/start-list.test.ts)) cover each kind, the clock boundary one second either side, an unscheduled course and an unknown course. The seed tests check kids entrants and finishers and the relay.
 - Component tests render each kind in both languages ([`CourseResults.test.tsx`](../apps/web/src/components/CourseResults.test.tsx), [`CourseStartList.test.tsx`](../apps/web/src/components/CourseStartList.test.tsx), [`ResultsTable.test.tsx`](../packages/ui/src/components/ResultsTable.test.tsx)).
 - Browser tests ([`results.spec.ts`](../e2e/results.spec.ts), [`early-clock.spec.ts`](../e2e/early-clock.spec.ts), [`without-api.spec.ts`](../e2e/without-api.spec.ts)) check the tables, the shared ranks, the awards in words, the hidden status codes, the footer notices, the unpublished state with a second API running an early clock, the kids' list with a later clock, axe scans in three themes and two languages, 360 px with no horizontal scroll, the table region scrolling by keyboard, the sticky header, the single outer border, and the error page with the API stopped. [`console.spec.ts`](../e2e/console.spec.ts) checks that no page logs a console error or a hydration warning.
 

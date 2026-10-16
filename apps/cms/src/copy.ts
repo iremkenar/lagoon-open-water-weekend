@@ -1,4 +1,4 @@
-import type { ResultStatus, Sex } from '@lagoon/router';
+import type { ResultStatus, Sex } from '@lagoon/shared';
 
 export const copy = {
   siteName: 'Lagoon CMS',

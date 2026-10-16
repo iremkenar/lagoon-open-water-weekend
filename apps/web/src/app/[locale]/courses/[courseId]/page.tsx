@@ -1,4 +1,4 @@
-import { pickLocalized, type RouterInputs } from '@lagoon/router';
+import { pickLocalized, type RouterInputs } from '@lagoon/shared';
 import { Breadcrumbs, Hero, Skeleton } from '@lagoon/ui';
 import { hasLocale } from 'next-intl';
 import { getTranslations, setRequestLocale } from 'next-intl/server';

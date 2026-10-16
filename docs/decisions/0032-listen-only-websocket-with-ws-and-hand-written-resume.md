@@ -22,4 +22,4 @@ Serve one listen-only endpoint, `/live/demo`, with `ws`. Each message is a compl
 - Not verified: behaviour behind a TLS proxy, and whether Next.js rewrites can carry an upgrade.
 
 ## Links
-- [Realtime demo race](../realtime.md), [`live.ts`](../../apps/api/src/live.ts), [`useLiveRace.ts`](../../apps/web/src/components/useLiveRace.ts), [`protocol.ts`](../../packages/router/src/live/protocol.ts)
+- [Realtime demo race](../realtime.md), [`live.ts`](../../apps/api/src/live.ts), [`useLiveRace.ts`](../../apps/web/src/components/useLiveRace.ts), [`protocol.ts`](../../packages/shared/src/live/protocol.ts)

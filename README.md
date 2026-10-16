@@ -13,6 +13,7 @@ There is no hosted version. More screenshots of the app, including the default, 
 - Next.js 16 and React 19, Tailwind CSS 4 and next-intl 4
 - `ws` for the WebSocket server, `jose` for sessions
 - PWA: web app manifest, hand-written service worker, offline banner
+- `@lagoon/shared` (`packages/shared`): the domain logic and schemas, store types, live message types and tRPC routers that the API and both apps use
 - Vitest 5 and Testing Library, Playwright 1.64; Prettier and ESLint
 
 ## Tests

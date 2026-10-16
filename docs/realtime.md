@@ -5,14 +5,14 @@ A server plays a simulated race to anyone who presses "Watch the demo race" on t
 ## What it does
 
 - The race is the seeded 1.5 km course. The 13 swimmers who finished are replayed at 60 times real speed, one update per second, and the race ends at tick 42 (the slowest finish time is 2500 s).
-- The board for a tick is computed by a pure function, `boardAt(results, seq)` ([`simulator.ts`](../packages/router/src/live/simulator.ts)). Finishers are ranked with the same `rankFinishers` that ranks the published results, so ties share a rank. Swimmers still in the water follow, ordered by progress and then by bib number.
+- The board for a tick is computed by a pure function, `boardAt(results, seq)` ([`simulator.ts`](../packages/shared/src/live/simulator.ts)). Finishers are ranked with the same `rankFinishers` that ranks the published results, so ties share a rank. Swimmers still in the water follow, ordered by progress and then by bib number.
 - There are no random numbers. The seed is the seed data, so every viewer sees the same race.
 - The race is not tied to the API clock (`NOW`) or to the course start gate.
 - Without WebSocket support, or before the button is pressed, the page shows only the server-rendered results. They stay on the page in every case.
 
 ## Messages
 
-Every message is JSON, from the server to the browser ([`protocol.ts`](../packages/router/src/live/protocol.ts)). The same Zod schema validates messages on both sides.
+Every message is JSON, from the server to the browser ([`protocol.ts`](../packages/shared/src/live/protocol.ts)). The same Zod schema validates messages on both sides.
 
 | `type` | Fields | Meaning |
 | --- | --- | --- |

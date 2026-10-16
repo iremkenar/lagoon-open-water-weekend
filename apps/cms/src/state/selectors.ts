@@ -1,4 +1,4 @@
-import type { Entrant, Result } from '@lagoon/router';
+import type { Entrant, Result } from '@lagoon/shared';
 import type { EditorState, Table } from './editor-reducer';
 
 export interface EditorRow<T> {

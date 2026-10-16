@@ -10,7 +10,7 @@ import {
   seqsAfter,
   type LiveMessage,
   type Result,
-} from '@lagoon/router';
+} from '@lagoon/shared';
 import { WebSocketServer, type WebSocket } from 'ws';
 import { clientKey, createRateLimiter } from './rate-limit';
 import type { RateLimitSetting } from './server';

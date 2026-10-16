@@ -1,4 +1,4 @@
-import type { RouterInputs } from '@lagoon/router';
+import type { RouterInputs } from '@lagoon/shared';
 
 export type PointKind = 'start' | 'finish' | 'buoy' | 'checkpoint' | 'feeding' | 'changeover';
 export type LineKind = 'swimRoute' | 'safetyLine' | 'shuttle';

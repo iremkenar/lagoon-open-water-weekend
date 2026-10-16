@@ -1,6 +1,6 @@
 'use client';
 
-import type { AppRouter } from '@lagoon/router';
+import type { AppRouter } from '@lagoon/shared';
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import {

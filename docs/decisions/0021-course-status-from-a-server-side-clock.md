@@ -23,5 +23,5 @@ Course cards and pages show whether a course is upcoming, in progress or finishe
 - Bad: a page held open does not update its label.
 
 ## Links
-- [`course-status.ts`](../../packages/router/src/domain/course-status.ts), [`course-view.ts`](../../packages/router/src/domain/course-view.ts), [`courses.ts`](../../packages/router/src/routers/courses.ts)
+- [`course-status.ts`](../../packages/shared/src/domain/course-status.ts), [`course-view.ts`](../../packages/shared/src/domain/course-view.ts), [`courses.ts`](../../packages/shared/src/routers/courses.ts)
 - Commits `f08bf6e`, `7117af1`, `a8831ba`

@@ -16,6 +16,6 @@
     "react": "^19.0.0"
   },
   "devDependencies": {
-    "@lagoon/router": "*"
+    "@lagoon/shared": "*"
   }
 }

@@ -1,4 +1,4 @@
-import type { AuthSession } from '@lagoon/router';
+import type { AuthSession } from '@lagoon/shared';
 import { accessCookie, readCookie } from './cookies';
 import type { TokenService } from './tokens';
 

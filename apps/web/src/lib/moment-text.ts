@@ -1,4 +1,4 @@
-import type { EventInfo } from '@lagoon/router';
+import type { EventInfo } from '@lagoon/shared';
 import { formatMoment, type SiteLocale } from './format';
 import { withZoneLabel, type MomentTranslator } from './zone-text';
 import type { ZoneNames } from './zone-label';

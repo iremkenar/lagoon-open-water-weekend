@@ -22,4 +22,4 @@ A result or finisher whose bib has no entrant is a data error and fails the call
 - Bad: a page held open does not change when the time passes.
 
 ## Links
-- [`start-list.ts`](../../packages/router/src/routers/start-list.ts), [`results.ts`](../../packages/router/src/routers/results.ts)
+- [`start-list.ts`](../../packages/shared/src/routers/start-list.ts), [`results.ts`](../../packages/shared/src/routers/results.ts)

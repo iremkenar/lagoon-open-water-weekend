@@ -4,7 +4,7 @@ import {
   type EventInfo,
   type Session,
   type Store,
-} from '@lagoon/router';
+} from '@lagoon/shared';
 import { beach, courses, entrants, results, untimedFinishers } from './seed';
 
 const event: EventInfo = {

@@ -61,23 +61,23 @@ describe('the scanners detect what they are meant to detect', () => {
     expect(forbiddenImports("import '../../api/src/store';")).toHaveLength(1);
     expect(forbiddenImports("export { createStore } from '../../api/src/store';")).toHaveLength(1);
     expect(forbiddenImports("import { trpc } from '../lib/trpc';")).toEqual([]);
-    expect(forbiddenImports("import type { AppRouter } from '@lagoon/router';")).toEqual([]);
+    expect(forbiddenImports("import type { AppRouter } from '@lagoon/shared';")).toEqual([]);
   });
 
   it('flags a value import of AppRouter', () => {
-    expect(valueImportsOfAppRouter("import { AppRouter } from '@lagoon/router';")).toHaveLength(1);
-    expect(valueImportsOfAppRouter("import type { AppRouter } from '@lagoon/router';")).toEqual([]);
+    expect(valueImportsOfAppRouter("import { AppRouter } from '@lagoon/shared';")).toHaveLength(1);
+    expect(valueImportsOfAppRouter("import type { AppRouter } from '@lagoon/shared';")).toEqual([]);
     expect(
-      valueImportsOfAppRouter("import {\n  AppRouter,\n  appRouter,\n} from '@lagoon/router';"),
+      valueImportsOfAppRouter("import {\n  AppRouter,\n  appRouter,\n} from '@lagoon/shared';"),
     ).toHaveLength(1);
-    expect(valueImportsOfAppRouter("import AppRouter from '@lagoon/router';")).toHaveLength(1);
-    expect(valueImportsOfAppRouter("import { type AppRouter } from '@lagoon/router';")).toEqual([]);
+    expect(valueImportsOfAppRouter("import AppRouter from '@lagoon/shared';")).toHaveLength(1);
+    expect(valueImportsOfAppRouter("import { type AppRouter } from '@lagoon/shared';")).toEqual([]);
     expect(
       valueImportsOfAppRouter(
-        "import {\n  type AppRouter,\n  type RouterOutputs,\n} from '@lagoon/router';",
+        "import {\n  type AppRouter,\n  type RouterOutputs,\n} from '@lagoon/shared';",
       ),
     ).toEqual([]);
-    expect(valueImportsOfAppRouter("import { createCaller } from '@lagoon/router';")).toEqual([]);
+    expect(valueImportsOfAppRouter("import { createCaller } from '@lagoon/shared';")).toEqual([]);
   });
 
   it('flags hand-written API types but allows derived ones', () => {
@@ -150,7 +150,7 @@ describe('packages/ui stays independent of the apps and the framework', () => {
   });
 
   it('takes only types from the router, so no router code reaches a browser bundle', () => {
-    const valueImport = /import\s+(?!type\b)[^;]*from\s*['"]@lagoon\/router['"]/;
+    const valueImport = /import\s+(?!type\b)[^;]*from\s*['"]@lagoon\/shared['"]/;
     for (const file of uiFiles) {
       expect({ file, found: valueImport.test(readFileSync(file, 'utf8')) }).toEqual({
         file,
@@ -164,7 +164,7 @@ describe('packages/ui stays independent of the apps and the framework', () => {
       dependencies?: Record<string, string>;
       devDependencies?: Record<string, string>;
     };
-    expect(manifest.dependencies?.['@lagoon/router']).toBeUndefined();
-    expect(manifest.devDependencies?.['@lagoon/router']).toBeDefined();
+    expect(manifest.dependencies?.['@lagoon/shared']).toBeUndefined();
+    expect(manifest.devDependencies?.['@lagoon/shared']).toBeDefined();
   });
 });

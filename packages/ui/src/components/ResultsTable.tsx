@@ -1,7 +1,7 @@
 import type { ReactNode } from 'react';
 import { Badge } from './Badge';
 import { cellClasses, headerClasses, TableRegion } from './TableRegion';
-import type { ResultStatus } from '@lagoon/router';
+import type { ResultStatus } from '@lagoon/shared';
 import { StatusAbbr, type StatusCode } from './StatusAbbr';
 
 export type { StatusCode };

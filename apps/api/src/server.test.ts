@@ -1,5 +1,5 @@
 import type { AddressInfo } from 'node:net';
-import type { AppRouter } from '@lagoon/router';
+import type { AppRouter } from '@lagoon/shared';
 import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { defaultHost } from './config';

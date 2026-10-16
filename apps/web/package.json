@@ -14,7 +14,7 @@
     "tailwindcss": "4.3.3"
   },
   "dependencies": {
-    "@lagoon/router": "*",
+    "@lagoon/shared": "*",
     "@lagoon/ui": "*",
     "@trpc/client": "11.19.0",
     "@trpc/server": "11.19.0",

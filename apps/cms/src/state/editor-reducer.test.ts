@@ -1,4 +1,4 @@
-import { resultStatusSchema } from '@lagoon/router';
+import { resultStatusSchema } from '@lagoon/shared';
 import { describe, expect, it } from 'vitest';
 import { editorReducer, initialEditorState, type EditorState } from './editor-reducer';
 import {

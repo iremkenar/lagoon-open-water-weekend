@@ -1,4 +1,4 @@
-import { pickLocalized, type RouterInputs } from '@lagoon/router';
+import { pickLocalized, type RouterInputs } from '@lagoon/shared';
 import { ScheduleDay } from '@lagoon/ui';
 import { getMessages, getTranslations } from 'next-intl/server';
 import { getEvent, getSessions } from '../lib/api';

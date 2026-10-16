@@ -24,5 +24,5 @@ The pages show three key dates (registration closes, start lists published, the 
 - Bad: the range rules assume day, month, year order, which holds for the two supported languages but not for every locale.
 
 ## Links
-- [`event.ts`](../../packages/router/src/domain/event.ts), [`schedule-time.ts`](../../packages/router/src/domain/schedule-time.ts), [`session-times.ts`](../../packages/router/src/domain/session-times.ts), [`zone-label.ts`](../../apps/web/src/lib/zone-label.ts)
+- [`event.ts`](../../packages/shared/src/domain/event.ts), [`schedule-time.ts`](../../packages/shared/src/domain/schedule-time.ts), [`session-times.ts`](../../packages/shared/src/domain/session-times.ts), [`zone-label.ts`](../../apps/web/src/lib/zone-label.ts)
 - Commits `f08bf6e`, `01222a0`, `ea9aa37`

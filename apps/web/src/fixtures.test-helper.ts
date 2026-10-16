@@ -1,4 +1,4 @@
-import type { RouterOutputs } from '@lagoon/router';
+import type { RouterOutputs } from '@lagoon/shared';
 
 export type EventView = RouterOutputs['event']['get'];
 export type CourseViewData = RouterOutputs['courses']['byId'];

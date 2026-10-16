@@ -23,5 +23,5 @@ The public site is in Turkish and English, and course names, course descriptions
 - Bad: nothing checks the quality of a translation, only that the text is not empty. Tests check that the course descriptions differ between languages.
 
 ## Links
-- [`localized.ts`](../../packages/router/src/domain/localized.ts), [`courses.ts`](../../packages/router/src/domain/courses.ts), [`schemas.ts`](../../packages/router/src/domain/schemas.ts)
+- [`localized.ts`](../../packages/shared/src/domain/localized.ts), [`courses.ts`](../../packages/shared/src/domain/courses.ts), [`schemas.ts`](../../packages/shared/src/domain/schemas.ts)
 - Commits `f08bf6e`, `7117af1`, `15e0fc8`
