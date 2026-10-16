@@ -1,4 +1,5 @@
 import { readConfig, requireJwtSecret, type ListenConfig } from './config';
+import { createAuth } from './better-auth';
 import { openDatabase, type AppDatabase } from './db/open';
 import { seedDatabase } from './db/seed-database';
 import { createApiServer } from './server';
@@ -35,6 +36,22 @@ try {
 
 const { host, port } = config;
 
-createApiServer(createStore(db), { ...config }).listen(port, host, () => {
+const { oauth, authSecret, authBaseUrl, ...serverConfig } = config;
+const auth =
+  oauth !== undefined && authSecret !== undefined && authBaseUrl !== undefined
+    ? createAuth({
+        db,
+        secret: authSecret,
+        baseURL: authBaseUrl,
+        trustedOrigins: config.allowedOrigins,
+        oauth,
+      })
+    : undefined;
+
+createApiServer(createStore(db), {
+  ...serverConfig,
+  auth,
+  organizerLogins: oauth?.organizerLogins,
+}).listen(port, host, () => {
   console.log(`api listening on http://${host}:${port}`);
 });

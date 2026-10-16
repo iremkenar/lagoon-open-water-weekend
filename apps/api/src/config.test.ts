@@ -376,7 +376,12 @@ describe('parseOAuth', () => {
   });
 
   it('is carried by readConfig', () => {
-    expect(readConfig(complete).oauth?.clientId).toBe('fake-client-id');
+    const config = readConfig({
+      ...complete,
+      BETTER_AUTH_SECRET: 'a'.repeat(32),
+      AUTH_BASE_URL: 'http://localhost:3001',
+    });
+    expect(config.oauth?.clientId).toBe('fake-client-id');
     expect('oauth' in readConfig({})).toBe(false);
   });
 });
