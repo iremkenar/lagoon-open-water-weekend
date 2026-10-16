@@ -16,13 +16,21 @@ try {
   fail(error instanceof Error ? error.message : String(error));
 }
 
+function reasonOf(error: unknown): string {
+  return error instanceof Error ? error.message : String(error);
+}
+
 let db: AppDatabase;
 try {
   db = openDatabase(config.databasePath);
+} catch (error) {
+  fail(`Cannot open the database at ${JSON.stringify(config.databasePath)}: ${reasonOf(error)}`);
+}
+
+try {
   seedDatabase(db);
 } catch (error) {
-  const reason = error instanceof Error ? error.message : String(error);
-  fail(`Cannot open the database at ${JSON.stringify(config.databasePath)}: ${reason}`);
+  fail(`Cannot seed the database: ${reasonOf(error)}`);
 }
 
 const { host, port } = config;
