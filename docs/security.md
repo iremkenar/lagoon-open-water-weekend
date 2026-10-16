@@ -61,7 +61,8 @@ An in-memory fixed window ([`rate-limit.ts`](../apps/api/src/rate-limit.ts)) all
 
 ## Limitations
 
-- Used refresh tokens and rate-limit counters are kept in memory. After an API restart a refresh token that was already used works once more, and counters start at zero. They are not shared between API instances.
+- The database file path comes from `DATABASE_PATH`, which only whoever starts the API sets; no request can choose it. The file has the permissions of the account that runs the API, and it is not encrypted ([database](database.md#limitations)).
+- Used refresh tokens and rate-limit counters are kept in memory, not in the database. After an API restart a refresh token that was already used works once more, and counters start at zero. They are not shared between API instances.
 - Sessions cannot be revoked before they expire, except a refresh token at logout. Replaying a rotated refresh token is refused, but the token issued in its place stays valid. Removing a login from `ORGANIZER_LOGINS` ends its session at the next refresh, not at once.
 - The rate-limit address is the first `x-forwarded-for` entry, which a client can set unless the platform in front overwrites it. With `TRUST_PROXY=1` the API must not be reachable except through the proxy.
 - Only the organizer role can sign in, from an allowlist of logins.
@@ -80,7 +81,7 @@ A visitor login is refused.
 | --- | --- |
 | A01 Broken access control | Roles in procedure middleware, tested for every editor procedure. |
 | A02 Cryptographic failures | HS256 with a secret of at least 32 characters from the environment; cookies are `Secure` over HTTPS. |
-| A03 Injection | Zod validates every procedure input; React escapes text; tests render hostile names as text. |
+| A03 Injection | Zod validates every procedure input; the store sends values to SQLite as bound parameters; React escapes text; tests render hostile names as text. |
 | A04 Insecure design | Short-lived access tokens, single-use refresh tokens, an allowlist for organizers. |
 | A05 Security misconfiguration | The API refuses to start without a secret; CSP and static headers on the CMS; the public site is not covered yet. |
 | A06 Vulnerable and outdated components | Versions are pinned; an audit step in CI is not part of this piece. |

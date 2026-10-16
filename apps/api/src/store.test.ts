@@ -1,6 +1,8 @@
+import { mkdtempSync, rmSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
 import {
   courseSchema,
-  type Session,
   eventSchema,
   raceWeekend,
   resultSchema,
@@ -9,10 +11,14 @@ import {
   sessionSchema,
 } from '@lagoon/shared';
 import { describe, expect, it } from 'vitest';
+import { closeDatabase, openDatabase } from './db/open';
+import { seedDatabase } from './db/seed-database';
+import { createTestDatabase } from './db/test-database.test-helper';
+import { courses, entrants, event, results, sessions, untimedFinishers } from './seed';
 import { createStore } from './store';
 
 describe('createStore', () => {
-  const store = createStore();
+  const store = createStore(createTestDatabase());
 
   it('returns sessions that match the shared schema', () => {
     const sessions = store.listSessions();
@@ -79,7 +85,7 @@ describe('createStore', () => {
 });
 
 describe('English texts with a numbered place', () => {
-  const store = createStore();
+  const store = createStore(createTestDatabase());
   const englishTexts = [
     ...store
       .listCourses()
@@ -93,28 +99,29 @@ describe('English texts with a numbered place', () => {
   });
 });
 
-describe('createStore with sessions that do not fit the event', () => {
-  const [first] = createStore().listSessions();
-  const withTime = (time: string) => [{ ...(first as Session), time }];
+describe('createStore reads', () => {
+  const store = createStore(createTestDatabase());
 
-  it.each(['25:61', '24:00', '12:60'])('refuses to build with a session time of %s', (time) => {
-    expect(() => createStore({ sessions: withTime(time) })).toThrow(
-      `Session ${first?.id}: "${time}" is not a time between 00:00 and 23:59`,
-    );
+  it('returns exactly the seed data, in seed order', () => {
+    expect(store.getEvent()).toEqual(event);
+    expect(store.listCourses()).toEqual(courses);
+    expect(store.listSessions()).toEqual(sessions);
+    expect(store.listEntrants()).toEqual(entrants);
+    expect(store.listResults()).toEqual(results);
+    expect(store.listUntimedFinishers()).toEqual(untimedFinishers);
   });
 
-  it('refuses a session time that does not exist in the event zone', () => {
-    const event = {
-      ...createStore().getEvent(),
-      timeZone: 'Europe/Berlin',
-      days: { friday: '2027-03-26', saturday: '2027-03-27', sunday: '2027-03-28' },
-    };
-    const sunday = { ...(first as Session), day: 'sunday' as const, time: '02:30' };
-    expect(() => createStore({ event, sessions: [sunday] })).toThrow('does not exist');
+  it('returns new objects on every call, so a caller cannot change the stored data', () => {
+    store.listCourses().pop();
+    store.listEntrants().length = 0;
+    expect(store.listCourses()).toEqual(courses);
+    expect(store.listEntrants()).toEqual(entrants);
   });
 
-  it('builds with valid sessions', () => {
-    expect(createStore({ sessions: withTime('09:15') }).listSessions()).toHaveLength(1);
+  it('says so when the database has no event', () => {
+    const empty = createStore(openDatabase(':memory:'));
+    expect(() => empty.getEvent()).toThrow('The database has no event');
+    expect(empty.listCourses()).toEqual([]);
   });
 });
 
@@ -128,28 +135,62 @@ describe('createStore updates', () => {
   };
 
   it('replaces an entrant by bib and reports whether the bib exists', () => {
-    const store = createStore();
-    const original = store.listEntrants().find((e) => e.bib === entrant.bib);
-    expect(original).toBeDefined();
+    const store = createStore(createTestDatabase());
     expect(store.updateEntrant(entrant)).toBe(true);
     expect(store.listEntrants().find((e) => e.bib === entrant.bib)).toEqual(entrant);
+    expect(store.listEntrants()).toHaveLength(entrants.length);
     expect(store.updateEntrant({ ...entrant, bib: 99999 })).toBe(false);
+    expect(store.listEntrants()).toHaveLength(entrants.length);
   });
 
   it('replaces a result by bib and reports whether the bib exists', () => {
-    const store = createStore();
+    const store = createStore(createTestDatabase());
     const target = store.listResults()[0];
     expect(target).toBeDefined();
     const changed = { ...(target as Result), status: 'DNF' as const, finishSeconds: null };
     expect(store.updateResult(changed)).toBe(true);
     expect(store.listResults().find((r) => r.bib === changed.bib)).toEqual(changed);
     expect(store.updateResult({ ...changed, bib: 99999 })).toBe(false);
+    expect(store.listResults()).toHaveLength(results.length);
   });
 
-  it('keeps each store independent so an edit never changes the seed', () => {
-    const edited = createStore();
+  it('keeps the list order after an update', () => {
+    const store = createStore(createTestDatabase());
+    store.updateEntrant({ ...entrant, bib: 110 });
+    expect(store.listEntrants().map((e) => e.bib)).toEqual(entrants.map((e) => e.bib));
+  });
+
+  it('refuses an entrant on a course that does not exist', () => {
+    const store = createStore(createTestDatabase());
+    expect(() => store.updateEntrant({ ...entrant, courseId: 'nope' })).toThrow(/FOREIGN KEY/);
+    expect(store.listEntrants().find((e) => e.bib === entrant.bib)?.courseId).toBe('1500m');
+  });
+
+  it('keeps each database independent so an edit never changes the seed', () => {
+    const edited = createStore(createTestDatabase());
     edited.updateEntrant(entrant);
-    const fresh = createStore();
+    const fresh = createStore(createTestDatabase());
     expect(fresh.listEntrants().find((e) => e.bib === entrant.bib)?.name).not.toBe('Edited Name');
+  });
+
+  it('keeps an edit after the database is closed and opened again', () => {
+    const folder = mkdtempSync(join(tmpdir(), 'lagoon-store-'));
+    try {
+      const path = join(folder, 'lagoon.db');
+      const first = openDatabase(path);
+      seedDatabase(first);
+      createStore(first).updateEntrant(entrant);
+      closeDatabase(first);
+      const second = openDatabase(path);
+      seedDatabase(second);
+      expect(
+        createStore(second)
+          .listEntrants()
+          .find((e) => e.bib === entrant.bib),
+      ).toEqual(entrant);
+      closeDatabase(second);
+    } finally {
+      rmSync(folder, { recursive: true, force: true });
+    }
   });
 });

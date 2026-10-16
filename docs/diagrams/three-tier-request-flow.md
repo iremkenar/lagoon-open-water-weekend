@@ -6,7 +6,7 @@ sequenceDiagram
     participant N as Next.js server (apps/web or apps/cms)
     participant A as apps/api (HTTP server)
     participant R as appRouter (packages/shared)
-    participant S as In-memory store (apps/api)
+    participant S as SQLite store (apps/api)
 
     B->>N: GET /
     N->>A: HTTP GET /schedule.list?input=... (typed client)
@@ -21,7 +21,7 @@ sequenceDiagram
     N-->>B: rendered HTML
 ```
 
-The browser only talks to a Next.js app. The Next.js server calls `apps/api` with a client typed by `AppRouter`, so the API is never reached from the browser and needs no CORS configuration. The shared package holds procedures and validation but no data; the store lives in `apps/api` and enters each request through the context.
+The browser only talks to a Next.js app. The Next.js server calls `apps/api` with a client typed by `AppRouter`, so the API is never reached from the browser and needs no CORS configuration. The shared package holds procedures and validation but no data; the store and its SQLite database live in `apps/api` and enter each request through the context.
 
 Source files:
 

@@ -2,6 +2,7 @@ import type { AddressInfo } from 'node:net';
 import { afterEach, describe, expect, it } from 'vitest';
 import { defaultHost } from './config';
 import { createApiServer, type ApiServerOptions } from './server';
+import { createTestDatabase } from './db/test-database.test-helper';
 import { createStore } from './store';
 import { createTokenService } from './tokens';
 
@@ -12,7 +13,7 @@ const tokens = createTokenService({ secret, now: () => new Date() });
 const open: { close: () => Promise<void> }[] = [];
 
 async function start(options: ApiServerOptions = {}): Promise<string> {
-  const server = createApiServer(createStore(), {
+  const server = createApiServer(createStore(createTestDatabase()), {
     jwtSecret: secret,
     allowedOrigins: [cmsOrigin],
     ...options,

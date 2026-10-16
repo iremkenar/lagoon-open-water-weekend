@@ -4,9 +4,12 @@ import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { defaultHost } from './config';
 import { createApiServer } from './server';
+import { createTestDatabase } from './db/test-database.test-helper';
 import { createStore } from './store';
 
-const server = createApiServer(createStore(), { now: new Date('2027-05-31T00:00:00+03:00') });
+const server = createApiServer(createStore(createTestDatabase()), {
+  now: new Date('2027-05-31T00:00:00+03:00'),
+});
 let baseUrl = '';
 
 beforeAll(async () => {
@@ -67,7 +70,7 @@ describe('api server clock and delay', () => {
     options: Parameters<typeof createApiServer>[1],
     run: (url: string) => Promise<T>,
   ): Promise<T> {
-    const instance = createApiServer(createStore(), options);
+    const instance = createApiServer(createStore(createTestDatabase()), options);
     await new Promise<void>((resolve) => instance.listen(0, defaultHost, resolve));
     try {
       return await run(`http://${defaultHost}:${(instance.address() as AddressInfo).port}`);

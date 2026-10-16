@@ -4,7 +4,7 @@
 
 The project has two Next.js apps (a public site and a CMS) that read the same data. They share one typed API built with [tRPC](https://trpc.io/docs): the procedures are defined once in the `@lagoon/shared` package, a small Node server (`apps/api`) hosts them over HTTP, and both apps call that server with a client typed by the router. Input and output types are inferred from the router, so no API types are written by hand, and the result status is a typed union (`finished`, `DNF`, `DNS`, `DSQ`, `OTL`) that the compiler checks wherever the exhaustive helpers are used. The public site's pages now call the API ([public pages](public-pages.md)). The results page maps every `ResultStatus` with a typed record in `ResultsTable`, the `standings` and `startList` unions are handled with exhaustive switches, and the course status union is handled by a typed record in `CourseStatusBadge`.
 
-The data is synthetic and kept in memory. This is a demonstration of the API structure, not a timing or safety system.
+The data is synthetic and kept in a SQLite database ([database](database.md)). This is a demonstration of the API structure, not a timing or safety system.
 
 ## How it works
 
@@ -20,8 +20,8 @@ Three layers, from the data upward ([diagram](diagrams/three-tier-request-flow.m
 
 2. **The API server** ([`apps/api`](../apps/api/src)) hosts the router and owns the data.
    - [`server.ts`](../apps/api/src/server.ts) wraps `appRouter` in tRPC's standalone HTTP adapter and passes the store in through `createContext`.
-   - [`store.ts`](../apps/api/src/store.ts) holds the synthetic event, courses, schedule and results, and checks every session time against the event zone when it is built.
-   - [`main.ts`](../apps/api/src/main.ts) starts the server on `PORT` (default 4000). [`config.ts`](../apps/api/src/config.ts) reads the settings.
+   - [`store.ts`](../apps/api/src/store.ts) implements the `Store` interface on top of the SQLite database. [`seed-database.ts`](../apps/api/src/db/seed-database.ts) inserts the synthetic event, courses, schedule, entrants and results into an empty database, and checks every session time against the event zone first.
+   - [`main.ts`](../apps/api/src/main.ts) opens and seeds the database, then starts the server on `PORT` (default 4000). [`config.ts`](../apps/api/src/config.ts) reads the settings.
 
 3. **The apps** ([`apps/web`](../apps/web/src), [`apps/cms`](../apps/cms/src)) call the server with `createTRPCClient<AppRouter>` and `httpBatchLink` in `apps/web/src/lib/trpc.ts` (the CMS editor calls the API through its [proxy](#where-calls-to-appsapi-happen) instead), and take row types from `RouterOutputs`, for example `RouterOutputs['schedule']['list'][number]`. They import `AppRouter` as a type only, so no router code reaches a browser bundle.
 
@@ -64,6 +64,7 @@ The first returns the Sunday sessions. The second returns an empty list with the
 | `API_URL` | `apps/web`, `apps/cms` | `http://localhost:4000` for server calls, `http://127.0.0.1:4000` for the CMS proxy | Where the Next.js servers send their API calls. |
 | `JWT_SECRET` | `apps/api` | none | Signs the session tokens. At least 32 characters. The API refuses to start without it. |
 | `ALLOWED_ORIGINS` | `apps/api` | none | Comma-separated origins allowed to send cookie requests that change data, such as the CMS origin. |
+| `DATABASE_PATH` | `apps/api` | `data/lagoon.db` | The SQLite file, or `:memory:` for a database that lives as long as the process ([database](database.md#where-the-file-lives)). |
 | `TRUST_PROXY` | `apps/api` | unset | Set to `1` to read the client address and the protocol from the CMS proxy headers. |
 | `OAUTH_*`, `ORGANIZER_LOGINS` | `apps/api` | unset | The OAuth provider and the organizer allowlist, all set together ([security](security.md)).
 | `TEST_CONTROLS` | `apps/api` | unset | Set to `1` to allow `NOW` and `TEST_API_DELAY_MS`. Any other value except `0` or empty is an error ([decision 0017](decisions/0017-test-controls-behind-test-controls-1.md)). |
@@ -72,7 +73,7 @@ The first returns the Sunday sessions. The second returns an empty list with the
 | `SITE_URL` | `apps/web` | `http://localhost:3000` | The public address used for canonical addresses and the sitemap. |
 | `ALLOW_INDEXING` | `apps/web` | off | `1` allows search engines and needs `SITE_URL` ([decision 0018](decisions/0018-indexing-flag-and-site-url.md)). |
 
-An invalid `PORT`, `HOST`, `NOW`, `TEST_API_DELAY_MS` or `TEST_CONTROLS`, or `NOW` or the delay without `TEST_CONTROLS=1`, makes `apps/api` print one line, for example `api: Invalid PORT "abc": expected a whole number`, and exit with code 1. The default `API_URL` uses `localhost`, which resolves to both `::1` and `127.0.0.1`. With the default `HOST`, the Next.js servers reached the API in a manual run (Node 24 on macOS), because the connection falls back to the IPv4 address. If `HOST` is set to a different address, set `API_URL` to match.
+An invalid `PORT`, `HOST`, `NOW`, `TEST_API_DELAY_MS`, `TEST_CONTROLS` or `DATABASE_PATH`, or `NOW` or the delay without `TEST_CONTROLS=1`, makes `apps/api` print one line, for example `api: Invalid PORT "abc": expected a whole number`, and exit with code 1. The default `API_URL` uses `localhost`, which resolves to both `::1` and `127.0.0.1`. With the default `HOST`, the Next.js servers reached the API in a manual run (Node 24 on macOS), because the connection falls back to the IPv4 address. If `HOST` is set to a different address, set `API_URL` to match.
 
 ## How it is tested and what was measured
 
@@ -89,7 +90,7 @@ What the tests cover:
 
 - **Router integration tests** ([`router.test.ts`](../packages/shared/src/router.test.ts)) call the router in process with `createCaller` and a test store: valid input, filters, Zod rejecting an unknown day or status and a missing `courseId` (`BAD_REQUEST`), and a store that returns invalid data, including a finished result without a finish time (`INTERNAL_SERVER_ERROR`). The rule itself is tested in [`schemas.test.ts`](../packages/shared/src/domain/schemas.test.ts): a finished result needs a finish time and the other statuses must not have one.
 - **Type tests** (`*.test-d.ts`) check the inferred inputs and outputs with `expectTypeOf`, that each app's client signatures equal `RouterInputs` and `RouterOutputs`, and that a handler for the status union fails to compile when a status is missing or another one is added. The added-status case is simulated with a local sixth value, since a test cannot change the real enum. Adding `OTL` to the real enum made `tsc` fail in five files until each handled it (see [decision 0007](decisions/0007-domain-model-entrants-statuses-and-ranking.md)).
-- **Server smoke test** ([`server.test.ts`](../apps/api/src/server.test.ts)) starts the real server and store on port 0 (a free port chosen by the operating system) and calls it with the typed client. It also checks HTTP 400 for bad input, 404 for an unknown procedure, and that three concurrent calls make one HTTP request.
+- **Server smoke test** ([`server.test.ts`](../apps/api/src/server.test.ts)) starts the real server and a seeded in-memory database on port 0 (a free port chosen by the operating system) and calls it with the typed client. It also checks HTTP 400 for bad input, 404 for an unknown procedure, and that three concurrent calls make one HTTP request.
 - **Configuration tests** ([`config.test.ts`](../apps/api/src/config.test.ts), [`server.test.ts`](../apps/api/src/server.test.ts)) check the defaults (`127.0.0.1`, port 4000), the `HOST` and `PORT` overrides, and that the smoke-test server listens on `127.0.0.1`.
 - **Editor tests** ([`editor.test.ts`](../packages/shared/src/editor.test.ts), [`server.test.ts`](../apps/api/src/server.test.ts), [`api-proxy.test.ts`](../apps/cms/src/lib/api-proxy.test.ts)) check the role table for every editor procedure, the update validation for each status, HTTP 401 and 403, and the proxy's forwarding, cookie pass-through and host rule. The sign-in, session and request checks have their own tests ([security](security.md)).
 - **Architecture checks** ([`tests/architecture.test.ts`](../tests/architecture.test.ts)) scan the app sources: they must not import `apps/api` or a store, must import `AppRouter` as a type only, and must not declare API-shaped types by hand. The last check is a secondary text scan; the type tests are the main proof. The scanners are text scans, not a parser: they cover static, multi-line, side-effect and dynamic imports and `require` calls, and they are tested on known-bad samples.
@@ -98,8 +99,8 @@ Further tests added with the public pages: the router tests cover `event.get`, `
 
 Measured results (2026-10-16, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
-- 120 test files, 1536 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 168 files): statements 94.61% (1952/2063), branches 90.22% (1126/1248), functions 94.38% (572/606), lines 95.38% (1737/1821).
+- 123 test files, 1572 tests, all passing, no type errors.
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 171 files): statements 94.10% (1996/2121), branches 90.15% (1136/1260), functions 93.31% (586/628), lines 94.77% (1776/1874).
 - Files with executable lines and none covered: fifteen, listed in [testing](testing.md#measured-results). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
 - The remaining gaps in the domain code are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch in `non-finishers.ts`, which is never reached because finished results are filtered out first.
 
@@ -107,7 +108,7 @@ Measured results (2026-10-16, `npm run test:coverage`, Vitest 5.0.3, `v8` provid
 
 - Seven public read procedures exist (`event.get`, `courses.list`, `courses.byId`, `schedule.list`, `results.list`, `results.standings`, `startList.byCourse`) and four operator-only procedures (`editor.*`), two of them mutations.
 - The editor procedures need a signed-in organizer or timing operator (see [security](security.md)); every other procedure is public. Rate limits apply to the sign-in routes and to requests that change data, in memory. The editor edits are not checked for conflicts between two operators.
-- The store is in memory and resets when the API restarts. The data model covers only what the pages show.
+- The store is a SQLite file that keeps edits across restarts, and the demo rebuilds it on every start ([database](database.md#limitations)). The data model covers only what the pages show.
 - The pages are covered by browser tests that start the API, and by component tests that replace the API helpers. Only the browser tests exercise the page entry files and the typed client files, so the coverage counters show them at 0%.
 - That `httpBatchLink` batches concurrent calls is verified in the smoke test by counting `fetch` calls, not by inspecting browser traffic.
 - The shared package ships TypeScript source. Production builds of both apps succeeded with Next.js 16.4.0 and its default bundler; other bundler configurations were not tested.

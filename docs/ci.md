@@ -64,11 +64,11 @@ Requiring the checks before merging is a repository setting, not part of the wor
 A workflow file cannot be unit tested, so it is verified by running it.
 
 - **Local run of the same commands.** On Node 24.13.0, on 2026-10-13, `format:check`, `lint`, `typecheck`, `test:coverage`, `build` and `test:e2e:full` exited with status 0.
-- **Coverage, re-measured on 2026-10-16.** 120 test files and 1536 tests pass with no type errors. Statements 94.61% (1952/2063), branches 90.22% (1126/1248), functions 94.38% (572/606), lines 95.38% (1737/1821), over the 168 files matched by the `coverage.include` patterns, including files no test imports. The files at 0% are listed in [testing](testing.md#measured-results).
-- **Browser tests.** 180 Playwright tests passed in Chromium (146 for the site, 3 for offline use, 16 with no API behind the site, 4 with an early API clock, 11 for the CMS) against production builds, in 1.0 minutes after the builds. The text contrast over the photos and the pixel measurement of the map routes run on a sample of pages.
+- **Coverage, re-measured on 2026-10-16.** 123 test files and 1572 tests pass with no type errors. Statements 94.10% (1996/2121), branches 90.15% (1136/1260), functions 93.31% (586/628), lines 94.77% (1776/1874), over the 171 files matched by the `coverage.include` patterns, including files no test imports. The files at 0% are listed in [testing](testing.md#measured-results).
+- **Browser tests.** 180 Playwright tests passed in Chromium (146 for the site, 3 for offline use, 16 with no API behind the site, 4 with an early API clock, 11 for the CMS) against production builds, in 1.1 minutes after the builds. The text contrast over the photos and the pixel measurement of the map routes run on a sample of pages.
 - **Timing of the end-to-end steps.** Measured locally in a clean clone with a warm npm cache: `npm ci` 9 s, the web build 3.9 s, and a cold browser download 35 s. For comparison, the `checks` steps took 1.6 s (format), 6.3 s (lint), 3.0 s (type check), 12.9 s (tests with coverage) and 9.0 s (build). These are laptop numbers. The job has not run on GitHub yet, so its duration on a hosted runner is unmeasured; it runs in parallel with the `checks` jobs.
 - **Workflow structure.** The workflow test parses the YAML and checks the pinned actions, the read-only permissions and the Node matrix of the checks job. The order and conditions of the end-to-end steps are not tested; the job itself exercises them.
-- **Not measured locally.** The Node 22 leg and the whole workflow on GitHub's runners: they first run on GitHub.
+- **Not measured locally.** The Node 22 leg and the whole workflow on GitHub's runners: they first run on GitHub. The `better-sqlite3` binary for Linux ships inside the npm package and was read from the tarball but never loaded here, so the first load on a Linux runner happens in that run.
 
 ## Limitations and known gaps
 
