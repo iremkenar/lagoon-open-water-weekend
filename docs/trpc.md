@@ -100,7 +100,7 @@ Further tests added with the public pages: the router tests cover `event.get`, `
 Measured results (2026-10-16, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
 - 123 test files, 1572 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 171 files): statements 94.24% (1997/2119), branches 90.15% (1136/1260), functions 93.62% (587/627), lines 94.87% (1776/1872).
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 171 files): statements 94.10% (1996/2121), branches 90.15% (1136/1260), functions 93.31% (586/628), lines 94.77% (1776/1874).
 - Files with executable lines and none covered: fifteen, listed in [testing](testing.md#measured-results). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
 - The remaining gaps in the domain code are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch in `non-finishers.ts`, which is never reached because finished results are filtered out first.
 
