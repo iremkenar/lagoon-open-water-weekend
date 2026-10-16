@@ -17,6 +17,8 @@ import {
   parseAllowedOrigins,
   parseJwtSecret,
   parseOAuth,
+  parseAuthSecret,
+  parseAuthBaseUrl,
   parseTrustProxy,
 } from './config';
 
@@ -376,6 +378,68 @@ describe('parseOAuth', () => {
   it('is carried by readConfig', () => {
     expect(readConfig(complete).oauth?.clientId).toBe('fake-client-id');
     expect('oauth' in readConfig({})).toBe(false);
+  });
+});
+
+describe('parseAuthSecret', () => {
+  it('is absent when unset or empty', () => {
+    expect(parseAuthSecret(undefined)).toBeUndefined();
+    expect(parseAuthSecret('')).toBeUndefined();
+  });
+
+  it('accepts 32 characters and refuses fewer without printing the value', () => {
+    expect(parseAuthSecret('a'.repeat(32))).toBe('a'.repeat(32));
+    expect(() => parseAuthSecret('short-secret')).toThrow(
+      'Invalid BETTER_AUTH_SECRET: expected at least 32 characters',
+    );
+  });
+});
+
+describe('parseAuthBaseUrl', () => {
+  it('is absent when unset', () => {
+    expect(parseAuthBaseUrl(undefined)).toBeUndefined();
+  });
+
+  it('keeps the origin of an http or https address', () => {
+    expect(parseAuthBaseUrl('http://localhost:3001')).toBe('http://localhost:3001');
+  });
+
+  it('refuses a path, another scheme and text that is not an address', () => {
+    for (const value of ['http://localhost:3001/auth', 'ftp://x.test', 'not an address']) {
+      expect(() => parseAuthBaseUrl(value)).toThrow('Invalid AUTH_BASE_URL');
+    }
+  });
+});
+
+describe('sign-in settings in readConfig', () => {
+  const oauth = {
+    OAUTH_AUTHORIZE_URL: 'http://127.0.0.1:4010/authorize',
+    OAUTH_TOKEN_URL: 'http://127.0.0.1:4010/token',
+    OAUTH_USER_URL: 'http://127.0.0.1:4010/user',
+    OAUTH_CLIENT_ID: 'fake-client-id',
+    OAUTH_CLIENT_SECRET: 'fake-client-secret',
+    OAUTH_REDIRECT_URI: 'http://localhost:3001/auth/callback/provider',
+  };
+
+  it('needs the auth secret and base URL once a provider is configured', () => {
+    expect(() => readConfig(oauth)).toThrow('BETTER_AUTH_SECRET');
+    expect(() => readConfig({ ...oauth, BETTER_AUTH_SECRET: 'a'.repeat(32) })).toThrow(
+      'AUTH_BASE_URL',
+    );
+  });
+
+  it('carries both when they are set', () => {
+    const config = readConfig({
+      ...oauth,
+      BETTER_AUTH_SECRET: 'a'.repeat(32),
+      AUTH_BASE_URL: 'http://localhost:3001',
+    });
+    expect(config.authSecret).toBe('a'.repeat(32));
+    expect(config.authBaseUrl).toBe('http://localhost:3001');
+  });
+
+  it('leaves them out when no provider is configured', () => {
+    expect('authSecret' in readConfig({})).toBe(false);
   });
 });
 
