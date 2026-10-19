@@ -76,10 +76,33 @@ Only the English home page was measured. Scores can vary between runs and machin
 
 With indexing off, which is the default, every page carries `noindex`, so the SEO score is lower by design. An earlier local run scored 69; that figure is not part of this run.
 
+## Hosted Lighthouse runs
+
+![Lighthouse scores of the hosted site with the default setup: Performance 99, Accessibility 100, Best Practices 100, SEO 66](media/lighthouse-hosted-default.png)
+
+![Lighthouse scores of the hosted site with indexing temporarily enabled: 100 on all four](media/lighthouse-hosted.png)
+
+Lighthouse was run by hand against `https://lagoon-open-water-weekend.vercel.app/en` on 2026-10-19.
+
+| Category | Default setup (indexing off) | Indexing temporarily on |
+| --- | --- | --- |
+| Performance | 99 | 100 |
+| Accessibility | 100 | 100 |
+| Best Practices | 100 | 100 |
+| SEO | 66 | 100 |
+
+Setup:
+
+- Lighthouse 13.4.1 in Chrome DevTools, Chromium 155, Mobile (emulated Moto G Power, Slow 4G throttling), a single initial page load in an incognito window.
+- The API was awake, or woken before the run.
+- The default setup has neither `ALLOW_INDEXING` nor `SITE_URL`. For the second measurement `ALLOW_INDEXING=1` and `SITE_URL` were set in the web project for production only and the site was redeployed. That run was done twice with the same scores.
+- Indexing was switched on only for the measurement. Both variables were removed afterwards and the site was redeployed, so the hosted site is back to the default.
+
+The SEO score is 66 by default because indexing is off on purpose: every page carries `noindex`. Scores can vary between runs, and one run is not a median.
+
 ## Limitations and known gaps
 
 - Chromium only, so there is no cross-browser coverage.
-- The Lighthouse run above is on a local production build. A run against the hosted website has not been done.
 - Coverage is a measure of lines run, not of rules checked. Several folders are well below the total, for example `apps/web/src/i18n` and the CMS, and the files at 0% are listed under measured results.
 - There is no load test of the API or the WebSocket server and no latency measurement. The realtime piece skipped them by decision ([realtime](realtime.md)).
 - The browser tests cannot show how search engines or social platforms treat a page. They check what the server sends.

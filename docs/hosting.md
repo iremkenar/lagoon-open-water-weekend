@@ -68,4 +68,4 @@ What each setting means is in [tRPC](trpc.md#configuring-the-api), [security](se
 - **Stack traces.** `NODE_ENV=production` is set on Render, and with it tRPC returns no `stack` in error responses. This was checked on the live service on 2026-10-19: a request to `/trpc/doesnotexist` on the Render address returned a JSON error with `message`, `code`, `httpStatus` and `path`, and no `stack` field.
 - **Terms.** Vercel Hobby is for non-commercial use. The terms and limits of the free tiers of both hosts were not verified here and can change.
 - **Cookies.** Checked in the browser on 2026-10-19: on the CMS domain, `lagoon_access` and `__Secure-lagoon.session_token` are both `HttpOnly`, `Secure` and `SameSite=Lax`.
-- **Hosted Lighthouse run.** Not done ([testing](testing.md#limitations-and-known-gaps)).
+- **Hosted Lighthouse run.** Done on 2026-10-19 ([testing](testing.md#hosted-lighthouse-runs)).

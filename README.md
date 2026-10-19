@@ -32,6 +32,16 @@ A single Lighthouse run of the English home page on a production build scored 96
 
 ![Lighthouse scores for the English home page: Performance 96, Accessibility 100, Best Practices 100, SEO 100](docs/media/lighthouse.png)
 
+![Lighthouse scores of the hosted site with the default setup: Performance 99, Accessibility 100, Best Practices 100, SEO 66](docs/media/lighthouse-hosted-default.png)
+
+Hosted site, default setup (indexing off): SEO 66 because pages carry noindex.
+
+![Lighthouse scores of the hosted site with indexing temporarily enabled: 100 on all four](docs/media/lighthouse-hosted.png)
+
+Hosted site, indexing temporarily enabled for the run: 100 on all four.
+
+Setup and results of the hosted runs are in [testing](docs/testing.md#hosted-lighthouse-runs).
+
 ## Documentation
 
 - [Architecture](docs/architecture.md), [diagrams](docs/diagrams/README.md) and [decision records](docs/decisions/README.md)
