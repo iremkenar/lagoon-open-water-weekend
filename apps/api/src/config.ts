@@ -194,6 +194,13 @@ export function parseAuthBaseUrl(value: string | undefined): string | undefined 
   return value;
 }
 
+export function parseDemoProviderLogins(value: string | undefined): string[] {
+  return (value ?? '')
+    .split(',')
+    .map((login) => login.trim())
+    .filter(Boolean);
+}
+
 export const defaultLiveMaxConnections = 50;
 export const defaultLiveMaxPerClient = 3;
 const maxLiveLimit = 10_000;
@@ -227,6 +234,7 @@ export interface ListenConfig {
   oauth?: OAuthSettings;
   authSecret?: string;
   authBaseUrl?: string;
+  demoProviderLogins?: string[];
 }
 
 export function requireJwtSecret(config: ListenConfig): ListenConfig {
@@ -242,6 +250,10 @@ export function readConfig(env: Record<string, string | undefined>): ListenConfi
   const oauth = parseOAuth(env);
   const authSecret = parseAuthSecret(env.BETTER_AUTH_SECRET);
   const authBaseUrl = parseAuthBaseUrl(env.AUTH_BASE_URL);
+  const demoProviderLogins = parseDemoProviderLogins(env.FAKE_OAUTH_LOGINS);
+  if (oauth === undefined && demoProviderLogins.length > 0) {
+    throw new Error('FAKE_OAUTH_LOGINS needs the OAUTH_* settings');
+  }
   if (oauth === undefined && (authSecret !== undefined || authBaseUrl !== undefined)) {
     throw new Error(
       'Incomplete OAuth settings: BETTER_AUTH_SECRET and AUTH_BASE_URL need the OAUTH_* settings',
@@ -283,5 +295,6 @@ export function readConfig(env: Record<string, string | undefined>): ListenConfi
     ...(oauth === undefined ? {} : { oauth }),
     ...(authSecret === undefined ? {} : { authSecret }),
     ...(authBaseUrl === undefined ? {} : { authBaseUrl }),
+    ...(demoProviderLogins.length === 0 ? {} : { demoProviderLogins }),
   };
 }
