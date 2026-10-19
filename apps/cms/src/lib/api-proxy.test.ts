@@ -154,7 +154,6 @@ describe('forwardToApi sessions', () => {
 
   it('forwards the nested Better Auth paths to the same paths on the API', async () => {
     for (const path of [
-      ['session'],
       ['access'],
       ['logout'],
       ['sign-in', 'social'],
@@ -176,6 +175,7 @@ describe('forwardToApi sessions', () => {
       ['@evil.test'],
       ['//evil.test'],
       ['get-session'],
+      ['session'],
       ['sign-out'],
       ['login'],
       ['callback'],
