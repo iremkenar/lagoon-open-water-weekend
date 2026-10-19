@@ -2,7 +2,7 @@ export const defaultApiUrl = 'http://127.0.0.1:4000';
 
 const procedurePath = /^[A-Za-z0-9_,-]+(?:\.[A-Za-z0-9_,-]+)*$/;
 const forwardedHeaders = ['content-type', 'authorization', 'cookie', 'origin', 'x-forwarded-proto'];
-const authPaths = ['session', 'access', 'logout', 'sign-in/social', 'callback/provider', 'error'];
+const authPaths = ['access', 'logout', 'sign-in/social', 'callback/provider', 'error'];
 const bodylessStatuses = [204, 205, 304];
 const clientAddressHeader = 'x-client-address';
 

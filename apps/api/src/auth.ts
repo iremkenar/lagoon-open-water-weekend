@@ -2,7 +2,6 @@ import type { IncomingMessage, ServerResponse } from 'node:http';
 import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
 import type { Auth } from './better-auth';
 import { accessCookieHeader, clearedAccessCookie, isSecureRequest } from './cookies';
-import { resolveSession } from './session';
 import type { TokenService } from './tokens';
 
 type Handler = (request: IncomingMessage, response: ServerResponse) => Promise<void>;
@@ -27,10 +26,6 @@ export function isAuthPath(url: string | undefined): boolean {
   return pathname === '/auth' || pathname.startsWith('/auth/');
 }
 
-export function isSessionRead(url: string | undefined): boolean {
-  return new URL(url ?? '/', 'http://api.local').pathname === '/auth/session';
-}
-
 export function createAuthHandler(options: {
   tokens: TokenService | undefined;
   trustProxy: boolean;
@@ -41,14 +36,6 @@ export function createAuthHandler(options: {
   const delegate = auth === undefined ? undefined : toNodeHandler(auth);
 
   const routes: Record<string, { method: string; run: Handler }> = {
-    session: {
-      method: 'GET',
-      async run(request, response) {
-        const session = await resolveSession(request, { tokens });
-        if (session === null) send(response, 401, { error: 'Not signed in' });
-        else send(response, 200, session);
-      },
-    },
     access: {
       method: 'POST',
       async run(request, response) {
@@ -85,7 +72,7 @@ export function createAuthHandler(options: {
       },
     },
   };
-  const needsTokens = new Set(['session', 'access']);
+  const needsTokens = new Set(['access']);
   const needsAuth = new Set(['access', 'logout']);
 
   return async (request, response) => {

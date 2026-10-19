@@ -2,7 +2,7 @@ import { createServer, type Server } from 'node:http';
 import { appRouter, type Store } from '@lagoon/shared';
 import { createHTTPHandler } from '@trpc/server/adapters/standalone';
 import { setTimeout as sleep } from 'node:timers/promises';
-import { createAuthHandler, isAuthPath, isSessionRead } from './auth';
+import { createAuthHandler, isAuthPath } from './auth';
 import type { Auth } from './better-auth';
 import { attachLive, type LiveSettings } from './live';
 import { isSafeMethod, violatesCsrfRule } from './csrf';
@@ -65,7 +65,7 @@ export function createApiServer(store: Store, options: ApiServerOptions = {}): S
   });
 
   function limiterFor(url: string | undefined, method: string | undefined) {
-    if (isAuthPath(url)) return isSessionRead(url) ? null : authLimiter;
+    if (isAuthPath(url)) return authLimiter;
     return isSafeMethod(method) ? null : mutationLimiter;
   }
 

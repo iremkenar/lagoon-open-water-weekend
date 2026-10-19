@@ -38,7 +38,6 @@ Two credentials work together. The long-lived one is Better Auth's session: an o
 All are `HttpOnly` and `SameSite=Lax`, and `Secure` when the request is HTTPS (behind a proxy, only when `TRUST_PROXY=1` and `x-forwarded-proto` says so; Better Auth then prefixes its cookies with `__Secure-`).
 
 - `POST /auth/access` ([`auth.ts`](../apps/api/src/auth.ts)) reads the Better Auth session, checks the login against `ORGANIZER_LOGINS` and sets the access cookie. Without a session, or with a login that has left the list, it answers 401 and clears the cookie. The editor calls it on load and again after a 401 from a procedure; a second 401 within ten seconds ends the session.
-- `GET /auth/session` reports the login and role in the access cookie.
 - `POST /auth/logout` deletes the Better Auth session and clears the access cookie.
 
 ## Roles
@@ -58,7 +57,7 @@ Cookies are sent automatically, so a request that changes data and carries a ses
 
 ## Rate limits
 
-An in-memory fixed window ([`rate-limit.ts`](../apps/api/src/rate-limit.ts)) allows 30 requests a minute on the `/auth` routes (reads of `/auth/session` are not counted) and 60 a minute on requests that change data, answering 429 with `Retry-After`. The client is the socket address. With `TRUST_PROXY=1` it is the `x-client-address` header that the CMS proxy sets from `x-forwarded-for` and from nothing the browser sent. A check in a production build showed that Next.js sets `x-forwarded-for` itself on a request to a route handler: the stub API behind the proxy received the real client address. Without `TRUST_PROXY=1`, every CMS user shares the proxy's address and one bucket. Better Auth has its own rate limiter; it is not configured here and runs with its defaults, so the limiter above is the one the tests rely on.
+An in-memory fixed window ([`rate-limit.ts`](../apps/api/src/rate-limit.ts)) allows 30 requests a minute on the `/auth` routes and 60 a minute on requests that change data, answering 429 with `Retry-After`. The client is the socket address. With `TRUST_PROXY=1` it is the `x-client-address` header that the CMS proxy sets from `x-forwarded-for` and from nothing the browser sent. A check in a production build showed that Next.js sets `x-forwarded-for` itself on a request to a route handler: the stub API behind the proxy received the real client address. Without `TRUST_PROXY=1`, every CMS user shares the proxy's address and one bucket. Better Auth has its own rate limiter; it is not configured here and runs with its defaults, so the limiter above is the one the tests rely on.
 
 ## Content security policy
 
