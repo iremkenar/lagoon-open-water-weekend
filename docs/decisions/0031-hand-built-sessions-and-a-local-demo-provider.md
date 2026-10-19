@@ -1,6 +1,6 @@
 # 0031: Hand-built sessions with jose and a local demonstration provider
 
-- Status: accepted
+- Status: superseded by [0037](0037-better-auth-sessions-with-a-short-lived-access-jwt.md)
 - Date: 2026-10-14
 
 ## Context

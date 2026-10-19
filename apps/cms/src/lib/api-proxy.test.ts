@@ -10,14 +10,14 @@ function upstream(status = 200, body = '{"result":{"data":1}}') {
 }
 
 describe('forwardToApi', () => {
-  it('forwards the method, body, content type and authorization header to the API and returns its answer', async () => {
+  it('forwards the method, body, cookie and origin, drops the authorization header and returns the answer', async () => {
     const send = upstream(201, '{"saved":true}');
     const request = new Request('http://cms.test/trpc/editor.updateEntrant?batch=1', {
       method: 'POST',
       body: '{"0":{"bib":1}}',
       headers: {
         'content-type': 'application/json',
-        authorization: 'Bearer test-operator-token',
+        authorization: 'Basic abc',
         cookie: 'lagoon_access=abc',
         origin: 'http://cms.test',
         'x-client-address': 'spoofed',
@@ -36,7 +36,6 @@ describe('forwardToApi', () => {
     expect(init?.body).toBe('{"0":{"bib":1}}');
     expect(Object.fromEntries(new Headers(init?.headers))).toEqual({
       'content-type': 'application/json',
-      authorization: 'Bearer test-operator-token',
       cookie: 'lagoon_access=abc',
       origin: 'http://cms.test',
       'x-client-address': '198.51.100.7',
@@ -154,7 +153,6 @@ describe('forwardToApi sessions', () => {
 
   it('forwards the nested Better Auth paths to the same paths on the API', async () => {
     for (const path of [
-      ['session'],
       ['access'],
       ['logout'],
       ['sign-in', 'social'],
@@ -176,6 +174,7 @@ describe('forwardToApi sessions', () => {
       ['@evil.test'],
       ['//evil.test'],
       ['get-session'],
+      ['session'],
       ['sign-out'],
       ['login'],
       ['callback'],

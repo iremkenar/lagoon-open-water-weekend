@@ -6,7 +6,7 @@ How the editor and the API are protected: sign-in, sessions, roles, request chec
 
 Organizers sign in with OAuth 2.0 through the authorization code flow with `state` and PKCE (S256). [Better Auth](https://www.better-auth.com) (1.7.7, in `apps/api` only) runs the flow with its generic OAuth plugin ([`better-auth.ts`](../apps/api/src/better-auth.ts)) and keeps users, accounts and sessions in the SQLite database ([database](database.md)).
 
-1. The editor posts to `/auth/sign-in/social` on the CMS. The proxy forwards it to the API, where Better Auth creates `state` and a PKCE verifier, stores them in a short-lived `lagoon.state` cookie and answers with the provider address. The browser navigates there.
+1. The editor posts to `/auth/sign-in/social` on the CMS. The proxy forwards it to the API, where Better Auth creates `state` and a PKCE verifier, stores the state data and the verifier in a `verification` row for ten minutes, sets the `state` value in a signed `lagoon.state` cookie for five minutes and answers with the provider address. The browser navigates there.
 2. The provider redirects to `/auth/callback/provider` with a code and the same `state`.
 3. Better Auth checks the `state`, exchanges the code and the verifier, and reads the profile from the user URL. The profile has only a `login`; the code maps it to the user id and name, with the placeholder email `<login>@users.invalid`, because Better Auth requires an email on every user.
 4. A login on `ORGANIZER_LOGINS` (case-insensitive) gets a user row, a session row and the `lagoon.session_token` cookie, and a redirect to `/editor`. Any other login is redirected to `/editor?error=unable_to_create_user` (a new login) or `unable_to_create_session` (a known user who has left the list) with no session and no cookie. A state mismatch or a provider error does not use that code.
@@ -33,12 +33,11 @@ Two credentials work together. The long-lived one is Better Auth's session: an o
 | --- | --- | --- | --- |
 | `lagoon_access` | 10 minutes | `/` | Access JWT with the login and role |
 | `lagoon.session_token` | 7 days | `/` | Better Auth session token |
-| `lagoon.state` | short | `/` | `state` and PKCE verifier during sign-in |
+| `lagoon.state` | 5 minutes | `/` | Signed `state` value during sign-in. The PKCE verifier is in the `verification` row, not in a cookie |
 
 All are `HttpOnly` and `SameSite=Lax`, and `Secure` when the request is HTTPS (behind a proxy, only when `TRUST_PROXY=1` and `x-forwarded-proto` says so; Better Auth then prefixes its cookies with `__Secure-`).
 
 - `POST /auth/access` ([`auth.ts`](../apps/api/src/auth.ts)) reads the Better Auth session, checks the login against `ORGANIZER_LOGINS` and sets the access cookie. Without a session, or with a login that has left the list, it answers 401 and clears the cookie. The editor calls it on load and again after a 401 from a procedure; a second 401 within ten seconds ends the session.
-- `GET /auth/session` reports the login and role in the access cookie.
 - `POST /auth/logout` deletes the Better Auth session and clears the access cookie.
 
 ## Roles
@@ -54,11 +53,11 @@ Marshal and swimmer exist in the role type and in the middleware tests, but no p
 
 ## CSRF
 
-Cookies are sent automatically, so a request that changes data and carries a session cookie must come from an allowed origin ([`csrf.ts`](../apps/api/src/csrf.ts)): the `Origin` header has to equal an entry of `ALLOWED_ORIGINS` exactly, otherwise the API answers 403. A missing origin is refused. The cookies that count are `lagoon_access`, `lagoon.session_token` and `__Secure-lagoon.session_token`. Safe methods, requests without a session cookie and requests with an `Authorization` header are not checked, since a cross-site page cannot set that header. This rule covers the procedures and the routes above. Better Auth additionally checks the origin on its own routes against its trusted origins, which are the same `ALLOWED_ORIGINS`. `SameSite=Lax` is a second layer.
+Cookies are sent automatically, so a request that changes data and carries a session cookie must come from an allowed origin ([`csrf.ts`](../apps/api/src/csrf.ts)): the `Origin` header has to equal an entry of `ALLOWED_ORIGINS` exactly, otherwise the API answers 403. A missing origin is refused. The cookies that count are `lagoon_access`, `lagoon.session_token` and `__Secure-lagoon.session_token`. Safe methods and requests without a session cookie are not checked; there is no other exception. This rule covers the procedures and the routes above. Better Auth additionally checks the origin on its own routes against its trusted origins, which are the same `ALLOWED_ORIGINS`. `SameSite=Lax` is a second layer.
 
 ## Rate limits
 
-An in-memory fixed window ([`rate-limit.ts`](../apps/api/src/rate-limit.ts)) allows 30 requests a minute on the `/auth` routes (reads of `/auth/session` are not counted) and 60 a minute on requests that change data, answering 429 with `Retry-After`. The client is the socket address. With `TRUST_PROXY=1` it is the `x-client-address` header that the CMS proxy sets from `x-forwarded-for` and from nothing the browser sent. A check in a production build showed that Next.js sets `x-forwarded-for` itself on a request to a route handler: the stub API behind the proxy received the real client address. Without `TRUST_PROXY=1`, every CMS user shares the proxy's address and one bucket. Better Auth has its own rate limiter; it is not configured here and runs with its defaults, so the limiter above is the one the tests rely on.
+An in-memory fixed window ([`rate-limit.ts`](../apps/api/src/rate-limit.ts)) allows 30 requests a minute on the `/auth` routes and 60 a minute on requests that change data, answering 429 with `Retry-After`. The client is the socket address. With `TRUST_PROXY=1` it is the `x-client-address` header that the CMS proxy sets from `x-forwarded-for` and from nothing the browser sent. A check in a production build showed that Next.js sets `x-forwarded-for` itself on a request to a route handler: the stub API behind the proxy received the real client address. Without `TRUST_PROXY=1`, every CMS user shares the proxy's address and one bucket. Better Auth has its own rate limiter; it is not configured here and runs with its defaults, so the limiter above is the one the tests rely on.
 
 ## Content security policy
 
@@ -70,7 +69,9 @@ An in-memory fixed window ([`rate-limit.ts`](../apps/api/src/rate-limit.ts)) all
 - Rate-limit counters are kept in memory, start at zero after a restart and are not shared between API instances.
 - Signing out or deleting a session stops new access tokens at once, but an access token that was already issued works until it expires, at most 10 minutes. Removing a login from `ORGANIZER_LOGINS` has the same delay.
 - The refresh credential is an opaque session, not a JWT, which differs from the first plan of access and refresh JWTs ([decision 0037](decisions/0037-better-auth-sessions-with-a-short-lived-access-jwt.md)).
-- The authentication tables were written by hand from the table definitions in the installed package and were not compared with the output of the Better Auth command line tool.
+- The authentication tables were written by hand and compared with the table definitions and the Drizzle schema generator of the installed Better Auth 1.7.7, read from the package; the command line tool was not run. They match its core tables except for the index names (`session_user_id_idx` and `account_user_id_idx`, where the generator names them `session_userId_idx` and `account_userId_idx`) and the generator's default timestamps on the `created_at` and `updated_at` columns and its `$onUpdate` on the `updated_at` columns. Those only matter for inserts that bypass the adapter. The schema was left as it is on purpose.
+- Better Auth's own rate limiter is not configured and runs with its defaults. The limiter in front of `/auth/*` is the one in [`rate-limit.ts`](../apps/api/src/rate-limit.ts).
+- The API has no limit on the size of a request body.
 - The rate-limit address is the first `x-forwarded-for` entry, which a client can set unless the platform in front overwrites it. With `TRUST_PROXY=1` the API must not be reachable except through the proxy.
 - The `Secure` flag of the access cookie follows the request (and `TRUST_PROXY`), while Better Auth decides its own cookie from the scheme of `AUTH_BASE_URL`. Behind HTTPS, set both consistently. `AUTH_BASE_URL` is not checked against `ALLOWED_ORIGINS`.
 - Only the organizer role can sign in, from an allowlist of logins.

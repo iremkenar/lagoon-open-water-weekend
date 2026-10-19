@@ -10,7 +10,7 @@ sequenceDiagram
 
     B->>N: GET /
     N->>A: HTTP GET /schedule.list?input=... (typed client)
-    A->>A: createContext returns { store }
+    A->>A: createContext returns { store, now, session }
     A->>R: dispatch to schedule.list
     R->>R: validate input (Zod)
     R->>S: ctx.store.listSessions()

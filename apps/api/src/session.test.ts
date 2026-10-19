@@ -34,19 +34,17 @@ describe('resolveSession', () => {
     expect(await resolveSession(request({ cookie: `lagoon_access=${access}` }), {})).toBeNull();
   });
 
-  it('refuses a wrong bearer token, even next to a valid cookie', async () => {
+  it('reads the access cookie whatever an authorization header says', async () => {
     const access = await tokens.issueAccess({ login: 'test-marshal', role: 'marshal' });
     const session = await resolveSession(
-      request({ authorization: 'Bearer wrong', cookie: `lagoon_access=${access}` }),
+      request({ authorization: 'Basic abc', cookie: `lagoon_access=${access}` }),
       { tokens },
     );
-    expect(session).toBeNull();
+    expect(session).toEqual({ login: 'test-marshal', role: 'marshal' });
   });
 
-  it('refuses every bearer header', async () => {
-    expect(
-      await resolveSession(request({ authorization: 'Bearer test-token' }), { tokens }),
-    ).toBeNull();
-    expect(await resolveSession(request({ authorization: 'Bearer ' }), { tokens })).toBeNull();
+  it('has no session from an authorization header alone', async () => {
+    expect(await resolveSession(request({ authorization: 'Basic abc' }), { tokens })).toBeNull();
+    expect(await resolveSession(request({ authorization: '' }), { tokens })).toBeNull();
   });
 });

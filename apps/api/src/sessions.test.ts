@@ -158,16 +158,6 @@ describe('auth routes', () => {
 
   const accessFrom = (response: Response) => response.headers.getSetCookie()[0] ?? '';
 
-  it('reports the signed-in session and 401 without one', async () => {
-    const url = await start();
-    const signedIn = await fetch(`${url}/auth/session`, {
-      headers: { cookie: await accessCookie('timing-operator') },
-    });
-    expect(signedIn.status).toBe(200);
-    expect(await signedIn.json()).toEqual({ login: 'test-login', role: 'timing-operator' });
-    expect((await fetch(`${url}/auth/session`)).status).toBe(401);
-  });
-
   it('mints a ten-minute access cookie for a Better Auth session of an organizer', async () => {
     const { url, signIn } = await fixture();
     const session = await signIn('Test-Organizer');
@@ -242,9 +232,10 @@ describe('auth routes', () => {
     expect(accessFrom(plain)).not.toContain('Secure');
   });
 
-  it('does not count session reads against the auth limit', async () => {
+  it('counts every auth request against the auth limit', async () => {
     const url = await start({ rateLimits: { auth: { limit: 1, windowMs: 60_000 } } });
-    for (let i = 0; i < 3; i += 1) expect((await fetch(`${url}/auth/session`)).status).toBe(401);
+    expect((await fetch(`${url}/auth/ok`)).status).toBe(503);
+    expect((await fetch(`${url}/auth/ok`)).status).toBe(429);
   });
 
   it('answers 503 on the sign-in and access routes when sign-in is not configured', async () => {
@@ -263,12 +254,12 @@ describe('auth routes', () => {
 
   it('answers 503 when no secret is configured', async () => {
     const url = await start({ jwtSecret: undefined });
-    expect((await fetch(`${url}/auth/session`)).status).toBe(503);
+    expect((await post(`${url}/auth/access`, {})).status).toBe(503);
   });
 
   it('has no hand-built sign-in or refresh routes any more', async () => {
     const { url } = await fixture();
-    for (const path of ['login', 'callback', 'refresh']) {
+    for (const path of ['login', 'callback', 'refresh', 'session']) {
       expect((await fetch(`${url}/auth/${path}`)).status).toBe(404);
     }
   });
