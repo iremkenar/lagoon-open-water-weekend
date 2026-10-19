@@ -8,7 +8,7 @@ A demonstration of a fictional open-water swim race weekend at Ölüdeniz, built
 - CMS: https://lagoon-cms.vercel.app/editor (sign in as `demo-organizer`)
 - API: https://lagoon-api-rtc1.onrender.com
 
-The hosted copy is the demo setup: a fake sign-in provider, a pinned clock, a database that is reseeded on every start, and editing open to anyone. The free API sleeps when idle and takes about a minute to wake ([hosting](docs/hosting.md)).
+The hosted copy is the demo setup: a fake sign-in provider, a pinned clock, a database that is reseeded on every start, and editing open to anyone. The API runs on a free plan and sleeps after about 15 idle minutes, so the first load after idle time can take about a minute ([hosting](docs/hosting.md#limitations)).
 
 More screenshots of the app, including the default, dark and high-contrast themes at 360 and 1280 px, and the demo screens, are in [docs/media](docs/media).
 
