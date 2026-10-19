@@ -3,8 +3,7 @@ import { rmSync } from 'node:fs';
 import { join } from 'node:path';
 import process from 'node:process';
 
-const providerPort = 4010;
-const providerUrl = `http://127.0.0.1:${providerPort}`;
+const providerUrl = 'http://127.0.0.1:4000/demo-oauth';
 const webUrl = 'http://localhost:3000';
 const cmsUrl = 'http://localhost:3001';
 
@@ -19,7 +18,6 @@ const demoEnvironment = {
   OAUTH_CLIENT_SECRET: 'demo-client-secret',
   ORGANIZER_LOGINS: 'demo-organizer',
   FAKE_OAUTH_LOGINS: 'demo-organizer,demo-visitor',
-  FAKE_OAUTH_PORT: String(providerPort),
   OAUTH_AUTHORIZE_URL: `${providerUrl}/authorize`,
   OAUTH_TOKEN_URL: `${providerUrl}/token`,
   OAUTH_USER_URL: `${providerUrl}/user`,
@@ -47,7 +45,6 @@ const run = (workspaceScript, workspace) =>
   spawn('npm', ['run', workspaceScript, '-w', workspace], { env, stdio: 'inherit' });
 
 const children = [
-  spawn('npm', ['run', 'fake-oauth', '-w', '@lagoon/api'], { env, stdio: 'inherit' }),
   run('dev', '@lagoon/api'),
   run('dev', '@lagoon/cms'),
 ];
