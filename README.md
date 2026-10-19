@@ -9,9 +9,10 @@ There is no hosted version. More screenshots of the app, including the default, 
 ## Technologies
 
 - TypeScript 6.0 with npm workspaces (Node 22.13 or newer)
-- tRPC 11 and Zod 4, with a Node API server that keeps its data in SQLite through Drizzle and `better-sqlite3`
+- tRPC 11 and Zod 4, with a Node API server that keeps its data in SQLite through Drizzle ORM 0.45 and `better-sqlite3`
 - Next.js 16 and React 19, Tailwind CSS 4 and next-intl 4
-- `ws` for the WebSocket server, Better Auth for organizer sign-in and sessions, `jose` for the short-lived access token
+- Zustand 5 and TanStack Query 5 for the editor state
+- `ws` for the WebSocket server, Better Auth 1.7 for organizer sign-in (the OAuth 2.0 authorization code flow with `state` and PKCE) and sessions, `jose` for the short-lived access token
 - PWA: web app manifest, hand-written service worker, offline banner
 - `@lagoon/shared` (`packages/shared`): the domain logic and schemas, store types, live message types and tRPC routers that the API and both apps use
 - Vitest 5 and Testing Library, Playwright 1.64; Prettier and ESLint
@@ -63,6 +64,7 @@ The schedule page opened offline. More images are in [UI foundation](docs/ui-fou
 ## Limitations
 
 - The data is in a local SQLite file. A normal start keeps edits between restarts, and `npm run demo` rebuilds the file from the seed on every start. There is no backup and no conflict check between two editors ([database](docs/database.md#limitations)).
+- An access token stays valid for up to 10 minutes after sign-out ([security](docs/security.md#limitations)). The rate limiter is in memory and covers one API instance only.
 - Team results for the relay are not built. The demo race is a replay, not live timing.
 - The development API returns error stack traces ([security](docs/security.md#limitations)).
 - The browser tests cover Chromium only, and no real screen reader was used ([accessibility](docs/accessibility.md#not-tested)).
