@@ -111,7 +111,7 @@ describe('EditorApp signed in', () => {
     expect(document.cookie).toBe('');
   });
 
-  it('shows who is signed in and goes back to the sign-in link after signing out', async () => {
+  it('shows who is signed in and goes back to the sign-in button after signing out', async () => {
     stubCms({ session: organizer, data });
     render(<EditorApp />);
     const user = userEvent.setup();
@@ -119,7 +119,7 @@ describe('EditorApp signed in', () => {
     expect(await screen.findByText(copy.editor.signedInAs('test-organizer'))).toBeTruthy();
     await user.click(screen.getByRole('button', { name: copy.editor.signOut }));
 
-    expect(await screen.findByRole('link', { name: copy.editor.signIn.button })).toBeTruthy();
+    expect(await screen.findByRole('button', { name: copy.editor.signIn.button })).toBeTruthy();
     expect(screen.queryByLabelText(nameLabel(1))).toBeNull();
   });
 
@@ -135,7 +135,7 @@ describe('EditorApp signed in', () => {
     );
 
     expect((await screen.findByRole('alert')).textContent).toBe(copy.editor.signIn.ended);
-    expect(screen.getByRole('link', { name: copy.editor.signIn.button })).toBeTruthy();
+    expect(screen.getByRole('button', { name: copy.editor.signIn.button })).toBeTruthy();
   });
 
   it('says so when the role may not use the editor, and stays signed in', async () => {
