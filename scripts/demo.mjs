@@ -44,10 +44,7 @@ const env = { ...process.env, ...demoEnvironment };
 const run = (workspaceScript, workspace) =>
   spawn('npm', ['run', workspaceScript, '-w', workspace], { env, stdio: 'inherit' });
 
-const children = [
-  run('dev', '@lagoon/api'),
-  run('dev', '@lagoon/cms'),
-];
+const children = [run('dev', '@lagoon/api'), run('dev', '@lagoon/cms')];
 
 process.stdout.write('Building the site (the first start takes longer)\n');
 const build = run('build', '@lagoon/web');
