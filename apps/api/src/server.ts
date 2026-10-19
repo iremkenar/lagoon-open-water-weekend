@@ -30,6 +30,13 @@ export interface ApiServerOptions {
 const defaultAuthLimit: RateLimitSetting = { limit: 30, windowMs: 60_000 };
 const defaultMutationLimit: RateLimitSetting = { limit: 60, windowMs: 60_000 };
 
+const healthPath = '/healthz';
+
+function isHealthCheck(url: string | undefined, method: string | undefined): boolean {
+  if (method !== 'GET' && method !== 'HEAD') return false;
+  return new URL(url ?? '/', 'http://api.local').pathname === healthPath;
+}
+
 export function createApiServer(store: Store, options: ApiServerOptions = {}): Server {
   const { now, delayMs = 0, jwtSecret, trustProxy = false } = options;
   const allowedOrigins = options.allowedOrigins ?? [];
@@ -70,6 +77,10 @@ export function createApiServer(store: Store, options: ApiServerOptions = {}): S
   }
 
   const server = createServer((req, res) => {
+    if (isHealthCheck(req.url, req.method)) {
+      res.writeHead(200, { 'content-type': 'text/plain' }).end('ok');
+      return;
+    }
     const limiter = limiterFor(req.url, req.method);
     const verdict = limiter?.take(clientKey(req, trustProxy));
     if (verdict !== undefined && !verdict.allowed) {
