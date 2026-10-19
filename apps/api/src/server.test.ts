@@ -3,6 +3,7 @@ import type { AppRouter } from '@lagoon/shared';
 import { createTRPCClient, httpBatchLink } from '@trpc/client';
 import { afterAll, beforeAll, describe, expect, it, vi } from 'vitest';
 import { defaultHost } from './config';
+import { createFakeOAuthHandler, demoProviderPath } from './fake-oauth-provider';
 import { createApiServer } from './server';
 import { createTestDatabase } from './db/test-database.test-helper';
 import { createStore } from './store';
@@ -139,5 +140,73 @@ describe('api server clock and delay', () => {
       return performance.now() - started;
     });
     expect(elapsed).toBeGreaterThanOrEqual(290);
+  });
+});
+
+describe('api server with a mounted demo provider', () => {
+  const demoProvider = {
+    basePath: demoProviderPath,
+    handler: createFakeOAuthHandler({
+      clientId: 'fake-client-id',
+      clientSecret: 'fake-client-secret',
+      logins: ['demo-organizer'],
+      basePath: demoProviderPath,
+    }),
+  };
+
+  async function withServer<T>(
+    options: Parameters<typeof createApiServer>[1],
+    run: (url: string) => Promise<T>,
+  ): Promise<T> {
+    const instance = createApiServer(createStore(createTestDatabase()), options);
+    await new Promise<void>((resolve) => instance.listen(0, defaultHost, resolve));
+    try {
+      return await run(`http://${defaultHost}:${(instance.address() as AddressInfo).port}`);
+    } finally {
+      await new Promise<void>((resolve) => instance.close(() => resolve()));
+    }
+  }
+
+  const authorizeQuery = new URLSearchParams({
+    response_type: 'code',
+    client_id: 'fake-client-id',
+    redirect_uri: 'http://cms.test/auth/callback/provider',
+    state: 's',
+    code_challenge: 'c'.repeat(43),
+    code_challenge_method: 'S256',
+  });
+
+  it('serves the provider pages under the prefix', async () => {
+    await withServer({ demoProvider }, async (url) => {
+      const response = await fetch(`${url}${demoProviderPath}/authorize?${authorizeQuery}`);
+      expect(response.status).toBe(200);
+      expect(await response.text()).toContain('Sign in as demo-organizer');
+    });
+  });
+
+  it('keeps serving typed calls beside the provider', async () => {
+    await withServer({ demoProvider }, async (url) => {
+      const trpc = createTRPCClient<AppRouter>({ links: [httpBatchLink({ url })] });
+      expect((await trpc.event.get.query()).name).toBeTruthy();
+    });
+  });
+
+  it('does not answer under the prefix when no provider is mounted', async () => {
+    await withServer({}, async (url) => {
+      const response = await fetch(`${url}${demoProviderPath}/authorize?${authorizeQuery}`);
+      expect(response.status).toBe(404);
+    });
+  });
+
+  it('does not count provider requests against the sign-in rate limit', async () => {
+    await withServer(
+      { demoProvider, rateLimits: { auth: { limit: 1, windowMs: 60_000 } } },
+      async (url) => {
+        for (let attempt = 0; attempt < 3; attempt += 1) {
+          const response = await fetch(`${url}${demoProviderPath}/authorize?${authorizeQuery}`);
+          expect(response.status).toBe(200);
+        }
+      },
+    );
   });
 });
