@@ -6,7 +6,10 @@ import { initialEditorState } from '../state/editor-reducer';
 import { entrants, results } from '../state/fixtures.test-helper';
 import { editorStore } from '../state/use-editor-store';
 import { EditorApp } from './EditorApp';
+import { navigateTo } from './navigate';
 import { stubCms } from './trpc-stub.test-helper';
+
+vi.mock('./navigate', () => ({ navigateTo: vi.fn() }));
 
 const organizer = { login: 'test-organizer', role: 'organizer' };
 const data = { 'editor.entrants': entrants, 'editor.results': results };
@@ -22,21 +25,37 @@ afterEach(() => {
 });
 
 describe('EditorApp signed out', () => {
-  it('offers a sign-in link and no token field', async () => {
+  it('offers a sign-in button and no token field', async () => {
     stubCms({ session: null, data });
     render(<EditorApp />);
 
-    const link = await screen.findByRole('link', { name: copy.editor.signIn.button });
-    expect(link.getAttribute('href')).toBe('/auth/login');
+    expect(await screen.findByRole('button', { name: copy.editor.signIn.button })).toBeTruthy();
     expect(screen.queryByLabelText(/token/i)).toBeNull();
     expect(screen.queryByLabelText(nameLabel(1))).toBeNull();
   });
 
+  it('posts to the sign-in endpoint and goes to the address it returns', async () => {
+    const { stub } = stubCms({ session: null, data });
+    render(<EditorApp />);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: copy.editor.signIn.button }));
+
+    await waitFor(() => expect(navigateTo).toHaveBeenCalledWith('http://provider.test/authorize'));
+    const call = stub.mock.calls.find(([input]) => String(input) === '/auth/sign-in/social');
+    expect(call?.[1]?.method).toBe('POST');
+    expect(JSON.parse(String(call?.[1]?.body))).toEqual({
+      provider: 'provider',
+      callbackURL: '/editor',
+      errorCallbackURL: '/editor',
+    });
+  });
+
   it.each([
-    ['denied', copy.editor.signIn.denied],
-    ['failed', copy.editor.signIn.failed],
-  ])('explains a %s sign-in from the address', async (reason, message) => {
-    window.history.replaceState(null, '', `/editor?signin=${reason}`);
+    ['unable_to_create_user', copy.editor.signIn.denied],
+    ['state_mismatch', copy.editor.signIn.failed],
+  ])('explains the sign-in error %s from the address', async (reason, message) => {
+    window.history.replaceState(null, '', `/editor?error=${reason}`);
     stubCms({ session: null, data });
     render(<EditorApp />);
 
@@ -45,6 +64,17 @@ describe('EditorApp signed out', () => {
 });
 
 describe('EditorApp signed in', () => {
+  it('asks for an access cookie on load and again after a 401, then loads the lists', async () => {
+    const { stub } = stubCms({ session: organizer, data, expireOnce: true });
+    render(<EditorApp />);
+
+    expect(await screen.findByLabelText(nameLabel(1))).toBeTruthy();
+    const accessCalls = stub.mock.calls.filter(([input]) => String(input) === '/auth/access');
+    expect(accessCalls).toHaveLength(2);
+    expect(accessCalls.every(([, init]) => init?.method === 'POST')).toBe(true);
+    expect(screen.queryByRole('alert')).toBeNull();
+  });
+
   it('marks a row as unsaved after an edit and enables its Save and Revert buttons', async () => {
     stubCms({ session: organizer, data });
     render(<EditorApp />);
