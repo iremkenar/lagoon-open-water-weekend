@@ -97,12 +97,12 @@ describe('forwardToApi sessions', () => {
         location: 'https://idp.test/go',
       });
       headers.append('set-cookie', 'lagoon_access=a; Path=/; HttpOnly');
-      headers.append('set-cookie', 'lagoon_refresh=b; Path=/auth; HttpOnly');
+      headers.append('set-cookie', 'lagoon.session_token=b; Path=/; HttpOnly');
       return new Response('', { status: 302, headers });
     });
     const response = await forwardAuthToApi(
-      new Request('http://cms.test/auth/login'),
-      'login',
+      new Request('http://cms.test/auth/callback/provider?code=c&state=s'),
+      ['callback', 'provider'],
       apiUrl,
       send,
     );
@@ -111,7 +111,7 @@ describe('forwardToApi sessions', () => {
     expect(response.headers.get('location')).toBe('https://idp.test/go');
     expect(response.headers.getSetCookie()).toEqual([
       'lagoon_access=a; Path=/; HttpOnly',
-      'lagoon_refresh=b; Path=/auth; HttpOnly',
+      'lagoon.session_token=b; Path=/; HttpOnly',
     ]);
   });
 
@@ -119,7 +119,7 @@ describe('forwardToApi sessions', () => {
     const send = vi.fn<typeof fetch>(async () => new Response(null, { status: 204 }));
     const response = await forwardAuthToApi(
       new Request('http://cms.test/auth/logout', { method: 'POST' }),
-      'logout',
+      ['logout'],
       apiUrl,
       send,
     );
@@ -134,30 +134,59 @@ describe('forwardToApi sessions', () => {
 
   it('still calls only the configured API host when cookies and an origin are sent', async () => {
     const send = upstream();
-    const request = new Request('http://cms.test/auth/refresh', {
+    const request = new Request('http://cms.test/auth/access', {
       method: 'POST',
       headers: {
-        cookie: 'lagoon_refresh=abc',
+        cookie: 'lagoon.session_token=abc',
         origin: 'http://cms.test',
         host: 'evil.test',
         'x-forwarded-host': 'evil.test',
       },
     });
-    await forwardAuthToApi(request, 'refresh', apiUrl, send);
+    await forwardAuthToApi(request, ['access'], apiUrl, send);
     const target = new URL(String(send.mock.calls[0]?.[0]));
     expect(target.origin).toBe(apiUrl);
-    expect(target.pathname).toBe('/auth/refresh');
+    expect(target.pathname).toBe('/auth/access');
     const sent = new Headers(send.mock.calls[0]?.[1]?.headers);
     expect(sent.has('host')).toBe(false);
     expect(sent.has('x-forwarded-host')).toBe(false);
   });
 
-  it('refuses any auth action that is not one of the known routes', async () => {
+  it('forwards the nested Better Auth paths to the same paths on the API', async () => {
+    for (const path of [
+      ['session'],
+      ['access'],
+      ['logout'],
+      ['sign-in', 'social'],
+      ['callback', 'provider'],
+      ['get-session'],
+      ['sign-out'],
+      ['error'],
+    ]) {
+      const send = upstream();
+      await forwardAuthToApi(new Request('http://cms.test/auth/x'), path, apiUrl, send);
+      expect(new URL(String(send.mock.calls[0]?.[0])).pathname).toBe(`/auth/${path.join('/')}`);
+    }
+  });
+
+  it('refuses any auth path that is not one of the known routes', async () => {
     const send = upstream();
     const request = new Request('http://cms.test/auth/x');
-    for (const action of ['..', 'a/b', '@evil.test', '//evil.test', 'refresh,logout', '']) {
-      const response = await forwardAuthToApi(request, action, apiUrl, send);
-      expect({ action, status: response.status }).toEqual({ action, status: 400 });
+    const refused = [
+      ['..'],
+      ['a', 'b'],
+      ['@evil.test'],
+      ['//evil.test'],
+      ['login'],
+      ['callback'],
+      ['refresh'],
+      ['callback', 'other'],
+      ['sign-in', 'social', 'extra'],
+      [],
+    ];
+    for (const path of refused) {
+      const response = await forwardAuthToApi(request, path, apiUrl, send);
+      expect({ path, status: response.status }).toEqual({ path, status: 400 });
     }
     expect(send).not.toHaveBeenCalled();
   });
