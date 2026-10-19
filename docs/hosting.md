@@ -65,6 +65,7 @@ What each setting means is in [tRPC](trpc.md#configuring-the-api), [security](se
 - **Edits are lost on restart.** The database lives in `/tmp` and is reseeded on every start, so a sleep and wake also resets the data.
 - **Shared client address.** Browser requests that go straight to the API are counted under the platform proxy's address, so all visitors share one count. `LIVE_MAX_PER_CLIENT=20` is raised for that reason ([security](security.md#limitations)).
 - **`TRUST_PROXY`.** It is needed for the `Secure` flag of the access cookie, but the API is public, so a caller can set the client address header itself and avoid the per-client limits. Only the total limit on socket connections holds.
-- **Stack traces.** `NODE_ENV=production` is set on Render, and with it tRPC returns no `stack` in error responses. This was checked by an earlier test on a scratch install, not on the live service.
+- **Stack traces.** `NODE_ENV=production` is set on Render, and with it tRPC returns no `stack` in error responses. This was checked on the live service on 2026-10-19: a request to `/trpc/doesnotexist` on the Render address returned a JSON error with `message`, `code`, `httpStatus` and `path`, and no `stack` field.
 - **Terms.** Vercel Hobby is for non-commercial use. The terms and limits of the free tiers of both hosts were not verified here and can change.
+- **Cookies.** Checked in the browser on 2026-10-19: on the CMS domain, `lagoon_access` and `__Secure-lagoon.session_token` are both `HttpOnly`, `Secure` and `SameSite=Lax`.
 - **Hosted Lighthouse run.** Not done ([testing](testing.md#limitations-and-known-gaps)).
