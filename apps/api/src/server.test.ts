@@ -63,6 +63,24 @@ describe('api server', () => {
     const response = await fetch(`${baseUrl}/nope.list`);
     expect(response.status).toBe(404);
   });
+
+  it('answers the health check with 200 and no body to parse', async () => {
+    const response = await fetch(`${baseUrl}/healthz`);
+    expect(response.status).toBe(200);
+    expect(await response.text()).toBe('ok');
+  });
+
+  it('answers a HEAD health check with 200', async () => {
+    const response = await fetch(`${baseUrl}/healthz`, { method: 'HEAD' });
+    expect(response.status).toBe(200);
+  });
+
+  it('does not treat other methods or longer paths as the health check', async () => {
+    const post = await fetch(`${baseUrl}/healthz`, { method: 'POST' });
+    expect(post.status).not.toBe(200);
+    const longer = await fetch(`${baseUrl}/healthz/extra`);
+    expect(longer.status).toBe(404);
+  });
 });
 
 describe('api server clock and delay', () => {
@@ -103,6 +121,15 @@ describe('api server clock and delay', () => {
         .status;
     });
     expect(status).toBe('upcoming');
+  });
+
+  it('answers the health check without the configured delay', async () => {
+    const elapsed = await withServer({ delayMs: 500 }, async (url) => {
+      const started = performance.now();
+      await fetch(`${url}/healthz`);
+      return performance.now() - started;
+    });
+    expect(elapsed).toBeLessThan(400);
   });
 
   it('holds each response for the configured delay', async () => {
