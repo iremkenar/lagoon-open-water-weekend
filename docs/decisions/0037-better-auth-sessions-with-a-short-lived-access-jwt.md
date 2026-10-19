@@ -21,7 +21,8 @@ Better Auth 1.7.7 runs the OAuth flow (generic OAuth plugin, `state`, PKCE), sto
 - Bad: the refresh credential is an opaque session, not a JWT, which departs from the first criterion of access and refresh JWTs. An access token already issued works until it expires (10 minutes) after a sign-out or an allowlist change.
 - A denied login redirects with `error=unable_to_create_user` (new user) or `error=unable_to_create_session` (known user who left the list). A failed provider exchange does not use those codes, but a database failure while creating the user or the session would, so the editor shows "not on the organizer list" in that case too.
 - Better Auth's own rate limiter is not configured and runs with its defaults. The existing in-memory limiter is the one in front of `/auth/*` and the one the tests cover.
-- Not verified: the hand-written authentication schema was not compared with the output of the Better Auth command line tool; the flow against GitHub itself; the behavior of versions other than 1.7.7.
+- The hand-written authentication schema was compared with the table definitions and schema generator of the installed 1.7.7 package, read from its files, not with the output of the command line tool. It differs only in index names and in the generator's default timestamps and `$onUpdate`, which matter only for inserts that bypass the adapter ([security](../security.md#limitations)).
+- Not verified: the flow against GitHub itself; the behavior of versions other than 1.7.7.
 
 ## Links
 - [`security.md`](../security.md), [`better-auth.ts`](../../apps/api/src/better-auth.ts), [`auth.ts`](../../apps/api/src/auth.ts), [`tokens.ts`](../../apps/api/src/tokens.ts), [`auth-schema.ts`](../../apps/api/src/db/auth-schema.ts)
