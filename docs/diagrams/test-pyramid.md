@@ -4,7 +4,7 @@
 flowchart TB
   browser["Browser tests<br/>Playwright, Chromium, production builds<br/>180 tests in 18 files"]
   component["Component and page tests<br/>Vitest with jsdom<br/>497 tests in 43 files"]
-  unit["Unit, procedure, settings and workflow tests<br/>Vitest in Node<br/>1085 tests in 80 files"]
+  unit["Unit, procedure, settings and workflow tests<br/>Vitest in Node<br/>1111 tests in 81 files"]
   types["Type tests<br/>tsc through Vitest<br/>3 files"]
   browser --> component --> unit --> types
 ```

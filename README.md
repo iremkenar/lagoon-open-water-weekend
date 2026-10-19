@@ -19,7 +19,7 @@ There is no hosted version. More screenshots of the app, including the default, 
 
 ## Tests
 
-1582 Vitest tests in 123 files pass, and 180 Playwright tests cover the browser. Commands, coverage and the files with no covered lines are in [testing](docs/testing.md#measured-results).
+1608 Vitest tests in 124 files pass, and 180 Playwright tests cover the browser. Commands, coverage and the files with no covered lines are in [testing](docs/testing.md#measured-results).
 
 A single Lighthouse run of the English home page on a production build scored 96 for Performance and 100 for Accessibility, Best Practices and SEO ([details and setup](docs/testing.md#lighthouse-run)).
 
@@ -41,7 +41,7 @@ npm install
 npm run demo
 ```
 
-`npm run demo` starts the API (4000), the public site (3000), the editor (3001) and a local sign-in provider with two test logins. It pins the clock to the event weekend so every list is visible, and it deletes the demo database file on each start so the data always begins from the seed. The first start builds the site, so it takes longer, and the site runs as a production build so that the offline mode works.
+`npm run demo` starts the API (4000), which also serves a local sign-in provider with two test logins, the public site (3000) and the editor (3001). It pins the clock to the event weekend so every list is visible, and it deletes the demo database file on each start so the data always begins from the seed. The first start builds the site, so it takes longer, and the site runs as a production build so that the offline mode works.
 
 Open http://localhost:3000 (it redirects to `/tr` or `/en`), http://localhost:3000/en/results for the demo race and http://localhost:3001/editor for the editor. The demo sets fake values for `JWT_SECRET`, `BETTER_AUTH_SECRET` and the sign-in settings for its own processes only. They must never be used in production ([security](docs/security.md)). Other settings are in [tRPC](docs/trpc.md#configuring-the-api).
 
