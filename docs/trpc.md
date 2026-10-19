@@ -97,11 +97,11 @@ What the tests cover:
 
 Further tests added with the public pages: the router tests cover `event.get`, `courses.list` and `courses.byId` (including `NOT_FOUND` and the three course states for a fixed clock), the API tests start the server with a fixed clock and a delay and check that a clock sent by the caller is ignored, and the settings tests check every `NOW`, delay and `TEST_CONTROLS` message.
 
-Measured results (2026-10-16, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
+Measured results (2026-10-19, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
-- 123 test files, 1583 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 171 files): statements 94.10% (1996/2121), branches 90.15% (1136/1260), functions 93.31% (586/628), lines 94.77% (1776/1874).
-- Files with executable lines and none covered: fifteen, listed in [testing](testing.md#measured-results). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
+- 123 test files, 1582 tests, all passing, no type errors.
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 173 files): statements 93.98% (1984/2111), branches 90.12% (1132/1256), functions 92.98% (583/627), lines 94.48% (1764/1867).
+- Files with executable lines and none covered: sixteen, listed in [testing](testing.md#measured-results). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
 - The remaining gaps in the domain code are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch in `non-finishers.ts`, which is never reached because finished results are filtered out first.
 
 ## Limitations and known gaps
@@ -114,8 +114,8 @@ Measured results (2026-10-16, `npm run test:coverage`, Vitest 5.0.3, `v8` provid
 - The shared package ships TypeScript source. Production builds of both apps succeeded with Next.js 16.4.0 and its default bundler; other bundler configurations were not tested.
 - TypeScript is pinned to 6.0.3 because `typescript-eslint` 8.71.1 does not yet support 7.x (see [decision 0002](decisions/0002-formatter-and-linter.md)).
 - The pages depend on `apps/api`. If it is not running, each route shows a bilingual error page with a retry button, and the course page answers 500 (see the [data flow](diagrams/public-pages-data-flow.md)).
-- `apps/api` has no authentication, so it listens on `127.0.0.1` only by default (see [Configuring the API](#configuring-the-api)). Setting `HOST` to another address exposes it to that network. Use it only with the synthetic demo data.
-- Real-time updates are not built.
+- Only the editor procedures and the sign-in routes check a sign-in ([security](security.md)); the read procedures are public, so `apps/api` listens on `127.0.0.1` only by default (see [Configuring the API](#configuring-the-api)). Setting `HOST` to another address exposes it to that network. Use it only with the synthetic demo data.
+- The WebSocket is a listen-only replay of a simulated race ([realtime](realtime.md)). Nothing else is pushed to a page while it is open.
 
 ## Related diagrams and decisions
 
