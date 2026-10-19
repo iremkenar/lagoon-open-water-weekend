@@ -5,7 +5,7 @@ import { createFakeOAuthProvider } from './fake-oauth-provider';
 
 const clientId = 'fake-client-id';
 const clientSecret = 'fake-client-secret';
-const redirectUri = 'http://cms.test/auth/callback';
+const redirectUri = 'http://cms.test/auth/callback/provider';
 const verifier = 'v'.repeat(43);
 const challenge = createHash('sha256').update(verifier).digest('base64url');
 

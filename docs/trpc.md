@@ -33,7 +33,7 @@ Three layers, from the data upward ([diagram](diagrams/three-tier-request-flow.m
 | `apps/cms` (CMS) | 3001 | Server Components, and the `/trpc/*` proxy route that forwards the editor's browser calls | No, only through the proxy |
 | `apps/api` | 4000 | Hosts the router; makes no outgoing API calls | Not applicable |
 
-The web client file imports `server-only`, so importing it from client code fails the build. Because the browser never contacts `apps/api`, the API sets no CORS headers. The CMS editor is the one Client Component that needs API data. It calls the same-origin route `/trpc/*` of the CMS, and [`api-proxy.ts`](../apps/cms/src/lib/api-proxy.ts) forwards the call to `<API_URL>/<procedures>`, so the API URL stays on the server. The proxy answers 502 when the API cannot be reached, passes on only the method, the body, the content type, the `Authorization`, `Cookie` and `Origin` headers and the client address, returns `Set-Cookie` and `Location` and does not follow redirects, also serves `/auth/*` for sign-in and sessions, answers 400 for any path that is not one procedure path, and cannot change the host it calls. The server reads the API address from `API_URL` and defaults to `http://localhost:4000` (the CMS proxy defaults to `http://127.0.0.1:4000`).
+The web client file imports `server-only`, so importing it from client code fails the build. Because the browser never contacts `apps/api`, the API sets no CORS headers. The CMS editor is the one Client Component that needs API data. It calls the same-origin route `/trpc/*` of the CMS, and [`api-proxy.ts`](../apps/cms/src/lib/api-proxy.ts) forwards the call to `<API_URL>/<procedures>`, so the API URL stays on the server. The proxy answers 502 when the API cannot be reached, passes on only the method, the body, the content type, the `Authorization`, `Cookie` and `Origin` headers and the client address, returns `Set-Cookie` and `Location` and does not follow redirects, also serves the listed `/auth/*` paths for sign-in, the access cookie and sign-out, answers 400 for any path that is not one procedure path or one of those, and cannot change the host it calls. The server reads the API address from `API_URL` and defaults to `http://localhost:4000` (the CMS proxy defaults to `http://127.0.0.1:4000`).
 
 ## How to run and try it
 
@@ -62,11 +62,11 @@ The first returns the Sunday sessions. The second returns an empty list with the
 | `HOST` | `apps/api` | `127.0.0.1` | Address to listen on. The API accepts connections from the local machine only. `HOST=0.0.0.0` listens on all IPv4 interfaces and makes it reachable from other machines. |
 | `PORT` | `apps/api` | `4000` | Port to listen on. Must be a whole number from 0 to 65535. |
 | `API_URL` | `apps/web`, `apps/cms` | `http://localhost:4000` for server calls, `http://127.0.0.1:4000` for the CMS proxy | Where the Next.js servers send their API calls. |
-| `JWT_SECRET` | `apps/api` | none | Signs the session tokens. At least 32 characters. The API refuses to start without it. |
+| `JWT_SECRET` | `apps/api` | none | Signs the access tokens. At least 32 characters. The API refuses to start without it. |
 | `ALLOWED_ORIGINS` | `apps/api` | none | Comma-separated origins allowed to send cookie requests that change data, such as the CMS origin. |
 | `DATABASE_PATH` | `apps/api` | `data/lagoon.db` | The SQLite file, or `:memory:` for a database that lives as long as the process ([database](database.md#where-the-file-lives)). |
 | `TRUST_PROXY` | `apps/api` | unset | Set to `1` to read the client address and the protocol from the CMS proxy headers. |
-| `OAUTH_*`, `ORGANIZER_LOGINS` | `apps/api` | unset | The OAuth provider and the organizer allowlist, all set together ([security](security.md)).
+| `OAUTH_*`, `ORGANIZER_LOGINS`, `BETTER_AUTH_SECRET`, `AUTH_BASE_URL` | `apps/api` | unset | The OAuth provider, the organizer allowlist, the Better Auth secret (at least 32 characters) and the CMS origin, all set together ([security](security.md)).
 | `TEST_CONTROLS` | `apps/api` | unset | Set to `1` to allow `NOW` and `TEST_API_DELAY_MS`. Any other value except `0` or empty is an error ([decision 0017](decisions/0017-test-controls-behind-test-controls-1.md)). |
 | `NOW` | `apps/api` | the real clock | A date and time with a UTC offset, such as `2027-05-30T09:30:00+03:00`. Fixes the clock that the course status uses. Needs `TEST_CONTROLS=1`. |
 | `TEST_API_DELAY_MS` | `apps/api` | `0` | Delays every response by up to 10 000 ms, to see loading states. Needs `TEST_CONTROLS=1`. |
@@ -99,7 +99,7 @@ Further tests added with the public pages: the router tests cover `event.get`, `
 
 Measured results (2026-10-16, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
-- 123 test files, 1572 tests, all passing, no type errors.
+- 123 test files, 1577 tests, all passing, no type errors.
 - Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 171 files): statements 94.10% (1996/2121), branches 90.15% (1136/1260), functions 93.31% (586/628), lines 94.77% (1776/1874).
 - Files with executable lines and none covered: fifteen, listed in [testing](testing.md#measured-results). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
 - The remaining gaps in the domain code are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch in `non-finishers.ts`, which is never reached because finished results are filtered out first.
@@ -107,7 +107,7 @@ Measured results (2026-10-16, `npm run test:coverage`, Vitest 5.0.3, `v8` provid
 ## Limitations and known gaps
 
 - Seven public read procedures exist (`event.get`, `courses.list`, `courses.byId`, `schedule.list`, `results.list`, `results.standings`, `startList.byCourse`) and four operator-only procedures (`editor.*`), two of them mutations.
-- The editor procedures need a signed-in organizer or timing operator (see [security](security.md)); every other procedure is public. Rate limits apply to the sign-in routes and to requests that change data, in memory. The editor edits are not checked for conflicts between two operators.
+- The editor procedures need a signed-in organizer or timing operator (see [security](security.md)); every other procedure is public. Procedures read the login and role from the 10-minute access token only; the session behind it lives in the database. Rate limits apply to the sign-in routes and to requests that change data, in memory. The editor edits are not checked for conflicts between two operators.
 - The store is a SQLite file that keeps edits across restarts, and the demo rebuilds it on every start ([database](database.md#limitations)). The data model covers only what the pages show.
 - The pages are covered by browser tests that start the API, and by component tests that replace the API helpers. Only the browser tests exercise the page entry files and the typed client files, so the coverage counters show them at 0%.
 - That `httpBatchLink` batches concurrent calls is verified in the smoke test by counting `fetch` calls, not by inspecting browser traffic.

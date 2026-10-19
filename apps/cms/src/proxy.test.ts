@@ -34,7 +34,7 @@ describe('proxy', () => {
     const pattern = new RegExp(`^${matcher?.source}$`);
     expect(pattern.test('/editor')).toBe(true);
     expect(pattern.test('/')).toBe(true);
-    for (const path of ['/trpc/event.get', '/auth/login', '/_next/static/chunk.js']) {
+    for (const path of ['/trpc/event.get', '/auth/sign-in/social', '/_next/static/chunk.js']) {
       expect(pattern.test(path)).toBe(false);
     }
   });

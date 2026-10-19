@@ -339,7 +339,7 @@ describe('parseOAuth', () => {
     OAUTH_USER_URL: 'http://127.0.0.1:4010/user',
     OAUTH_CLIENT_ID: 'fake-client-id',
     OAUTH_CLIENT_SECRET: 'fake-client-secret',
-    OAUTH_REDIRECT_URI: 'http://localhost:3001/auth/callback',
+    OAUTH_REDIRECT_URI: 'http://localhost:3001/auth/callback/provider',
     ORGANIZER_LOGINS: 'Test-Organizer, other-login',
   };
 

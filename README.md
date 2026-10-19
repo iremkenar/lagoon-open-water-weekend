@@ -11,14 +11,14 @@ There is no hosted version. More screenshots of the app, including the default, 
 - TypeScript 6.0 with npm workspaces (Node 22.13 or newer)
 - tRPC 11 and Zod 4, with a Node API server that keeps its data in SQLite through Drizzle and `better-sqlite3`
 - Next.js 16 and React 19, Tailwind CSS 4 and next-intl 4
-- `ws` for the WebSocket server, `jose` for sessions
+- `ws` for the WebSocket server, Better Auth for organizer sign-in and sessions, `jose` for the short-lived access token
 - PWA: web app manifest, hand-written service worker, offline banner
 - `@lagoon/shared` (`packages/shared`): the domain logic and schemas, store types, live message types and tRPC routers that the API and both apps use
 - Vitest 5 and Testing Library, Playwright 1.64; Prettier and ESLint
 
 ## Tests
 
-1572 Vitest tests in 123 files pass, and 180 Playwright tests cover the browser. Commands, coverage and the files with no covered lines are in [testing](docs/testing.md#measured-results).
+1577 Vitest tests in 123 files pass, and 180 Playwright tests cover the browser. Commands, coverage and the files with no covered lines are in [testing](docs/testing.md#measured-results).
 
 A single Lighthouse run of the English home page on a production build scored 96 for Performance and 100 for Accessibility, Best Practices and SEO ([details and setup](docs/testing.md#lighthouse-run)).
 
@@ -42,7 +42,7 @@ npm run demo
 
 `npm run demo` starts the API (4000), the public site (3000), the editor (3001) and a local sign-in provider with two test logins. It pins the clock to the event weekend so every list is visible, and it deletes the demo database file on each start so the data always begins from the seed. The first start builds the site, so it takes longer, and the site runs as a production build so that the offline mode works.
 
-Open http://localhost:3000 (it redirects to `/tr` or `/en`), http://localhost:3000/en/results for the demo race and http://localhost:3001/editor for the editor. The demo sets fake values for `JWT_SECRET` and the sign-in settings for its own processes only. They must never be used in production ([security](docs/security.md)). Other settings are in [tRPC](docs/trpc.md#configuring-the-api).
+Open http://localhost:3000 (it redirects to `/tr` or `/en`), http://localhost:3000/en/results for the demo race and http://localhost:3001/editor for the editor. The demo sets fake values for `JWT_SECRET`, `BETTER_AUTH_SECRET` and the sign-in settings for its own processes only. They must never be used in production ([security](docs/security.md)). Other settings are in [tRPC](docs/trpc.md#configuring-the-api).
 
 ![The live race board on the results page: a Watch the demo race button, the status Live, 8 of 13 finished, and a table of swimmers with rank, progress and time](docs/media/live-race.png)
 
