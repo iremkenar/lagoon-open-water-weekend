@@ -57,13 +57,13 @@ describe('violatesCsrfRule', () => {
     expect(violatesCsrfRule(request('POST', {}), allowed)).toBe(false);
   });
 
-  it('lets a request with an authorization header through, as a script sends no ambient cookie', () => {
+  it('does not exempt a request because it carries an authorization header', () => {
     expect(
       violatesCsrfRule(
-        request('POST', { cookie, authorization: 'Bearer x', origin: 'http://evil.test' }),
+        request('POST', { cookie, authorization: 'Basic abc', origin: 'http://evil.test' }),
         allowed,
       ),
-    ).toBe(false);
+    ).toBe(true);
   });
 
   it.each(['lagoon.session_token', '__Secure-lagoon.session_token'])(
