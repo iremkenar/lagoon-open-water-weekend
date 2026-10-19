@@ -53,7 +53,7 @@ Marshal and swimmer exist in the role type and in the middleware tests, but no p
 
 ## CSRF
 
-Cookies are sent automatically, so a request that changes data and carries a session cookie must come from an allowed origin ([`csrf.ts`](../apps/api/src/csrf.ts)): the `Origin` header has to equal an entry of `ALLOWED_ORIGINS` exactly, otherwise the API answers 403. A missing origin is refused. The cookies that count are `lagoon_access`, `lagoon.session_token` and `__Secure-lagoon.session_token`. Safe methods, requests without a session cookie and requests with an `Authorization` header are not checked, since a cross-site page cannot set that header. This rule covers the procedures and the routes above. Better Auth additionally checks the origin on its own routes against its trusted origins, which are the same `ALLOWED_ORIGINS`. `SameSite=Lax` is a second layer.
+Cookies are sent automatically, so a request that changes data and carries a session cookie must come from an allowed origin ([`csrf.ts`](../apps/api/src/csrf.ts)): the `Origin` header has to equal an entry of `ALLOWED_ORIGINS` exactly, otherwise the API answers 403. A missing origin is refused. The cookies that count are `lagoon_access`, `lagoon.session_token` and `__Secure-lagoon.session_token`. Safe methods and requests without a session cookie are not checked; there is no other exception. This rule covers the procedures and the routes above. Better Auth additionally checks the origin on its own routes against its trusted origins, which are the same `ALLOWED_ORIGINS`. `SameSite=Lax` is a second layer.
 
 ## Rate limits
 

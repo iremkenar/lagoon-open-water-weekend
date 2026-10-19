@@ -10,14 +10,12 @@ interface CsrfRequest {
   method?: string | undefined;
   headers: {
     cookie?: string | undefined;
-    authorization?: string | undefined;
     origin?: string | undefined;
   };
 }
 
 export function violatesCsrfRule(request: CsrfRequest, allowedOrigins: readonly string[]): boolean {
   if (isSafeMethod(request.method)) return false;
-  if (request.headers.authorization !== undefined) return false;
   const { cookie } = request.headers;
   if (!carriesSessionCookie(cookie)) return false;
   const { origin } = request.headers;
