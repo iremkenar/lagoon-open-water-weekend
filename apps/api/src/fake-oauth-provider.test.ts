@@ -1,7 +1,12 @@
 import { createHash } from 'node:crypto';
+import { createServer } from 'node:http';
 import type { AddressInfo } from 'node:net';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
-import { createFakeOAuthProvider } from './fake-oauth-provider';
+import {
+  createFakeOAuthHandler,
+  createFakeOAuthProvider,
+  demoProviderPath,
+} from './fake-oauth-provider';
 
 const clientId = 'fake-client-id';
 const clientSecret = 'fake-client-secret';
@@ -112,5 +117,71 @@ describe('fake OAuth provider', () => {
     expect((await fetch(`${base}/grant?${query}`, { redirect: 'manual' })).status).toBe(400);
     const user = await fetch(`${base}/user`, { headers: { authorization: 'Bearer nope' } });
     expect(user.status).toBe(401);
+  });
+});
+
+describe('fake OAuth provider handler under a path prefix', () => {
+  const prefixed = createServer(
+    createFakeOAuthHandler({
+      clientId,
+      clientSecret,
+      logins: ['test-organizer', 'test-visitor'],
+      basePath: demoProviderPath,
+    }),
+  );
+  let prefixedBase = '';
+
+  beforeAll(async () => {
+    await new Promise<void>((resolve) => prefixed.listen(0, '127.0.0.1', resolve));
+    prefixedBase = `http://127.0.0.1:${(prefixed.address() as AddressInfo).port}`;
+  });
+
+  afterAll(async () => {
+    await new Promise<void>((resolve) => prefixed.close(() => resolve()));
+  });
+
+  it('uses a prefix that cannot be mistaken for a procedure or an auth path', () => {
+    expect(demoProviderPath).toBe('/demo-oauth');
+  });
+
+  it('serves the authorize page under the prefix with grant links under the prefix', async () => {
+    const response = await fetch(
+      `${prefixedBase}${demoProviderPath}/authorize?${authorizeQuery()}`,
+    );
+    expect(response.status).toBe(200);
+    const page = await response.text();
+    expect(page).toContain(`href="${demoProviderPath}/grant?`);
+    expect(page).not.toContain('href="/grant?');
+  });
+
+  it('answers 404 outside the prefix and for the bare prefix', async () => {
+    expect((await fetch(`${prefixedBase}/authorize?${authorizeQuery()}`)).status).toBe(404);
+    expect((await fetch(`${prefixedBase}${demoProviderPath}`)).status).toBe(404);
+    expect((await fetch(`${prefixedBase}${demoProviderPath}x/authorize`)).status).toBe(404);
+  });
+
+  it('completes the grant, token and user steps under the prefix', async () => {
+    const query = authorizeQuery();
+    query.set('login', 'test-organizer');
+    const granted = await fetch(`${prefixedBase}${demoProviderPath}/grant?${query}`, {
+      redirect: 'manual',
+    });
+    const code = new URL(granted.headers.get('location') ?? '').searchParams.get('code') ?? '';
+    const tokenResponse = await fetch(`${prefixedBase}${demoProviderPath}/token`, {
+      method: 'POST',
+      headers: { 'content-type': 'application/x-www-form-urlencoded' },
+      body: new URLSearchParams({
+        client_id: clientId,
+        client_secret: clientSecret,
+        code,
+        code_verifier: verifier,
+        redirect_uri: redirectUri,
+      }),
+    });
+    const { access_token: accessToken } = (await tokenResponse.json()) as { access_token: string };
+    const user = await fetch(`${prefixedBase}${demoProviderPath}/user`, {
+      headers: { authorization: `Bearer ${accessToken}` },
+    });
+    expect(await user.json()).toEqual({ login: 'test-organizer' });
   });
 });

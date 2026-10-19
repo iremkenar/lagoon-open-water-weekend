@@ -1,4 +1,4 @@
-import { createServer, type Server } from 'node:http';
+import { createServer, type RequestListener, type Server } from 'node:http';
 import { appRouter, type Store } from '@lagoon/shared';
 import { createHTTPHandler } from '@trpc/server/adapters/standalone';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -15,6 +15,11 @@ export interface RateLimitSetting {
   windowMs: number;
 }
 
+export interface DemoProviderMount {
+  basePath: string;
+  handler: RequestListener;
+}
+
 export interface ApiServerOptions {
   now?: Date | undefined;
   delayMs?: number | undefined;
@@ -24,11 +29,23 @@ export interface ApiServerOptions {
   auth?: Auth | undefined;
   organizerLogins?: readonly string[] | undefined;
   live?: Partial<LiveSettings> | undefined;
+  demoProvider?: DemoProviderMount | undefined;
   rateLimits?: { auth?: RateLimitSetting; mutation?: RateLimitSetting } | undefined;
 }
 
 const defaultAuthLimit: RateLimitSetting = { limit: 30, windowMs: 60_000 };
 const defaultMutationLimit: RateLimitSetting = { limit: 60, windowMs: 60_000 };
+
+const healthPath = '/healthz';
+
+function isUnder(basePath: string, url: string | undefined): boolean {
+  return new URL(url ?? '/', 'http://api.local').pathname.startsWith(`${basePath}/`);
+}
+
+function isHealthCheck(url: string | undefined, method: string | undefined): boolean {
+  if (method !== 'GET' && method !== 'HEAD') return false;
+  return new URL(url ?? '/', 'http://api.local').pathname === healthPath;
+}
 
 export function createApiServer(store: Store, options: ApiServerOptions = {}): Server {
   const { now, delayMs = 0, jwtSecret, trustProxy = false } = options;
@@ -70,6 +87,14 @@ export function createApiServer(store: Store, options: ApiServerOptions = {}): S
   }
 
   const server = createServer((req, res) => {
+    if (isHealthCheck(req.url, req.method)) {
+      res.writeHead(200, { 'content-type': 'text/plain' }).end('ok');
+      return;
+    }
+    if (options.demoProvider !== undefined && isUnder(options.demoProvider.basePath, req.url)) {
+      options.demoProvider.handler(req, res);
+      return;
+    }
     const limiter = limiterFor(req.url, req.method);
     const verdict = limiter?.take(clientKey(req, trustProxy));
     if (verdict !== undefined && !verdict.allowed) {

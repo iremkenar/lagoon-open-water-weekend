@@ -1,0 +1,52 @@
+services:
+  - type: web
+    name: lagoon-api
+    runtime: node
+    plan: free
+    buildCommand: npm ci --include=dev
+    startCommand: npm run start -w @lagoon/api
+    healthCheckPath: /healthz
+    autoDeployTrigger: commit
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION
+        value: '24'
+      - key: HOST
+        value: 0.0.0.0
+      - key: DATABASE_PATH
+        value: /tmp/lagoon.db
+      - key: TRUST_PROXY
+        value: '1'
+      - key: TEST_CONTROLS
+        value: '1'
+      - key: NOW
+        value: '2027-05-30T11:00:00+03:00'
+      - key: LIVE_MAX_CONNECTIONS
+        value: '50'
+      - key: LIVE_MAX_PER_CLIENT
+        value: '20'
+      - key: ORGANIZER_LOGINS
+        value: demo-organizer
+      - key: FAKE_OAUTH_LOGINS
+        value: demo-organizer,demo-visitor
+      - key: OAUTH_CLIENT_ID
+        value: demo-client-id
+      - key: JWT_SECRET
+        generateValue: true
+      - key: BETTER_AUTH_SECRET
+        generateValue: true
+      - key: OAUTH_CLIENT_SECRET
+        generateValue: true
+      - key: ALLOWED_ORIGINS
+        sync: false
+      - key: AUTH_BASE_URL
+        sync: false
+      - key: OAUTH_REDIRECT_URI
+        sync: false
+      - key: OAUTH_AUTHORIZE_URL
+        sync: false
+      - key: OAUTH_TOKEN_URL
+        sync: false
+      - key: OAUTH_USER_URL
+        sync: false

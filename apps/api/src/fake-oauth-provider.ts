@@ -1,11 +1,20 @@
 import { createHash, randomBytes, timingSafeEqual } from 'node:crypto';
-import { createServer, type IncomingMessage, type Server, type ServerResponse } from 'node:http';
+import {
+  createServer,
+  type IncomingMessage,
+  type RequestListener,
+  type Server,
+  type ServerResponse,
+} from 'node:http';
 
 export interface FakeOAuthProviderOptions {
   clientId: string;
   clientSecret: string;
   logins: readonly string[];
+  basePath?: string;
 }
+
+export const demoProviderPath = '/demo-oauth';
 
 interface IssuedCode {
   login: string;
@@ -41,8 +50,8 @@ async function readForm(request: IncomingMessage): Promise<URLSearchParams> {
   return new URLSearchParams(Buffer.concat(chunks).toString('utf8'));
 }
 
-export function createFakeOAuthProvider(options: FakeOAuthProviderOptions): Server {
-  const { clientId, clientSecret, logins } = options;
+export function createFakeOAuthHandler(options: FakeOAuthProviderOptions): RequestListener {
+  const { clientId, clientSecret, logins, basePath = '' } = options;
   const codes = new Map<string, IssuedCode>();
   const tokens = new Map<string, string>();
 
@@ -61,7 +70,7 @@ export function createFakeOAuthProvider(options: FakeOAuthProviderOptions): Serv
     const links = logins.map((login) => {
       const next = new URLSearchParams(query);
       next.set('login', login);
-      const href = escapeHtml(`/grant?${next}`);
+      const href = escapeHtml(`${basePath}/grant?${next}`);
       return `<li><a href="${href}">Sign in as ${escapeHtml(login)}</a></li>`;
     });
     return reply(
@@ -123,8 +132,13 @@ export function createFakeOAuthProvider(options: FakeOAuthProviderOptions): Serv
     return replyJson(response, 200, { login });
   }
 
-  return createServer((request, response) => {
-    const { pathname, searchParams } = new URL(request.url ?? '/', 'http://provider.local');
+  return (request, response) => {
+    const { pathname: fullPath, searchParams } = new URL(
+      request.url ?? '/',
+      'http://provider.local',
+    );
+    if (!fullPath.startsWith(`${basePath}/`)) return reply(response, 404, 'Not found');
+    const pathname = fullPath.slice(basePath.length);
     if (request.method === 'GET' && pathname === '/authorize')
       return authorizePage(searchParams, response);
     if (request.method === 'GET' && pathname === '/grant') return grant(searchParams, response);
@@ -134,5 +148,9 @@ export function createFakeOAuthProvider(options: FakeOAuthProviderOptions): Serv
     }
     if (request.method === 'GET' && pathname === '/user') return user(request, response);
     return reply(response, 404, 'Not found');
-  });
+  };
+}
+
+export function createFakeOAuthProvider(options: FakeOAuthProviderOptions): Server {
+  return createServer(createFakeOAuthHandler(options));
 }

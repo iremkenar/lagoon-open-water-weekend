@@ -1,5 +1,6 @@
 import { readConfig, requireJwtSecret, type ListenConfig } from './config';
 import { createAuth } from './better-auth';
+import { createFakeOAuthHandler, demoProviderPath } from './fake-oauth-provider';
 import { openDatabase, type AppDatabase } from './db/open';
 import { seedDatabase } from './db/seed-database';
 import { createApiServer } from './server';
@@ -36,7 +37,7 @@ try {
 
 const { host, port } = config;
 
-const { oauth, authSecret, authBaseUrl, ...serverConfig } = config;
+const { oauth, authSecret, authBaseUrl, demoProviderLogins, ...serverConfig } = config;
 const auth =
   oauth !== undefined && authSecret !== undefined && authBaseUrl !== undefined
     ? createAuth({
@@ -48,9 +49,23 @@ const auth =
       })
     : undefined;
 
+const demoProvider =
+  oauth !== undefined && demoProviderLogins !== undefined
+    ? {
+        basePath: demoProviderPath,
+        handler: createFakeOAuthHandler({
+          clientId: oauth.clientId,
+          clientSecret: oauth.clientSecret,
+          logins: demoProviderLogins,
+          basePath: demoProviderPath,
+        }),
+      }
+    : undefined;
+
 createApiServer(createStore(db), {
   ...serverConfig,
   auth,
+  demoProvider,
   organizerLogins: oauth?.organizerLogins,
 }).listen(port, host, () => {
   console.log(`api listening on http://${host}:${port}`);

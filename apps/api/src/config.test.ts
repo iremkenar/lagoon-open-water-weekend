@@ -20,6 +20,7 @@ import {
   parseAuthSecret,
   parseAuthBaseUrl,
   parseTrustProxy,
+  parseDemoProviderLogins,
 } from './config';
 
 describe('parsePort', () => {
@@ -485,5 +486,49 @@ describe('parseDatabasePath', () => {
 
   it('is read by readConfig', () => {
     expect(readConfig({ DATABASE_PATH: ':memory:' }).databasePath).toBe(':memory:');
+  });
+});
+
+describe('parseDemoProviderLogins', () => {
+  it('is empty when unset or empty', () => {
+    expect(parseDemoProviderLogins(undefined)).toEqual([]);
+    expect(parseDemoProviderLogins('')).toEqual([]);
+    expect(parseDemoProviderLogins(' , ')).toEqual([]);
+  });
+
+  it('splits a comma separated list and trims each login', () => {
+    expect(parseDemoProviderLogins('demo-organizer, demo-visitor')).toEqual([
+      'demo-organizer',
+      'demo-visitor',
+    ]);
+  });
+});
+
+describe('demo provider settings in readConfig', () => {
+  const signIn = {
+    OAUTH_AUTHORIZE_URL: 'https://api.example/demo-oauth/authorize',
+    OAUTH_TOKEN_URL: 'https://api.example/demo-oauth/token',
+    OAUTH_USER_URL: 'https://api.example/demo-oauth/user',
+    OAUTH_CLIENT_ID: 'fake-client-id',
+    OAUTH_CLIENT_SECRET: 'fake-client-secret',
+    OAUTH_REDIRECT_URI: 'https://cms.example/auth/callback/provider',
+    BETTER_AUTH_SECRET: 'a'.repeat(32),
+    AUTH_BASE_URL: 'https://cms.example',
+  };
+
+  it('carries the logins when a provider is configured', () => {
+    const config = readConfig({ ...signIn, FAKE_OAUTH_LOGINS: 'demo-organizer,demo-visitor' });
+    expect(config.demoProviderLogins).toEqual(['demo-organizer', 'demo-visitor']);
+  });
+
+  it('leaves them out when the setting is unset or empty', () => {
+    expect('demoProviderLogins' in readConfig(signIn)).toBe(false);
+    expect('demoProviderLogins' in readConfig({ ...signIn, FAKE_OAUTH_LOGINS: '' })).toBe(false);
+  });
+
+  it('refuses the logins without the sign-in settings', () => {
+    expect(() => readConfig({ FAKE_OAUTH_LOGINS: 'demo-organizer' })).toThrow(
+      'FAKE_OAUTH_LOGINS needs the OAUTH_* settings',
+    );
   });
 });

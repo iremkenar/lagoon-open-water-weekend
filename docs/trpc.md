@@ -44,7 +44,7 @@ npm install
 npm run demo
 ```
 
-This starts the API (4000), the public site (3000) and the CMS (3001) together, with a local fake sign-in provider and demonstration-only values ([security](security.md)). `npm run dev` alone needs `JWT_SECRET` in the environment. The first load of each Next.js page is slower because it compiles on demand. Port 3000, 3001 or 4000 being in use by another process makes `npm run dev` stop, so free it first.
+This starts the API (4000), the public site (3000) and the CMS (3001) together, with the API serving a local fake sign-in provider and demonstration-only values ([security](security.md)). `npm run dev` alone needs `JWT_SECRET` in the environment. The first load of each Next.js page is slower because it compiles on demand. Port 3000, 3001 or 4000 being in use by another process makes `npm run dev` stop, so free it first.
 
 Try the API directly:
 
@@ -53,7 +53,7 @@ curl 'http://localhost:4000/schedule.list?input=%7B%22day%22%3A%22sunday%22%7D'
 curl 'http://localhost:4000/results.list?input=%7B%22courseId%22%3A%223km%22%2C%22status%22%3A%22DNS%22%7D'
 ```
 
-The first returns the Sunday sessions. The second returns an empty list with the real clock, because results stay hidden until the course has started; start the API with `TEST_CONTROLS=1 NOW=2027-05-30T11:00:00+03:00` and it returns one 3 km result with status `DNS`. `curl http://localhost:4000/event.get` returns the event with its key dates. An invalid status, for example `"LOST"`, returns HTTP 400.
+The first returns the Sunday sessions. The second returns an empty list with the real clock, because results stay hidden until the course has started; start the API with `TEST_CONTROLS=1 NOW=2027-05-30T11:00:00+03:00` and it returns one 3 km result with status `DNS`. `curl http://localhost:4000/event.get` returns the event with its key dates. `GET /healthz` answers `200 ok` without touching the database, the clock delay or the rate limits, for a platform health check. An invalid status, for example `"LOST"`, returns HTTP 400.
 
 ### Configuring the API
 
@@ -65,8 +65,9 @@ The first returns the Sunday sessions. The second returns an empty list with the
 | `JWT_SECRET` | `apps/api` | none | Signs the access tokens. At least 32 characters. The API refuses to start without it. |
 | `ALLOWED_ORIGINS` | `apps/api` | none | Comma-separated origins allowed to send cookie requests that change data, such as the CMS origin. |
 | `DATABASE_PATH` | `apps/api` | `data/lagoon.db` | The SQLite file, or `:memory:` for a database that lives as long as the process ([database](database.md#where-the-file-lives)). |
-| `TRUST_PROXY` | `apps/api` | unset | Set to `1` to read the client address and the protocol from the CMS proxy headers. |
+| `TRUST_PROXY` | `apps/api` | unset | Set to `1` to read the client address and the protocol from the CMS proxy headers. A request that does not come through the CMS proxy has no such address and is counted under the address of the connection ([security](security.md#limitations)). |
 | `OAUTH_*`, `ORGANIZER_LOGINS`, `BETTER_AUTH_SECRET`, `AUTH_BASE_URL` | `apps/api` | unset | The OAuth provider, the organizer allowlist, the Better Auth secret (at least 32 characters) and the CMS origin, all set together ([security](security.md)).
+| `FAKE_OAUTH_LOGINS` | `apps/api` | unset | Comma-separated logins. When set, the API also serves the fake sign-in provider under `/demo-oauth/` (`authorize`, `grant`, `token`, `user`). Needs the `OAUTH_*` settings, whose URLs then point at this path. For demonstrations only ([security](security.md)). |
 | `TEST_CONTROLS` | `apps/api` | unset | Set to `1` to allow `NOW` and `TEST_API_DELAY_MS`. Any other value except `0` or empty is an error ([decision 0017](decisions/0017-test-controls-behind-test-controls-1.md)). |
 | `NOW` | `apps/api` | the real clock | A date and time with a UTC offset, such as `2027-05-30T09:30:00+03:00`. Fixes the clock that the course status uses. Needs `TEST_CONTROLS=1`. |
 | `TEST_API_DELAY_MS` | `apps/api` | `0` | Delays every response by up to 10 000 ms, to see loading states. Needs `TEST_CONTROLS=1`. |
@@ -99,8 +100,8 @@ Further tests added with the public pages: the router tests cover `event.get`, `
 
 Measured results (2026-10-19, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
-- 123 test files, 1582 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 173 files): statements 93.98% (1984/2111), branches 90.12% (1132/1256), functions 92.98% (583/627), lines 94.48% (1764/1867).
+- 124 test files, 1608 tests, all passing, no type errors.
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 173 files): statements 93.95% (2004/2133), branches 89.88% (1155/1285), functions 92.87% (587/632), lines 94.48% (1783/1887).
 - Files with executable lines and none covered: sixteen, listed in [testing](testing.md#measured-results). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
 - The remaining gaps in the domain code are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch in `non-finishers.ts`, which is never reached because finished results are filtered out first.
 
