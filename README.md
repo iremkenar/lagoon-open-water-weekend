@@ -4,7 +4,13 @@ A demonstration of a fictional open-water swim race weekend at Ölüdeniz, built
 
 ![The home page of the public site](docs/media/home.png)
 
-There is no hosted version. More screenshots of the app, including the default, dark and high-contrast themes at 360 and 1280 px, and the demo screens, are in [docs/media](docs/media).
+- Website: https://lagoon-open-water-weekend.vercel.app/en
+- CMS: https://lagoon-cms.vercel.app/editor (sign in as `demo-organizer`)
+- API: https://lagoon-api-rtc1.onrender.com
+
+The hosted copy is the demo setup: a fake sign-in provider, a pinned clock, a database that is reseeded on every start, and editing open to anyone. The free API sleeps when idle and takes about a minute to wake ([hosting](docs/hosting.md)).
+
+More screenshots of the app, including the default, dark and high-contrast themes at 360 and 1280 px, and the demo screens, are in [docs/media](docs/media).
 
 ## Technologies
 
@@ -15,6 +21,7 @@ There is no hosted version. More screenshots of the app, including the default, 
 - `ws` for the WebSocket server, Better Auth 1.7 for organizer sign-in (the OAuth 2.0 authorization code flow with `state` and PKCE) and sessions, `jose` for the short-lived access token
 - PWA: web app manifest, hand-written service worker, offline banner
 - `@lagoon/shared` (`packages/shared`): the domain logic and schemas, store types, live message types and tRPC routers that the API and both apps use
+- Vercel (the two Next.js apps) and Render (the API), both on free tiers
 - Vitest 5 and Testing Library, Playwright 1.64; Prettier and ESLint
 
 ## Tests
@@ -32,7 +39,7 @@ A single Lighthouse run of the English home page on a production build scored 96
 - [UI foundation](docs/ui-foundation.md), [accessibility](docs/accessibility.md) and [photos](docs/images.md)
 - [Public pages](docs/public-pages.md), [server rendering](docs/server-rendering.md), [results and start lists](docs/results-and-start-lists.md) and [course maps](docs/course-maps.md)
 - [Realtime demo race](docs/realtime.md), [offline use](docs/pwa.md), [state management](docs/state-management.md) and [security](docs/security.md)
-- [Testing](docs/testing.md) and [continuous integration](docs/ci.md)
+- [Testing](docs/testing.md), [continuous integration](docs/ci.md) and [hosting](docs/hosting.md)
 
 ## Demo
 

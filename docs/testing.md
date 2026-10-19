@@ -79,6 +79,7 @@ With indexing off, which is the default, every page carries `noindex`, so the SE
 ## Limitations and known gaps
 
 - Chromium only, so there is no cross-browser coverage.
+- The Lighthouse run above is on a local production build. A run against the hosted website has not been done.
 - Coverage is a measure of lines run, not of rules checked. Several folders are well below the total, for example `apps/web/src/i18n` and the CMS, and the files at 0% are listed under measured results.
 - There is no load test of the API or the WebSocket server and no latency measurement. The realtime piece skipped them by decision ([realtime](realtime.md)).
 - The browser tests cannot show how search engines or social platforms treat a page. They check what the server sends.
