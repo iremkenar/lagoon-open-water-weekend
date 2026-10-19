@@ -15,7 +15,7 @@ The API held its data in arrays that were copied from the seed when the store wa
 ## Decision
 Use `better-sqlite3` 13.0.3, `drizzle-orm` 0.45.3 and, for generating migrations, `drizzle-kit` 0.31.11, with `@types/better-sqlite3` 9.6.0. All are pinned to an exact version at least two weeks old. The newer `drizzle-orm` 0.45.4 was eight days old when this was decided.
 
-- **Driver check.** `better-sqlite3` 13.0.3 ships compiled binaries for Linux, macOS and Windows inside its npm package, with no install script and no download. On the development machine (Node 24.13.0, macOS) an in-memory database opened and a Drizzle query returned the SQLite version 3.53.4. The Linux binary was not loaded here.
+- **Driver check.** `better-sqlite3` 13.0.3 ships compiled binaries for Linux, macOS and Windows inside its npm package, with no install script and no download. On the development machine (Node 24.13.0, macOS) an in-memory database opened and a Drizzle query returned the SQLite version 3.53.4. Checks on Node 22 and Node 24 passed in CI with `better-sqlite3` on the SQLite pull request.
 - **Migrations.** The SQL is generated from the schema and committed. The API applies missing files when it opens a database. `drizzle-kit push` is not used: it leaves no history and cannot run at start.
 - **Seeding.** The seed is inserted only into a database without an event, in one transaction, after the session times are checked.
 - **Environments.** `DATABASE_PATH` names the file (default `data/lagoon.db`). The demo deletes its file on every start, and the browser tests and unit tests use `:memory:`.
