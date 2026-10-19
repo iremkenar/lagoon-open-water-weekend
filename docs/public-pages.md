@@ -89,7 +89,7 @@ The numbers for the whole project (test files, tests, coverage, the browser suit
 ## Limitations and known gaps
 
 - There are no Info or News pages and no "Now and next" strip.
-- The data is in a SQLite database and the seed is synthetic. There are no mutations, so the CMS cannot change a course, a session or a key date.
+- The data is in a SQLite database and the seed is synthetic. The editor has two mutations, one for entrants and one for results. The CMS cannot change a course, a session or a key date.
 - On the 404 page for an unknown course the navigation still marks "Courses" as current in the server-sent HTML, and clears it after hydration.
 - The theme buttons are not handled for forced-colours mode, where a pressed button differs from an unpressed one only by `aria-pressed`. This was not checked in a browser.
 - The 44 px hit area of the theme buttons and language links is an invisible extension measured in pixels, while the size and gap are in `rem`. Below a 16 px root font size the area shrinks under 44 px.
