@@ -13,7 +13,7 @@ One line for each record, grouped by topic. [0000](0000-template.md) is the temp
 ## API and architecture
 
 - [0003 How apps consume the router](0003-router-consumption.md)
-- [0004 A separate API app that owns the data](0004-api-app-topology.md)
+- [0004 A separate API app that owns the data](0004-api-app-topology.md) (amended by 0036: the data is in SQLite, not in memory)
 - [0005 API style for the browser-facing API](0005-api-style.md)
 - [0020 One getEvent call per request](0020-one-api-call-per-request.md)
 
