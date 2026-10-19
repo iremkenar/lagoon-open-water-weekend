@@ -4,7 +4,7 @@ import { expectNoAccessibilityViolations } from './helpers';
 
 async function signInAs(page: Page, login: string) {
   await page.goto('/editor');
-  await page.getByRole('link', { name: 'Sign in', exact: true }).click();
+  await page.getByRole('button', { name: 'Sign in', exact: true }).click();
   await page.getByRole('link', { name: `Sign in as ${login}` }).click();
 }
 
@@ -19,9 +19,10 @@ const nonceIn = (policy: string) => /'nonce-([^']+)'/.exec(policy)?.[1];
 
 test('the organizer signs in, saves an edit, keeps the session over a reload and signs out', async ({
   page,
+  context,
 }) => {
   await page.goto('/editor');
-  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
   await expect(page.getByLabel(/token/i)).toHaveCount(0);
 
   await signInAs(page, fakeOAuth.organizer);
@@ -39,12 +40,18 @@ test('the organizer signs in, saves an edit, keeps the session over a reload and
   expect(await page.evaluate(() => window.localStorage.length + window.sessionStorage.length)).toBe(
     0,
   );
-  expect(await page.evaluate(() => document.cookie)).not.toContain('lagoon_');
+  expect(await page.evaluate(() => document.cookie)).not.toContain('lagoon');
+  const held = (await context.cookies()).filter((cookie) => cookie.name.startsWith('lagoon'));
+  expect(held.map((cookie) => cookie.name).sort()).toEqual(
+    expect.arrayContaining(['lagoon.session_token', 'lagoon_access']),
+  );
+  expect(held.every((cookie) => cookie.httpOnly)).toBe(true);
 
   await page.getByRole('button', { name: 'Sign out' }).click();
-  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
+  expect((await context.cookies()).map((cookie) => cookie.name)).not.toContain('lagoon_access');
   await page.reload();
-  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
 });
 
 test('the signed-in editor has no accessibility violations', async ({ page }) => {
@@ -59,10 +66,10 @@ test('a login that is not on the organizer list is turned away', async ({ page, 
   await expect(page.getByRole('alert').filter({ hasText: /\S/ })).toHaveText(
     'This account is not on the organizer list.',
   );
-  await expect(page.getByRole('link', { name: 'Sign in', exact: true })).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Sign in', exact: true })).toBeVisible();
   const names = (await context.cookies()).map((cookie) => cookie.name);
   expect(names).not.toContain('lagoon_access');
-  expect(names).not.toContain('lagoon_refresh');
+  expect(names).not.toContain('lagoon.session_token');
 });
 
 test('a mutation from another origin is refused even with a valid session cookie', async ({

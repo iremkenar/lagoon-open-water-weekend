@@ -13,6 +13,8 @@ const databasePath = join(import.meta.dirname, '..', 'apps', 'api', 'data', 'dem
 const demoEnvironment = {
   DATABASE_PATH: databasePath,
   JWT_SECRET: 'demo-only-secret-never-use-in-production',
+  BETTER_AUTH_SECRET: 'demo-only-auth-secret-never-use-in-production',
+  AUTH_BASE_URL: cmsUrl,
   OAUTH_CLIENT_ID: 'demo-client-id',
   OAUTH_CLIENT_SECRET: 'demo-client-secret',
   ORGANIZER_LOGINS: 'demo-organizer',
@@ -21,7 +23,7 @@ const demoEnvironment = {
   OAUTH_AUTHORIZE_URL: `${providerUrl}/authorize`,
   OAUTH_TOKEN_URL: `${providerUrl}/token`,
   OAUTH_USER_URL: `${providerUrl}/user`,
-  OAUTH_REDIRECT_URI: `${cmsUrl}/auth/callback`,
+  OAUTH_REDIRECT_URI: `${cmsUrl}/auth/callback/provider`,
   ALLOWED_ORIGINS: `${webUrl},${cmsUrl}`,
   TEST_CONTROLS: '1',
   NOW: '2027-05-30T11:00:00+03:00',
