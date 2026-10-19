@@ -1,11 +1,6 @@
 import { SignJWT } from 'jose';
 import { describe, expect, it } from 'vitest';
-import {
-  accessLifetimeSeconds,
-  createTokenService,
-  refreshLifetimeSeconds,
-  type TokenService,
-} from './tokens';
+import { accessLifetimeSeconds, createTokenService, type TokenService } from './tokens';
 
 const secret = 'fake-test-secret-fake-test-secret';
 const organizer = { login: 'test-organizer', role: 'organizer' } as const;
@@ -19,9 +14,8 @@ function serviceAt(offsetSeconds: { value: number }, key = secret): TokenService
 }
 
 describe('token lifetimes', () => {
-  it('lasts 10 minutes for an access token and 7 days for a refresh token', () => {
+  it('lasts 10 minutes for an access token', () => {
     expect(accessLifetimeSeconds).toBe(600);
-    expect(refreshLifetimeSeconds).toBe(7 * 24 * 60 * 60);
   });
 });
 
@@ -48,9 +42,15 @@ describe('access tokens', () => {
     expect(await serviceAt({ value: 0 }).verifyAccess(token)).toBeNull();
   });
 
-  it('is refused when it is a refresh token', async () => {
-    const tokens = serviceAt({ value: 0 });
-    expect(await tokens.verifyAccess(await tokens.issueRefresh(organizer))).toBeNull();
+  it('is refused when it is marked for another use', async () => {
+    const forged = await new SignJWT({ role: 'organizer', use: 'refresh' })
+      .setProtectedHeader({ alg: 'HS256' })
+      .setSubject('test-organizer')
+      .setIssuer('lagoon-api')
+      .setIssuedAt(Math.floor(start / 1000))
+      .setExpirationTime(Math.floor(start / 1000) + 600)
+      .sign(new TextEncoder().encode(secret));
+    expect(await serviceAt({ value: 0 }).verifyAccess(forged)).toBeNull();
   });
 
   it('is refused when signed with another algorithm', async () => {
@@ -79,49 +79,5 @@ describe('access tokens', () => {
     const tokens = serviceAt({ value: 0 });
     expect(await tokens.verifyAccess('')).toBeNull();
     expect(await tokens.verifyAccess('not.a.token')).toBeNull();
-  });
-});
-
-describe('refresh tokens', () => {
-  it('rotates into a new pair that carries the same session', async () => {
-    const tokens = serviceAt({ value: 0 });
-    const rotated = await tokens.rotate(await tokens.issueRefresh(organizer));
-    expect(rotated?.session).toEqual(organizer);
-    expect(await tokens.verifyAccess(rotated?.access ?? '')).toEqual(organizer);
-    expect(await tokens.rotate(rotated?.refresh ?? '')).not.toBeNull();
-  });
-
-  it('can be used once only', async () => {
-    const tokens = serviceAt({ value: 0 });
-    const refresh = await tokens.issueRefresh(organizer);
-    expect(await tokens.rotate(refresh)).not.toBeNull();
-    expect(await tokens.rotate(refresh)).toBeNull();
-  });
-
-  it('is accepted just before 7 days and refused after', async () => {
-    const clock = { value: 0 };
-    const tokens = serviceAt(clock);
-    const early = await tokens.issueRefresh(organizer);
-    const late = await tokens.issueRefresh(organizer);
-    clock.value = refreshLifetimeSeconds - 1;
-    expect(await tokens.rotate(early)).not.toBeNull();
-    clock.value = refreshLifetimeSeconds + 1;
-    expect(await tokens.rotate(late)).toBeNull();
-  });
-
-  it('is refused when it is an access token', async () => {
-    const tokens = serviceAt({ value: 0 });
-    expect(await tokens.rotate(await tokens.issueAccess(organizer))).toBeNull();
-  });
-
-  it('is refused after it was revoked', async () => {
-    const tokens = serviceAt({ value: 0 });
-    const refresh = await tokens.issueRefresh(organizer);
-    await tokens.revoke(refresh);
-    expect(await tokens.rotate(refresh)).toBeNull();
-  });
-
-  it('ignores a revoke of something that is not a token', async () => {
-    await expect(serviceAt({ value: 0 }).revoke('garbage')).resolves.toBeUndefined();
   });
 });

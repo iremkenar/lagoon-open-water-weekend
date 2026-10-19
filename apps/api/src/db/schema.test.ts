@@ -13,22 +13,80 @@ function tablesOf(db: ReturnType<typeof createTestDatabase>): string[] {
 }
 
 describe('schema tables', () => {
-  it('holds the event, courses, schedule, entrants, results and untimed finishers', () => {
+  it('holds the event data and the authentication tables', () => {
     expect(tablesOf(createTestDatabase())).toEqual([
+      'account',
       'courses',
       'entrants',
       'event',
       'results',
       'schedule_sessions',
+      'session',
       'untimed_finishers',
+      'user',
+      'verification',
     ]);
   });
 
-  it('leaves the names that an authentication library uses free', () => {
-    const names = tablesOf(createTestDatabase());
-    for (const reserved of ['user', 'session', 'account', 'verification']) {
-      expect(names).not.toContain(reserved);
-    }
+  it('keeps one account per provider identity and one session per token', () => {
+    const db = createTestDatabase();
+    const run = (sql: string, ...values: unknown[]) => db.$client.prepare(sql).run(...values);
+    run(
+      'insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, 0, 0, 0)',
+      'u1',
+      'one',
+      'one@users.invalid',
+    );
+    run(
+      'insert into session (id, expires_at, token, created_at, updated_at, user_id) values (?, 1, ?, 0, 0, ?)',
+      's1',
+      'token',
+      'u1',
+    );
+    expect(() =>
+      run(
+        'insert into session (id, expires_at, token, created_at, updated_at, user_id) values (?, 1, ?, 0, 0, ?)',
+        's2',
+        'token',
+        'u1',
+      ),
+    ).toThrow(/UNIQUE constraint failed/);
+    expect(() =>
+      run(
+        'insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, 0, 0, 0)',
+        'u2',
+        'two',
+        'one@users.invalid',
+      ),
+    ).toThrow(/UNIQUE constraint failed/);
+  });
+
+  it('removes sessions and accounts with their user', () => {
+    const db = createTestDatabase();
+    const run = (sql: string, ...values: unknown[]) => db.$client.prepare(sql).run(...values);
+    run(
+      'insert into user (id, name, email, email_verified, created_at, updated_at) values (?, ?, ?, 0, 0, 0)',
+      'u1',
+      'one',
+      'one@users.invalid',
+    );
+    run(
+      'insert into session (id, expires_at, token, created_at, updated_at, user_id) values (?, 1, ?, 0, 0, ?)',
+      's1',
+      'token',
+      'u1',
+    );
+    run(
+      'insert into account (id, account_id, provider_id, user_id, created_at, updated_at) values (?, ?, ?, ?, 0, 0)',
+      'a1',
+      'one',
+      'fake',
+      'u1',
+    );
+    run('delete from user where id = ?', 'u1');
+    const left = (table: string) =>
+      (db.$client.prepare(`select count(*) as n from ${table}`).get() as { n: number }).n;
+    expect(left('session') + left('account')).toBe(0);
   });
 });
 

@@ -2,7 +2,7 @@ export const defaultApiUrl = 'http://127.0.0.1:4000';
 
 const procedurePath = /^[A-Za-z0-9_,-]+(?:\.[A-Za-z0-9_,-]+)*$/;
 const forwardedHeaders = ['content-type', 'authorization', 'cookie', 'origin', 'x-forwarded-proto'];
-const authActions = ['login', 'callback', 'refresh', 'logout', 'session'];
+const authPaths = ['session', 'access', 'logout', 'sign-in/social', 'callback/provider', 'error'];
 const bodylessStatuses = [204, 205, 304];
 const clientAddressHeader = 'x-client-address';
 
@@ -21,12 +21,13 @@ export async function forwardToApi(
 
 export async function forwardAuthToApi(
   request: Request,
-  action: string,
+  segments: readonly string[],
   apiUrl: string,
   send: typeof fetch = fetch,
 ): Promise<Response> {
-  if (!authActions.includes(action)) return new Response('Unknown API path', { status: 400 });
-  return forward(request, `/auth/${action}`, apiUrl, send);
+  const path = segments.join('/');
+  if (!authPaths.includes(path)) return new Response('Unknown API path', { status: 400 });
+  return forward(request, `/auth/${path}`, apiUrl, send);
 }
 
 async function forward(

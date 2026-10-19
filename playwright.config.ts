@@ -1,5 +1,12 @@
 import { defineConfig, devices } from '@playwright/test';
-import { earlyClock, eventClock, fakeJwtSecret, fakeOAuth, ports } from './e2e/constants';
+import {
+  earlyClock,
+  eventClock,
+  fakeAuthSecret,
+  fakeJwtSecret,
+  fakeOAuth,
+  ports,
+} from './e2e/constants';
 
 const webPort = ports.web;
 const cmsPort = ports.cms;
@@ -85,6 +92,8 @@ export default defineConfig({
         PORT: String(ports.editorApi),
         DATABASE_PATH: ':memory:',
         JWT_SECRET: fakeJwtSecret,
+        BETTER_AUTH_SECRET: fakeAuthSecret,
+        AUTH_BASE_URL: cmsUrl,
         ALLOWED_ORIGINS: cmsUrl,
         ORGANIZER_LOGINS: fakeOAuth.organizer,
         OAUTH_AUTHORIZE_URL: `${providerUrl}/authorize`,
@@ -92,7 +101,7 @@ export default defineConfig({
         OAUTH_USER_URL: `${providerUrl}/user`,
         OAUTH_CLIENT_ID: fakeOAuth.clientId,
         OAUTH_CLIENT_SECRET: fakeOAuth.clientSecret,
-        OAUTH_REDIRECT_URI: `${cmsUrl}/auth/callback`,
+        OAUTH_REDIRECT_URI: `${cmsUrl}/auth/callback/provider`,
       },
       reuseExistingServer: false,
       timeout: 60_000,

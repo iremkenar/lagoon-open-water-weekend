@@ -5,6 +5,7 @@ import { createApiServer, type ApiServerOptions } from './server';
 import { createTestDatabase } from './db/test-database.test-helper';
 import { createStore } from './store';
 import { createTokenService } from './tokens';
+import { siteOrigin, startAuthFixture, type AuthFixture } from './auth-fixture.test-helper';
 
 const secret = 'fake-test-secret-fake-test-secret';
 const cmsOrigin = 'http://localhost:3001';
@@ -31,10 +32,6 @@ afterEach(async () => {
 
 async function accessCookie(role: 'organizer' | 'timing-operator' | 'marshal' | 'swimmer') {
   return `lagoon_access=${await tokens.issueAccess({ login: 'test-login', role })}`;
-}
-
-async function refreshCookie() {
-  return `lagoon_refresh=${await tokens.issueRefresh({ login: 'test-login', role: 'organizer' })}`;
 }
 
 function post(url: string, headers: Record<string, string>, body = '{}') {
@@ -111,9 +108,9 @@ describe('origin rule over HTTP', () => {
 describe('rate limits over HTTP', () => {
   it('answers 429 with Retry-After once the auth limit is used up', async () => {
     const url = await start({ rateLimits: { auth: { limit: 2, windowMs: 60_000 } } });
-    expect((await fetch(`${url}/auth/login`)).status).toBe(503);
-    expect((await fetch(`${url}/auth/login`)).status).toBe(503);
-    const limited = await fetch(`${url}/auth/login`);
+    expect((await fetch(`${url}/auth/ok`)).status).toBe(503);
+    expect((await fetch(`${url}/auth/ok`)).status).toBe(503);
+    const limited = await fetch(`${url}/auth/ok`);
     expect(limited.status).toBe(429);
     expect(Number(limited.headers.get('retry-after'))).toBeGreaterThan(0);
   });
@@ -129,19 +126,19 @@ describe('rate limits over HTTP', () => {
   it('counts by socket address and ignores the forwarded address unless the proxy is trusted', async () => {
     const options = { rateLimits: { auth: { limit: 1, windowMs: 60_000 } } };
     const untrusted = await start(options);
-    await fetch(`${untrusted}/auth/login`, { headers: { 'x-client-address': '198.51.100.1' } });
-    const second = await fetch(`${untrusted}/auth/login`, {
+    await fetch(`${untrusted}/auth/ok`, { headers: { 'x-client-address': '198.51.100.1' } });
+    const second = await fetch(`${untrusted}/auth/ok`, {
       headers: { 'x-client-address': '198.51.100.2' },
     });
     expect(second.status).toBe(429);
 
     const trusted = await start({ ...options, trustProxy: true });
-    await fetch(`${trusted}/auth/login`, { headers: { 'x-client-address': '198.51.100.1' } });
-    const other = await fetch(`${trusted}/auth/login`, {
+    await fetch(`${trusted}/auth/ok`, { headers: { 'x-client-address': '198.51.100.1' } });
+    const other = await fetch(`${trusted}/auth/ok`, {
       headers: { 'x-client-address': '198.51.100.2' },
     });
     expect(other.status).toBe(503);
-    const same = await fetch(`${trusted}/auth/login`, {
+    const same = await fetch(`${trusted}/auth/ok`, {
       headers: { 'x-client-address': '198.51.100.1' },
     });
     expect(same.status).toBe(429);
@@ -149,6 +146,18 @@ describe('rate limits over HTTP', () => {
 });
 
 describe('auth routes', () => {
+  const fixtures: AuthFixture[] = [];
+  async function fixture(options: Parameters<typeof startAuthFixture>[0] = {}) {
+    const started = await startAuthFixture(options);
+    fixtures.push(started);
+    return started;
+  }
+  afterEach(async () => {
+    await Promise.all(fixtures.splice(0).map((started) => started.close()));
+  });
+
+  const accessFrom = (response: Response) => response.headers.getSetCookie()[0] ?? '';
+
   it('reports the signed-in session and 401 without one', async () => {
     const url = await start();
     const signedIn = await fetch(`${url}/auth/session`, {
@@ -159,73 +168,78 @@ describe('auth routes', () => {
     expect((await fetch(`${url}/auth/session`)).status).toBe(401);
   });
 
-  it('rotates the refresh token into new cookies and refuses the old one afterwards', async () => {
-    const url = await start();
-    const cookie = await refreshCookie();
-    const headers = { cookie, origin: cmsOrigin };
+  it('mints a ten-minute access cookie for a Better Auth session of an organizer', async () => {
+    const { url, signIn } = await fixture();
+    const session = await signIn('Test-Organizer');
 
-    const first = await post(`${url}/auth/refresh`, headers);
-    expect(first.status).toBe(200);
-    expect(await first.json()).toEqual({ login: 'test-login', role: 'organizer' });
-    const setCookies = first.headers.getSetCookie();
-    expect(setCookies).toHaveLength(2);
-    expect(setCookies[0]).toMatch(/^lagoon_access=[\w-]+\.[\w-]+\.[\w-]+; .*HttpOnly/);
-    expect(setCookies[1]).toMatch(/^lagoon_refresh=.*Path=\/auth/);
+    const response = await post(`${url}/auth/access`, { cookie: session, origin: siteOrigin });
+    expect(response.status).toBe(200);
+    expect(await response.json()).toEqual({ login: 'Test-Organizer', role: 'organizer' });
+    const cookie = accessFrom(response);
+    expect(cookie).toMatch(/^lagoon_access=[\w-]+\.[\w-]+\.[\w-]+; /);
+    expect(cookie).toContain('Max-Age=600');
+    expect(cookie).toContain('HttpOnly');
+    expect(cookie).toContain('SameSite=Lax');
 
-    const replay = await post(`${url}/auth/refresh`, headers);
-    expect(replay.status).toBe(401);
-    expect(replay.headers.getSetCookie().every((c) => c.includes('Max-Age=0'))).toBe(true);
+    const listed = await fetch(`${url}/editor.entrants`, {
+      headers: { cookie: cookie.split(';')[0]! },
+    });
+    expect(listed.status).toBe(200);
   });
 
-  it('ends the session of an organizer who is no longer on the allowlist', async () => {
-    const url = await start({
-      oauth: {
-        authorizeUrl: 'http://provider.test/authorize',
-        tokenUrl: 'http://provider.test/token',
-        userUrl: 'http://provider.test/user',
-        clientId: 'fake-client-id',
-        clientSecret: 'fake-client-secret',
-        redirectUri: 'http://cms.test/auth/callback',
-        organizerLogins: ['someone-else'],
-      },
+  it('refuses an access cookie without a session', async () => {
+    const { url } = await fixture();
+    const none = await post(`${url}/auth/access`, { origin: siteOrigin });
+    expect(none.status).toBe(401);
+    const forged = await post(`${url}/auth/access`, {
+      cookie: 'lagoon.session_token=forged.value',
+      origin: siteOrigin,
     });
-    const response = await post(`${url}/auth/refresh`, {
-      cookie: await refreshCookie(),
-      origin: cmsOrigin,
-    });
+    expect(forged.status).toBe(401);
+  });
+
+  it('refuses an access cookie once the login is off the organizer list', async () => {
+    const { url, signIn, organizerLogins } = await fixture();
+    const session = await signIn('Test-Organizer');
+    organizerLogins.length = 0;
+
+    const response = await post(`${url}/auth/access`, { cookie: session, origin: siteOrigin });
     expect(response.status).toBe(401);
-    expect(response.headers.getSetCookie().every((c) => c.includes('Max-Age=0'))).toBe(true);
+    expect(accessFrom(response)).toContain('Max-Age=0');
   });
 
-  it('stops a refresh from another origin', async () => {
-    const url = await start();
-    const response = await post(`${url}/auth/refresh`, {
-      cookie: await refreshCookie(),
+  it('stops a request for an access cookie from another origin', async () => {
+    const { url, signIn } = await fixture();
+    const response = await post(`${url}/auth/access`, {
+      cookie: await signIn('Test-Organizer'),
       origin: 'http://evil.test',
     });
     expect(response.status).toBe(403);
   });
 
-  it('logs out by clearing the cookies and revoking the refresh token', async () => {
-    const url = await start();
-    const cookie = await refreshCookie();
-    const out = await post(`${url}/auth/logout`, { cookie, origin: cmsOrigin });
+  it('signs out by revoking the session and clearing the access cookie', async () => {
+    const { url, db, signIn } = await fixture();
+    const session = await signIn('Test-Organizer');
+    const out = await post(`${url}/auth/logout`, { cookie: session, origin: siteOrigin });
     expect(out.status).toBe(204);
-    expect(out.headers.getSetCookie().every((c) => c.includes('Max-Age=0'))).toBe(true);
-    const after = await post(`${url}/auth/refresh`, { cookie, origin: cmsOrigin });
+    expect(out.headers.getSetCookie().some((c) => c.startsWith('lagoon_access=;'))).toBe(true);
+    const left = db.$client.prepare('select count(*) as n from session').get() as { n: number };
+    expect(left.n).toBe(0);
+    const after = await post(`${url}/auth/access`, { cookie: session, origin: siteOrigin });
     expect(after.status).toBe(401);
   });
 
-  it('marks cookies Secure only when the request is https', async () => {
-    const url = await start({ trustProxy: true });
-    const headers = { cookie: await refreshCookie(), origin: cmsOrigin };
-    const secure = await post(`${url}/auth/refresh`, { ...headers, 'x-forwarded-proto': 'https' });
-    expect(secure.headers.getSetCookie().every((c) => c.includes('; Secure'))).toBe(true);
-    const plain = await post(`${url}/auth/refresh`, {
-      cookie: await refreshCookie(),
-      origin: cmsOrigin,
+  it('marks the access cookie Secure only when the request is https', async () => {
+    const { url, signIn } = await fixture({ api: { trustProxy: true } });
+    const session = await signIn('Test-Organizer');
+    const secure = await post(`${url}/auth/access`, {
+      cookie: session,
+      origin: siteOrigin,
+      'x-forwarded-proto': 'https',
     });
-    expect(plain.headers.getSetCookie().some((c) => c.includes('Secure'))).toBe(false);
+    expect(accessFrom(secure)).toContain('; Secure');
+    const plain = await post(`${url}/auth/access`, { cookie: session, origin: siteOrigin });
+    expect(accessFrom(plain)).not.toContain('Secure');
   });
 
   it('does not count session reads against the auth limit', async () => {
@@ -233,16 +247,16 @@ describe('auth routes', () => {
     for (let i = 0; i < 3; i += 1) expect((await fetch(`${url}/auth/session`)).status).toBe(401);
   });
 
-  it('answers 503 on the sign-in steps when no provider is configured', async () => {
+  it('answers 503 on the sign-in and access routes when sign-in is not configured', async () => {
     const url = await start();
-    expect((await fetch(`${url}/auth/login`)).status).toBe(503);
-    expect((await fetch(`${url}/auth/callback`)).status).toBe(503);
+    expect((await fetch(`${url}/auth/ok`)).status).toBe(503);
+    expect((await post(`${url}/auth/access`, {})).status).toBe(503);
   });
 
   it('answers 404 for an unknown route and 405 for the wrong method', async () => {
-    const url = await start();
+    const { url } = await fixture();
     expect((await fetch(`${url}/auth/unknown`)).status).toBe(404);
-    const wrong = await fetch(`${url}/auth/refresh`);
+    const wrong = await fetch(`${url}/auth/access`);
     expect(wrong.status).toBe(405);
     expect(wrong.headers.get('allow')).toBe('POST');
   });
@@ -250,5 +264,12 @@ describe('auth routes', () => {
   it('answers 503 when no secret is configured', async () => {
     const url = await start({ jwtSecret: undefined });
     expect((await fetch(`${url}/auth/session`)).status).toBe(503);
+  });
+
+  it('has no hand-built sign-in or refresh routes any more', async () => {
+    const { url } = await fixture();
+    for (const path of ['login', 'callback', 'refresh']) {
+      expect((await fetch(`${url}/auth/${path}`)).status).toBe(404);
+    }
   });
 });

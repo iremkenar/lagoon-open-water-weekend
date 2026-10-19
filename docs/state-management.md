@@ -35,7 +35,7 @@ The store uses the Zustand `devtools` middleware so that every action appears un
 
 ### One Context use: the signed-in session
 
-`EditorProviders` holds the signed-in login and role in React state, read from `/auth/session`, and passes them, with a status, a notice, a `forbidden` flag and the `reportFailure` and `signOut` functions, through `EditorSessionContext`. The access and refresh tokens live in `HttpOnly` cookies that page code cannot read, so nothing is written to `localStorage` or `sessionStorage`, and a reload asks the API for the session again.
+`EditorProviders` holds the signed-in login and role in React state, read from `/auth/access`, and passes them, with a status, a notice, a `forbidden` flag and the `reportFailure`, `signIn` and `signOut` functions, through `EditorSessionContext`. The access token and the session token live in `HttpOnly` cookies that page code cannot read, so nothing is written to `localStorage` or `sessionStorage`, and a reload asks the API for the session again.
 
 The trade-off against a store:
 

@@ -1,23 +1,13 @@
-import { accessLifetimeSeconds, refreshLifetimeSeconds } from './tokens';
+import { accessLifetimeSeconds } from './tokens';
 
 export const accessCookie = 'lagoon_access';
-export const refreshCookie = 'lagoon_refresh';
-export const oauthCookie = 'lagoon_oauth';
-export const refreshCookiePath = '/auth';
-const oauthLifetimeSeconds = 600;
+export const sessionCookie = 'lagoon.session_token';
+export const secureSessionCookie = `__Secure-${sessionCookie}`;
 
-interface CookieSpec {
-  name: string;
-  value: string;
-  path: string;
-  maxAge: number;
-  secure: boolean;
-}
-
-function serialize({ name, value, path, maxAge, secure }: CookieSpec): string {
+function serialize(value: string, maxAge: number, secure: boolean): string {
   const parts = [
-    `${name}=${value}`,
-    `Path=${path}`,
+    `${accessCookie}=${value}`,
+    'Path=/',
     `Max-Age=${maxAge}`,
     'HttpOnly',
     'SameSite=Lax',
@@ -26,35 +16,12 @@ function serialize({ name, value, path, maxAge, secure }: CookieSpec): string {
   return parts.join('; ');
 }
 
-export function sessionCookies(options: {
-  access: string;
-  refresh: string;
-  secure: boolean;
-}): string[] {
-  const { access, refresh, secure } = options;
-  return [
-    serialize({
-      name: accessCookie,
-      value: access,
-      path: '/',
-      maxAge: accessLifetimeSeconds,
-      secure,
-    }),
-    serialize({
-      name: refreshCookie,
-      value: refresh,
-      path: refreshCookiePath,
-      maxAge: refreshLifetimeSeconds,
-      secure,
-    }),
-  ];
+export function accessCookieHeader(access: string, secure: boolean): string {
+  return serialize(access, accessLifetimeSeconds, secure);
 }
 
-export function clearedSessionCookies(secure: boolean): string[] {
-  return [
-    serialize({ name: accessCookie, value: '', path: '/', maxAge: 0, secure }),
-    serialize({ name: refreshCookie, value: '', path: refreshCookiePath, maxAge: 0, secure }),
-  ];
+export function clearedAccessCookie(secure: boolean): string {
+  return serialize('', 0, secure);
 }
 
 export function readCookie(header: string | undefined, name: string): string | null {
@@ -69,6 +36,12 @@ export function readCookie(header: string | undefined, name: string): string | n
   return found.length === 1 ? (found[0] ?? null) : null;
 }
 
+export function carriesSessionCookie(header: string | undefined): boolean {
+  return [accessCookie, sessionCookie, secureSessionCookie].some(
+    (name) => readCookie(header, name) !== null,
+  );
+}
+
 interface SecureCheckRequest {
   headers: Record<string, string | string[] | undefined>;
   socket: object;
@@ -77,18 +50,4 @@ interface SecureCheckRequest {
 export function isSecureRequest(request: SecureCheckRequest, trustProxy: boolean): boolean {
   if ('encrypted' in request.socket && request.socket.encrypted === true) return true;
   return trustProxy && request.headers['x-forwarded-proto'] === 'https';
-}
-
-export function oauthStateCookie(value: string, secure: boolean): string {
-  return serialize({
-    name: oauthCookie,
-    value,
-    path: refreshCookiePath,
-    maxAge: oauthLifetimeSeconds,
-    secure,
-  });
-}
-
-export function clearedOauthCookie(secure: boolean): string {
-  return serialize({ name: oauthCookie, value: '', path: refreshCookiePath, maxAge: 0, secure });
 }

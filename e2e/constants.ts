@@ -14,6 +14,7 @@ export const ports = {
 } as const;
 
 export const fakeJwtSecret = 'fake-e2e-secret-fake-e2e-secret-000';
+export const fakeAuthSecret = 'fake-e2e-auth-secret-fake-e2e-auth-000';
 export const fakeOAuth = {
   clientId: 'e2e-client-id',
   clientSecret: 'e2e-client-secret',

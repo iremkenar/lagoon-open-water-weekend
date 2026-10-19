@@ -3,7 +3,7 @@ import { appRouter, type Store } from '@lagoon/shared';
 import { createHTTPHandler } from '@trpc/server/adapters/standalone';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { createAuthHandler, isAuthPath, isSessionRead } from './auth';
-import type { OAuthSettings } from './config';
+import type { Auth } from './better-auth';
 import { attachLive, type LiveSettings } from './live';
 import { isSafeMethod, violatesCsrfRule } from './csrf';
 import { clientKey, createRateLimiter } from './rate-limit';
@@ -21,7 +21,8 @@ export interface ApiServerOptions {
   jwtSecret?: string | undefined;
   trustProxy?: boolean | undefined;
   allowedOrigins?: readonly string[] | undefined;
-  oauth?: OAuthSettings | undefined;
+  auth?: Auth | undefined;
+  organizerLogins?: readonly string[] | undefined;
   live?: Partial<LiveSettings> | undefined;
   rateLimits?: { auth?: RateLimitSetting; mutation?: RateLimitSetting } | undefined;
 }
@@ -56,7 +57,12 @@ export function createApiServer(store: Store, options: ApiServerOptions = {}): S
       };
     },
   });
-  const handleAuth = createAuthHandler({ tokens, trustProxy, oauth: options.oauth });
+  const handleAuth = createAuthHandler({
+    tokens,
+    trustProxy,
+    auth: options.auth,
+    organizerLogins: options.organizerLogins,
+  });
 
   function limiterFor(url: string | undefined, method: string | undefined) {
     if (isAuthPath(url)) return isSessionRead(url) ? null : authLimiter;

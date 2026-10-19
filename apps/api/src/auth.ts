@@ -1,14 +1,8 @@
 import type { IncomingMessage, ServerResponse } from 'node:http';
-import {
-  clearedSessionCookies,
-  isSecureRequest,
-  readCookie,
-  refreshCookie,
-  sessionCookies,
-} from './cookies';
+import { fromNodeHeaders, toNodeHandler } from 'better-auth/node';
+import type { Auth } from './better-auth';
+import { accessCookieHeader, clearedAccessCookie, isSecureRequest } from './cookies';
 import { resolveSession } from './session';
-import type { OAuthSettings } from './config';
-import { createOAuthHandlers } from './oauth';
 import type { TokenService } from './tokens';
 
 type Handler = (request: IncomingMessage, response: ServerResponse) => Promise<void>;
@@ -40,13 +34,11 @@ export function isSessionRead(url: string | undefined): boolean {
 export function createAuthHandler(options: {
   tokens: TokenService | undefined;
   trustProxy: boolean;
-  oauth?: OAuthSettings | undefined;
+  auth?: Auth | undefined;
+  organizerLogins?: readonly string[] | undefined;
 }): Handler {
-  const { tokens, trustProxy, oauth } = options;
-  const flow =
-    tokens !== undefined && oauth !== undefined
-      ? createOAuthHandlers({ settings: oauth, tokens, trustProxy })
-      : undefined;
+  const { tokens, trustProxy, auth, organizerLogins = [] } = options;
+  const delegate = auth === undefined ? undefined : toNodeHandler(auth);
 
   const routes: Record<string, { method: string; run: Handler }> = {
     session: {
@@ -57,61 +49,52 @@ export function createAuthHandler(options: {
         else send(response, 200, session);
       },
     },
-    refresh: {
+    access: {
       method: 'POST',
       async run(request, response) {
         const secure = isSecureRequest(request, trustProxy);
-        const presented = readCookie(request.headers.cookie, refreshCookie);
-        const rotated = presented === null ? null : await tokens?.rotate(presented);
-        const stillAllowed =
-          oauth === undefined ||
-          rotated === null ||
-          rotated === undefined ||
-          rotated.session.role !== 'organizer' ||
-          oauth.organizerLogins.includes(rotated.session.login.toLowerCase());
-        if (rotated === null || rotated === undefined || !stillAllowed) {
+        const current = await auth?.api.getSession({ headers: fromNodeHeaders(request.headers) });
+        const login = current?.user.name;
+        if (login === undefined || !organizerLogins.includes(login.toLowerCase())) {
           send(
             response,
             401,
             { error: 'Sign in again' },
-            { 'set-cookie': clearedSessionCookies(secure) },
+            { 'set-cookie': clearedAccessCookie(secure) },
           );
           return;
         }
-        send(response, 200, rotated.session, {
-          'set-cookie': sessionCookies({
-            access: rotated.access,
-            refresh: rotated.refresh,
-            secure,
-          }),
+        const session = { login, role: 'organizer' } as const;
+        const access = await tokens?.issueAccess(session);
+        send(response, 200, session, {
+          'set-cookie': accessCookieHeader(access ?? '', secure),
         });
       },
     },
     logout: {
       method: 'POST',
       async run(request, response) {
-        const presented = readCookie(request.headers.cookie, refreshCookie);
-        if (presented !== null) await tokens?.revoke(presented);
+        const secure = isSecureRequest(request, trustProxy);
+        const ended = await auth?.api.signOut({
+          headers: fromNodeHeaders(request.headers),
+          asResponse: true,
+        });
         send(response, 204, undefined, {
-          'set-cookie': clearedSessionCookies(isSecureRequest(request, trustProxy)),
+          'set-cookie': [...(ended?.headers.getSetCookie() ?? []), clearedAccessCookie(secure)],
         });
       },
     },
-    login: { method: 'GET', run: async (request, response) => flow?.login(request, response) },
-    callback: {
-      method: 'GET',
-      run: async (request, response) => flow?.callback(request, response),
-    },
   };
-  const needsTokens = new Set(['session', 'refresh', 'logout']);
-  const needsFlow = new Set(['login', 'callback']);
+  const needsTokens = new Set(['session', 'access']);
+  const needsAuth = new Set(['access', 'logout']);
 
   return async (request, response) => {
     const { pathname } = new URL(request.url ?? '/', 'http://api.local');
     const name = pathname.slice('/auth/'.length);
     const route = Object.hasOwn(routes, name) ? routes[name] : undefined;
     if (route === undefined) {
-      send(response, 404, { error: 'Unknown route' });
+      if (delegate === undefined) send(response, 503, { error: 'Sign-in is not configured' });
+      else await delegate(request, response);
       return;
     }
     if (request.method !== route.method) {
@@ -122,7 +105,7 @@ export function createAuthHandler(options: {
       send(response, 503, { error: 'Sessions are not configured' });
       return;
     }
-    if (flow === undefined && needsFlow.has(name)) {
+    if (auth === undefined && needsAuth.has(name)) {
       send(response, 503, { error: 'Sign-in is not configured' });
       return;
     }

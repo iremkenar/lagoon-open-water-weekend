@@ -174,6 +174,26 @@ export function parseOAuth(env: Record<string, string | undefined>): OAuthSettin
   };
 }
 
+export function parseAuthSecret(value: string | undefined): string | undefined {
+  if (value === undefined || value === '') return undefined;
+  if (value.length < minimumSecretLength) {
+    throw new Error(
+      `Invalid BETTER_AUTH_SECRET: expected at least ${minimumSecretLength} characters`,
+    );
+  }
+  return value;
+}
+
+export function parseAuthBaseUrl(value: string | undefined): string | undefined {
+  if (value === undefined || value === '') return undefined;
+  if (!isPlainOrigin(value)) {
+    throw new Error(
+      `Invalid AUTH_BASE_URL ${JSON.stringify(value)}: expected an origin such as http://localhost:3001`,
+    );
+  }
+  return value;
+}
+
 export const defaultLiveMaxConnections = 50;
 export const defaultLiveMaxPerClient = 3;
 const maxLiveLimit = 10_000;
@@ -205,6 +225,8 @@ export interface ListenConfig {
   live: LiveLimits;
   databasePath: string;
   oauth?: OAuthSettings;
+  authSecret?: string;
+  authBaseUrl?: string;
 }
 
 export function requireJwtSecret(config: ListenConfig): ListenConfig {
@@ -218,6 +240,25 @@ export function readConfig(env: Record<string, string | undefined>): ListenConfi
   const now = parseNow(env.NOW);
   const jwtSecret = parseJwtSecret(env.JWT_SECRET);
   const oauth = parseOAuth(env);
+  const authSecret = parseAuthSecret(env.BETTER_AUTH_SECRET);
+  const authBaseUrl = parseAuthBaseUrl(env.AUTH_BASE_URL);
+  if (oauth === undefined && (authSecret !== undefined || authBaseUrl !== undefined)) {
+    throw new Error(
+      'Incomplete OAuth settings: BETTER_AUTH_SECRET and AUTH_BASE_URL need the OAUTH_* settings',
+    );
+  }
+  if (authSecret !== undefined && authSecret === jwtSecret) {
+    throw new Error('Invalid BETTER_AUTH_SECRET: BETTER_AUTH_SECRET must differ from JWT_SECRET');
+  }
+  if (oauth !== undefined) {
+    const missing = [
+      ...(authSecret === undefined ? ['BETTER_AUTH_SECRET'] : []),
+      ...(authBaseUrl === undefined ? ['AUTH_BASE_URL'] : []),
+    ];
+    if (missing.length > 0) {
+      throw new Error(`Incomplete OAuth settings: also set ${missing.join(', ')}`);
+    }
+  }
   return {
     host: parseHost(env.HOST),
     port: parsePort(env.PORT),
@@ -240,5 +281,7 @@ export function readConfig(env: Record<string, string | undefined>): ListenConfi
     },
     databasePath: parseDatabasePath(env.DATABASE_PATH),
     ...(oauth === undefined ? {} : { oauth }),
+    ...(authSecret === undefined ? {} : { authSecret }),
+    ...(authBaseUrl === undefined ? {} : { authBaseUrl }),
   };
 }

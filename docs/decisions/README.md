@@ -49,9 +49,10 @@ One line for each record, grouped by topic. [0000](0000-template.md) is the temp
 
 ## Security, real time and offline
 
-- [0031 Hand-built sessions with jose and a local demonstration provider](0031-hand-built-sessions-and-a-local-demo-provider.md)
+- [0031 Hand-built sessions with jose and a local demonstration provider](0031-hand-built-sessions-and-a-local-demo-provider.md) (superseded by 0037)
 - [0032 A listen-only WebSocket with ws and hand-written resume](0032-listen-only-websocket-with-ws-and-hand-written-resume.md)
 - [0033 Redis only as a scaling decision](0033-redis-only-as-a-scaling-decision.md)
 - [0034 Hand-written service worker, registered in production only](0034-hand-written-service-worker-registered-in-production-only.md)
 - [0035 Rename the router package to shared](0035-shared-package-name.md)
 - [0036 SQLite with Drizzle and better-sqlite3](0036-sqlite-with-drizzle-and-better-sqlite3.md)
+- [0037 Better Auth sessions with a short-lived access JWT](0037-better-auth-sessions-with-a-short-lived-access-jwt.md)
