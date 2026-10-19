@@ -56,3 +56,4 @@ One line for each record, grouped by topic. [0000](0000-template.md) is the temp
 - [0035 Rename the router package to shared](0035-shared-package-name.md)
 - [0036 SQLite with Drizzle and better-sqlite3](0036-sqlite-with-drizzle-and-better-sqlite3.md)
 - [0037 Better Auth sessions with a short-lived access JWT](0037-better-auth-sessions-with-a-short-lived-access-jwt.md)
+- [0038 Hosting the demo on Vercel and Render's free tiers](0038-hosting-the-demo-on-vercel-and-render-free-tiers.md)
