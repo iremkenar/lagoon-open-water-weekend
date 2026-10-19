@@ -19,7 +19,7 @@ Better Auth 1.7.7 runs the OAuth flow (generic OAuth plugin, `state`, PKCE), sto
 ## Consequences
 - Good: sessions can be revoked and sign-out deletes the row; the OAuth flow and user storage are no longer ours; the JWT stays visible and tested.
 - Bad: the refresh credential is an opaque session, not a JWT, which departs from the first criterion of access and refresh JWTs. An access token already issued works until it expires (10 minutes) after a sign-out or an allowlist change.
-- A denied login redirects with `error=unable_to_create_user`. A failed provider exchange does not use that code, but a database failure while creating the user would, so the editor shows "not on the organizer list" in that case too.
+- A denied login redirects with `error=unable_to_create_user` (new user) or `error=unable_to_create_session` (known user who left the list). A failed provider exchange does not use those codes, but a database failure while creating the user or the session would, so the editor shows "not on the organizer list" in that case too.
 - Better Auth's own rate limiter is not configured and runs with its defaults. The existing in-memory limiter is the one in front of `/auth/*` and the one the tests cover.
 - Not verified: the hand-written authentication schema was not compared with the output of the Better Auth command line tool; the flow against GitHub itself; the behavior of versions other than 1.7.7.
 

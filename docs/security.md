@@ -9,10 +9,10 @@ Organizers sign in with OAuth 2.0 through the authorization code flow with `stat
 1. The editor posts to `/auth/sign-in/social` on the CMS. The proxy forwards it to the API, where Better Auth creates `state` and a PKCE verifier, stores them in a short-lived `lagoon.state` cookie and answers with the provider address. The browser navigates there.
 2. The provider redirects to `/auth/callback/provider` with a code and the same `state`.
 3. Better Auth checks the `state`, exchanges the code and the verifier, and reads the profile from the user URL. The profile has only a `login`; the code maps it to the user id and name, with the placeholder email `<login>@users.invalid`, because Better Auth requires an email on every user.
-4. A login on `ORGANIZER_LOGINS` (case-insensitive) gets a user row, a session row and the `lagoon.session_token` cookie, and a redirect to `/editor`. Any other login is redirected to `/editor?error=unable_to_create_user` with no user, no session and no cookie. A state mismatch or a provider error does not use that code.
+4. A login on `ORGANIZER_LOGINS` (case-insensitive) gets a user row, a session row and the `lagoon.session_token` cookie, and a redirect to `/editor`. Any other login is redirected to `/editor?error=unable_to_create_user` (a new login) or `unable_to_create_session` (a known user who has left the list) with no session and no cookie. A state mismatch or a provider error does not use that code.
 5. The editor then posts to `/auth/access`. The API checks the session and the allowlist again and sets the access cookie.
 
-The browser never holds a token it can read. Telling a denied login from a failed one depends on that code, and the same code would also appear if the database failed while creating the user.
+The browser never holds a token it can read: the proxy forwards only the routes the editor uses, and not Better Auth's `get-session`, whose answer includes the session token. Telling a denied login from a failed one depends on that code, and the same codes would also appear if the database failed while creating the user or the session.
 
 ### Providers
 
@@ -72,6 +72,7 @@ An in-memory fixed window ([`rate-limit.ts`](../apps/api/src/rate-limit.ts)) all
 - The refresh credential is an opaque session, not a JWT, which differs from the first plan of access and refresh JWTs ([decision 0037](decisions/0037-better-auth-sessions-with-a-short-lived-access-jwt.md)).
 - The authentication tables were written by hand from the table definitions in the installed package and were not compared with the output of the Better Auth command line tool.
 - The rate-limit address is the first `x-forwarded-for` entry, which a client can set unless the platform in front overwrites it. With `TRUST_PROXY=1` the API must not be reachable except through the proxy.
+- The `Secure` flag of the access cookie follows the request (and `TRUST_PROXY`), while Better Auth decides its own cookie from the scheme of `AUTH_BASE_URL`. Behind HTTPS, set both consistently. `AUTH_BASE_URL` is not checked against `ALLOWED_ORIGINS`.
 - Only the organizer role can sign in, from an allowlist of logins.
 - The public site has no sign-in, nonce policy or added headers.
 - The development API returns error stack traces. The API uses the tRPC standalone adapter with no error formatter, and tRPC adds `stack` to the error response unless `NODE_ENV` is `production`; `npm run demo` does not set it. A public deployment must set `NODE_ENV=production` or format errors without stacks.

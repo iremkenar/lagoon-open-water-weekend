@@ -242,6 +242,14 @@ export function readConfig(env: Record<string, string | undefined>): ListenConfi
   const oauth = parseOAuth(env);
   const authSecret = parseAuthSecret(env.BETTER_AUTH_SECRET);
   const authBaseUrl = parseAuthBaseUrl(env.AUTH_BASE_URL);
+  if (oauth === undefined && (authSecret !== undefined || authBaseUrl !== undefined)) {
+    throw new Error(
+      'Incomplete OAuth settings: BETTER_AUTH_SECRET and AUTH_BASE_URL need the OAUTH_* settings',
+    );
+  }
+  if (authSecret !== undefined && authSecret === jwtSecret) {
+    throw new Error('Invalid BETTER_AUTH_SECRET: BETTER_AUTH_SECRET must differ from JWT_SECRET');
+  }
   if (oauth !== undefined) {
     const missing = [
       ...(authSecret === undefined ? ['BETTER_AUTH_SECRET'] : []),

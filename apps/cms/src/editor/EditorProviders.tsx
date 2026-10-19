@@ -42,13 +42,13 @@ export function useEditorSession(): EditorSessionValue {
   return value;
 }
 
-const deniedCode = 'unable_to_create_user';
+const deniedCodes = ['unable_to_create_user', 'unable_to_create_session'];
 const recoveryGapMs = 10_000;
 
 function noticeFromAddress(): SignInNotice {
   const reason = new URLSearchParams(window.location.search).get('error');
   if (reason === null) return null;
-  return reason === deniedCode ? 'denied' : 'failed';
+  return deniedCodes.includes(reason) ? 'denied' : 'failed';
 }
 
 async function requestAccess(): Promise<EditorSession | null> {
@@ -126,7 +126,9 @@ export function EditorProviders({ children }: { children: ReactNode }) {
         }),
       });
       const { url } = (await response.json()) as { url?: unknown };
-      if (!response.ok || typeof url !== 'string') throw new Error('No sign-in address');
+      if (!response.ok || typeof url !== 'string' || !/^https?:\/\//.test(url)) {
+        throw new Error('No sign-in address');
+      }
       navigateTo(url);
     } catch {
       setNotice('failed');

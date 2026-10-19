@@ -443,6 +443,26 @@ describe('sign-in settings in readConfig', () => {
     expect(config.authBaseUrl).toBe('http://localhost:3001');
   });
 
+  it('refuses the auth settings without a provider', () => {
+    expect(() => readConfig({ BETTER_AUTH_SECRET: 'a'.repeat(32) })).toThrow(
+      'Incomplete OAuth settings',
+    );
+    expect(() => readConfig({ AUTH_BASE_URL: 'http://localhost:3001' })).toThrow(
+      'Incomplete OAuth settings',
+    );
+  });
+
+  it('refuses one secret for both the access token and the session', () => {
+    expect(() =>
+      readConfig({
+        ...oauth,
+        JWT_SECRET: 'a'.repeat(32),
+        BETTER_AUTH_SECRET: 'a'.repeat(32),
+        AUTH_BASE_URL: 'http://localhost:3001',
+      }),
+    ).toThrow('BETTER_AUTH_SECRET must differ from JWT_SECRET');
+  });
+
   it('leaves them out when no provider is configured', () => {
     expect('authSecret' in readConfig({})).toBe(false);
   });

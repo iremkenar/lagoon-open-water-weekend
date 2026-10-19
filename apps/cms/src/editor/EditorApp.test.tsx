@@ -51,8 +51,26 @@ describe('EditorApp signed out', () => {
     });
   });
 
+  it('does not follow a sign-in address that is not http or https', async () => {
+    const { stub } = stubCms({ session: null, data });
+    const original = stub.getMockImplementation()!;
+    stub.mockImplementation(async (input, init) =>
+      String(input) === '/auth/sign-in/social'
+        ? Response.json({ url: 'javascript:alert(1)' })
+        : original(input, init),
+    );
+    render(<EditorApp />);
+    const user = userEvent.setup();
+
+    await user.click(await screen.findByRole('button', { name: copy.editor.signIn.button }));
+
+    expect((await screen.findByRole('alert')).textContent).toBe(copy.editor.signIn.failed);
+    expect(navigateTo).not.toHaveBeenCalledWith('javascript:alert(1)');
+  });
+
   it.each([
     ['unable_to_create_user', copy.editor.signIn.denied],
+    ['unable_to_create_session', copy.editor.signIn.denied],
     ['state_mismatch', copy.editor.signIn.failed],
   ])('explains the sign-in error %s from the address', async (reason, message) => {
     window.history.replaceState(null, '', `/editor?error=${reason}`);

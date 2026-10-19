@@ -18,7 +18,7 @@ There is no hosted version. More screenshots of the app, including the default, 
 
 ## Tests
 
-1577 Vitest tests in 123 files pass, and 180 Playwright tests cover the browser. Commands, coverage and the files with no covered lines are in [testing](docs/testing.md#measured-results).
+1583 Vitest tests in 123 files pass, and 180 Playwright tests cover the browser. Commands, coverage and the files with no covered lines are in [testing](docs/testing.md#measured-results).
 
 A single Lighthouse run of the English home page on a production build scored 96 for Performance and 100 for Accessibility, Best Practices and SEO ([details and setup](docs/testing.md#lighthouse-run)).
 

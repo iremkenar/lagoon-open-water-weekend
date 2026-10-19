@@ -12,9 +12,10 @@ const fakeSecret = 'fake-auth-secret-fake-auth-secret-00';
 const provider = createFakeOAuthProvider({
   clientId: 'fake-client-id',
   clientSecret: 'fake-client-secret',
-  logins: ['Test-Organizer', 'test-visitor'],
+  logins: ['Test-Organizer', 'test-visitor', 'x@y'],
 });
 const db = createTestDatabase();
+const organizerLogins = ['test-organizer'];
 
 let providerUrl = '';
 let apiUrl = '';
@@ -35,7 +36,7 @@ beforeAll(async () => {
       clientId: 'fake-client-id',
       clientSecret: 'fake-client-secret',
       redirectUri: `${siteOrigin}/auth/callback/provider`,
-      organizerLogins: ['test-organizer'],
+      organizerLogins,
     },
   });
   const handle = toNodeHandler(auth);
@@ -122,5 +123,26 @@ describe('Better Auth on node:http with the fake provider', () => {
     const location = finished.headers.get('location') ?? '';
     expect(location).toContain('error=');
     expect(location).not.toContain(deniedError);
+  });
+
+  it('turns a login with unusual characters away and keeps no user', async () => {
+    const { finished, cookies } = await signIn('x@y');
+
+    expect(finished.headers.get('location')).toContain('error=');
+    expect(cookies).not.toContain('lagoon.session_token');
+    const users = db.$client.prepare("select count(*) as n from user where name = 'x@y'");
+    expect((users.get() as { n: number }).n).toBe(0);
+  });
+
+  it('gives no session to a known user who has left the organizer list', async () => {
+    organizerLogins.length = 0;
+    try {
+      const { finished, cookies } = await signIn('Test-Organizer');
+
+      expect(finished.headers.get('location')).toBe('/editor?error=unable_to_create_session');
+      expect(cookies).not.toContain('lagoon.session_token');
+    } finally {
+      organizerLogins.push('test-organizer');
+    }
   });
 });

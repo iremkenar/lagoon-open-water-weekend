@@ -159,8 +159,6 @@ describe('forwardToApi sessions', () => {
       ['logout'],
       ['sign-in', 'social'],
       ['callback', 'provider'],
-      ['get-session'],
-      ['sign-out'],
       ['error'],
     ]) {
       const send = upstream();
@@ -177,6 +175,8 @@ describe('forwardToApi sessions', () => {
       ['a', 'b'],
       ['@evil.test'],
       ['//evil.test'],
+      ['get-session'],
+      ['sign-out'],
       ['login'],
       ['callback'],
       ['refresh'],
