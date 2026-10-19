@@ -73,6 +73,7 @@ A workflow file cannot be unit tested, so it is verified by running it.
 ## Limitations and known gaps
 
 - The build step only confirms that the two Next.js apps compile. It does not start them, and the API has no build step because it runs from source with `tsx`.
+- `apps/web` and `apps/cms` declare `typescript` and `@types/node` in their own `devDependencies`, at the versions pinned in the root `package.json`. `next build` resolves both from the app directory, and a hosting platform that installs scoped to one app does not install the root `devDependencies`, so without the declarations the build stops at the type check with a request to install `@types/node`. For the same reason the app `tsconfig.json` files exclude the test files and test helpers, which import `vitest`, so `next build` type-checks production code only; the root `npm run typecheck` includes `apps/*/src` and still covers the tests.
 - Both apps render their pages on demand, because the layouts read the theme cookie. A page that fetched from the API at build time would make the build depend on a running API.
 - It does not audit dependencies. Accessibility scans with axe run as part of the browser tests, which run in Chromium only.
 - No coverage threshold is enforced. The page files and the API entry point are exercised by browser tests and a child process, which the coverage counters do not see (see [testing](testing.md#measured-results)).
