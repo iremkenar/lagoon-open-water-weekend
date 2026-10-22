@@ -50,6 +50,17 @@ Setup and results of the hosted runs are in [testing](docs/testing.md#hosted-lig
 - [Public pages](docs/public-pages.md), [server rendering](docs/server-rendering.md), [results and start lists](docs/results-and-start-lists.md) and [course maps](docs/course-maps.md)
 - [Realtime demo race](docs/realtime.md), [offline use](docs/pwa.md), [state management](docs/state-management.md) and [security](docs/security.md)
 - [Testing](docs/testing.md), [continuous integration](docs/ci.md) and [hosting](docs/hosting.md)
+- [How this was built](docs/how-this-was-built.md)
+
+## How this was built
+
+This project's process can be defined as "human-orchestrated, AI-implemented development". It started with my idea and theme: an open-water swimming weekend with a CMS side, drawn from being a swimmer myself. I set the technology brief, the list of technologies I wanted to demonstrate (listed under [Technologies](#technologies) in this README), and also defined the goals, the acceptance criteria and the architecture, product, design and risk decisions, and approved every plan before any code was written. Claude chats worked as planner and drafted the prompts for Claude Code, which wrote the code and tests, test-first, in small slices.
+
+In order to keep this process repeatable and well documented, I specified a custom toolkit: commands for planning each slice, writing decision records, diagrams and docs, keeping a short development log and checking for private material before every push, plus a skill, subagents, hooks and rules for what stays private and how code is written. It lives outside this repository so it can be reused on other projects.
+
+Each slice was covered by a reviewer subagent and the test suite, followed by manual checks: running the tests and checking the whole site by hand. I also set up the hosted demo on Vercel and Render by hand, from the dashboard steps to the logs.
+
+The full story and details of the toolkit can be found in [docs/how-this-was-built.md](docs/how-this-was-built.md), and decisions are in [docs/decisions/](docs/decisions/).
 
 ## Demo
 
