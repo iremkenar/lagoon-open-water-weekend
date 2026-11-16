@@ -1,4 +1,4 @@
-import { createServer, type RequestListener, type Server } from 'node:http';
+import { createServer, type IncomingMessage, type RequestListener, type Server } from 'node:http';
 import { appRouter, type Store } from '@lagoon/shared';
 import { createHTTPHandler } from '@trpc/server/adapters/standalone';
 import { setTimeout as sleep } from 'node:timers/promises';
@@ -38,6 +38,8 @@ const defaultMutationLimit: RateLimitSetting = { limit: 60, windowMs: 60_000 };
 
 const healthPath = '/healthz';
 
+const maxBodyBytes = 102_400;
+
 function isUnder(basePath: string, url: string | undefined): boolean {
   return new URL(url ?? '/', 'http://api.local').pathname.startsWith(`${basePath}/`);
 }
@@ -45,6 +47,10 @@ function isUnder(basePath: string, url: string | undefined): boolean {
 function isHealthCheck(url: string | undefined, method: string | undefined): boolean {
   if (method !== 'GET' && method !== 'HEAD') return false;
   return new URL(url ?? '/', 'http://api.local').pathname === healthPath;
+}
+
+function declaresOversizedBody(req: IncomingMessage): boolean {
+  return Number(req.headers['content-length']) > maxBodyBytes;
 }
 
 export function createApiServer(store: Store, options: ApiServerOptions = {}): Server {
@@ -65,6 +71,7 @@ export function createApiServer(store: Store, options: ApiServerOptions = {}): S
 
   const handleTrpc = createHTTPHandler({
     router: appRouter,
+    maxBodySize: maxBodyBytes,
     createContext: async ({ req }) => {
       if (delayMs > 0) await sleep(delayMs);
       return {
@@ -93,6 +100,10 @@ export function createApiServer(store: Store, options: ApiServerOptions = {}): S
     }
     if (options.demoProvider !== undefined && isUnder(options.demoProvider.basePath, req.url)) {
       options.demoProvider.handler(req, res);
+      return;
+    }
+    if (declaresOversizedBody(req)) {
+      res.writeHead(413).end('Request body too large');
       return;
     }
     const limiter = limiterFor(req.url, req.method);

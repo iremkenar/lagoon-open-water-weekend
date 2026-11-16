@@ -7,6 +7,7 @@ import { createFakeOAuthHandler, demoProviderPath } from './fake-oauth-provider'
 import { createApiServer } from './server';
 import { createTestDatabase } from './db/test-database.test-helper';
 import { createStore } from './store';
+import { createTokenService } from './tokens';
 
 const server = createApiServer(createStore(createTestDatabase()), {
   now: new Date('2027-05-31T00:00:00+03:00'),
@@ -208,5 +209,91 @@ describe('api server with a mounted demo provider', () => {
         }
       },
     );
+  });
+});
+
+describe('api server request body limit', () => {
+  const limit = 102_400;
+  const secret = 'fake-test-secret-fake-test-secret';
+  const origin = 'http://localhost:3001';
+  const tokens = createTokenService({ secret, now: () => new Date() });
+  const instance = createApiServer(createStore(createTestDatabase()), {
+    jwtSecret: secret,
+    allowedOrigins: [origin],
+  });
+  let url = '';
+  let headers: Record<string, string> = {};
+
+  beforeAll(async () => {
+    await new Promise<void>((resolve) => instance.listen(0, defaultHost, resolve));
+    url = `http://${defaultHost}:${(instance.address() as AddressInfo).port}`;
+    const access = await tokens.issueAccess({ login: 'test-login', role: 'organizer' });
+    headers = {
+      'content-type': 'application/json',
+      cookie: `lagoon_access=${access}`,
+      origin,
+    };
+  });
+
+  afterAll(async () => {
+    await new Promise<void>((resolve) => instance.close(() => resolve()));
+  });
+
+  function chunkedBody(totalBytes: number): ReadableStream<Uint8Array> {
+    const chunk = new Uint8Array(8_192).fill(32);
+    let sent = 0;
+    return new ReadableStream({
+      pull(controller) {
+        if (sent >= totalBytes) {
+          controller.close();
+          return;
+        }
+        controller.enqueue(chunk);
+        sent += chunk.length;
+      },
+    });
+  }
+
+  it('answers 413 to a typed call whose declared body is over 100 KiB', async () => {
+    const response = await fetch(`${url}/editor.updateEntrant`, {
+      method: 'POST',
+      headers,
+      body: ' '.repeat(limit + 1),
+    });
+    expect(response.status).toBe(413);
+  });
+
+  it('answers 413 to an auth route whose declared body is over 100 KiB', async () => {
+    const response = await fetch(`${url}/auth/logout`, {
+      method: 'POST',
+      headers,
+      body: ' '.repeat(limit + 1),
+    });
+    expect(response.status).toBe(413);
+  });
+
+  it('lets a body of exactly 100 KiB through to the handlers', async () => {
+    const typed = await fetch(`${url}/editor.updateEntrant`, {
+      method: 'POST',
+      headers,
+      body: ' '.repeat(limit),
+    });
+    expect(typed.status).not.toBe(413);
+    const auth = await fetch(`${url}/auth/logout`, {
+      method: 'POST',
+      headers,
+      body: ' '.repeat(limit),
+    });
+    expect(auth.status).not.toBe(413);
+  });
+
+  it('answers 413 to a typed call whose chunked body grows past 100 KiB', async () => {
+    const response = await fetch(`${url}/editor.updateEntrant`, {
+      method: 'POST',
+      headers,
+      body: chunkedBody(limit * 2),
+      duplex: 'half',
+    } as RequestInit);
+    expect(response.status).toBe(413);
   });
 });
