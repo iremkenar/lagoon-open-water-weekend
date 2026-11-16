@@ -37,7 +37,7 @@ The web client file imports `server-only`, so importing it from client code fail
 
 ## How to run and try it
 
-Requires Node 22.13 or newer. From the repository root:
+Requires Node 22.23.5 or newer on 22, or 24.22.3 or newer on 24. From the repository root:
 
 ```bash
 npm install
@@ -98,10 +98,10 @@ What the tests cover:
 
 Further tests added with the public pages: the router tests cover `event.get`, `courses.list` and `courses.byId` (including `NOT_FOUND` and the three course states for a fixed clock), the API tests start the server with a fixed clock and a delay and check that a clock sent by the caller is ignored, and the settings tests check every `NOW`, delay and `TEST_CONTROLS` message.
 
-Measured results (2026-10-19, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
+Measured results (2026-11-16, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
-- 124 test files, 1608 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 173 files): statements 93.95% (2004/2133), branches 89.88% (1155/1285), functions 92.87% (587/632), lines 94.48% (1783/1887).
+- 125 test files, 1620 tests, all passing, no type errors.
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 174 files): statements 94.01% (2011/2139), branches 89.89% (1157/1287), functions 93.04% (589/633), lines 94.50% (1789/1893).
 - Files with executable lines and none covered: sixteen, listed in [testing](testing.md#measured-results). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
 - The remaining gaps in the domain code are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch in `non-finishers.ts`, which is never reached because finished results are filtered out first.
 
@@ -112,7 +112,7 @@ Measured results (2026-10-19, `npm run test:coverage`, Vitest 5.0.3, `v8` provid
 - The store is a SQLite file that keeps edits across restarts, and the demo rebuilds it on every start ([database](database.md#limitations)). The data model covers only what the pages show.
 - The pages are covered by browser tests that start the API, and by component tests that replace the API helpers. Only the browser tests exercise the page entry files and the typed client files, so the coverage counters show them at 0%.
 - That `httpBatchLink` batches concurrent calls is verified in the smoke test by counting `fetch` calls, not by inspecting browser traffic.
-- The shared package ships TypeScript source. Production builds of both apps succeeded with Next.js 16.4.0 and its default bundler; other bundler configurations were not tested.
+- The shared package ships TypeScript source. Production builds of both apps succeeded with Next.js 16.4.6 and its default bundler; other bundler configurations were not tested.
 - TypeScript is pinned to 6.0.3 because `typescript-eslint` 8.71.1 does not yet support 7.x (see [decision 0002](decisions/0002-formatter-and-linter.md)).
 - The pages depend on `apps/api`. If it is not running, each route shows a bilingual error page with a retry button, and the course page answers 500 (see the [data flow](diagrams/public-pages-data-flow.md)).
 - Only the editor procedures and the sign-in routes check a sign-in ([security](security.md)); the read procedures are public, so `apps/api` listens on `127.0.0.1` only by default (see [Configuring the API](#configuring-the-api)). Setting `HOST` to another address exposes it to that network. Use it only with the synthetic demo data.

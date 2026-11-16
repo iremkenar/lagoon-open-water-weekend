@@ -8,7 +8,7 @@ describe('securityHeaders', () => {
     expect(byKey['X-Content-Type-Options']).toBe('nosniff');
   });
 
-  it('sends the origin only to the same site and the path only to none', () => {
+  it('sends the full address only within the same origin and the origin alone across sites', () => {
     expect(byKey['Referrer-Policy']).toBe('strict-origin-when-cross-origin');
   });
 

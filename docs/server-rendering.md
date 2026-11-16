@@ -46,7 +46,7 @@ The layout reads the theme cookie to put `data-theme` on the `<html>` element, w
 
 ### Build check, 2026-10-13
 
-`npm run build -w @lagoon/web` with Next.js 16.4.0 lists every page, `robots.txt` and `sitemap.xml` as rendered on demand. Only `/_not-found`, the shell for the global not-found page, is static, and no page has a prerendered `.html` file. Removing `generateStaticParams` from the layout left the route table unchanged ([decision 0030](decisions/0030-no-static-params-in-the-locale-layout.md)). This covers the local production build only.
+`npm run build -w @lagoon/web` with Next.js 16.4.6 lists every page, `robots.txt` and `sitemap.xml` as rendered on demand. Only `/_not-found`, the shell for the global not-found page, is static, and no page has a prerendered `.html` file. Removing `generateStaticParams` from the layout left the route table unchanged ([decision 0030](decisions/0030-no-static-params-in-the-locale-layout.md)). This covers the local production build only.
 
 ## Status codes and robots tags
 

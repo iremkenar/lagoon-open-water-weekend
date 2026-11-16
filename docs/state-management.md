@@ -48,7 +48,7 @@ The trade-off against a store:
 
 The API sets no CORS headers, and the browser never calls it directly. The editor calls `/trpc/*` on the CMS, and the route handler [`app/trpc/[...path]/route.ts`](../apps/cms/src/app/trpc/[...path]/route.ts) forwards the call to `<API_URL>/<procedures>` through [`api-proxy.ts`](../apps/cms/src/lib/api-proxy.ts), with `API_URL` read at runtime (default `http://127.0.0.1:4000`). It passes on the method, body, content type, cookie, origin and forwarded protocol only, and refuses any path that is not a single procedure path, so a request cannot change the host or scheme.
 
-A Next.js rewrite would have been shorter, but the installed Next.js 16.4.0 reads rewrites from the routes manifest written by `next build` (`node_modules/next/dist/server/next-server.js`), so its destination is fixed at build time and the test server could not point at its own API instance.
+A Next.js rewrite would have been shorter, but the installed Next.js 16.4.6 reads rewrites from the routes manifest written by `next build` (`node_modules/next/dist/server/next-server.js`), so its destination is fixed at build time and the test server could not point at its own API instance.
 
 ## How to run and try it
 
