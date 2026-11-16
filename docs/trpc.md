@@ -37,7 +37,7 @@ The web client file imports `server-only`, so importing it from client code fail
 
 ## How to run and try it
 
-Requires Node 22.13 or newer. From the repository root:
+Requires Node 22.23.5 or newer on 22, or 24.22.3 or newer on 24. From the repository root:
 
 ```bash
 npm install

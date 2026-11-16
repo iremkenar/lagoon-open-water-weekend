@@ -14,7 +14,7 @@ More screenshots of the app, including the default, dark and high-contrast theme
 
 ## Technologies
 
-- TypeScript 6.0 with npm workspaces (Node 22.13 or newer)
+- TypeScript 6.0 with npm workspaces (Node 22.23.5 or newer on 22, or 24.22.3 or newer on 24)
 - tRPC 11 and Zod 4, with a Node API server that keeps its data in SQLite through Drizzle ORM 0.45 and `better-sqlite3`
 - Next.js 16 and React 19, Tailwind CSS 4 and next-intl 4
 - Zustand 5 and TanStack Query 5 for the editor state
