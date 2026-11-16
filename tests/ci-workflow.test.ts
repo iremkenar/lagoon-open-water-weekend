@@ -4,7 +4,10 @@ import { parse } from 'yaml';
 import { describe, expect, it } from 'vitest';
 
 interface Step {
+  name?: string;
+  run?: string;
   uses?: string;
+  'continue-on-error'?: boolean;
 }
 
 interface Job {
@@ -44,5 +47,25 @@ describe('the workflow', () => {
 
   it('keeps the checks job on Node 22 and 24', () => {
     expect(workflow.jobs.checks?.strategy?.matrix?.node).toEqual([22, 24]);
+  });
+});
+
+describe('the dependency audit step', () => {
+  const steps = workflow.jobs.checks?.steps ?? [];
+  const audit = steps.find((step) => step.name === 'Audit dependencies');
+
+  it('runs the production audit at the high level in the checks job', () => {
+    expect(audit?.run).toBe('npm audit --audit-level=high --omit=dev');
+  });
+
+  it('blocks the job when it fails', () => {
+    expect(audit).toBeDefined();
+    expect(audit?.['continue-on-error']).toBeUndefined();
+  });
+
+  it('runs after the install', () => {
+    const install = steps.findIndex((step) => step.run === 'npm ci');
+    expect(install).toBeGreaterThanOrEqual(0);
+    expect(steps.indexOf(audit as Step)).toBeGreaterThan(install);
   });
 });

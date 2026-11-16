@@ -30,6 +30,8 @@ jobs:
           node-version: ${{ matrix.node }}
           cache: npm
       - run: npm ci
+      - name: Audit dependencies
+        run: npm audit --audit-level=high --omit=dev
       - run: npm run format:check
       - run: npm run lint
       - run: npm run typecheck
