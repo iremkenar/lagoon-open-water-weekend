@@ -112,7 +112,7 @@ Measured results (2026-10-19, `npm run test:coverage`, Vitest 5.0.3, `v8` provid
 - The store is a SQLite file that keeps edits across restarts, and the demo rebuilds it on every start ([database](database.md#limitations)). The data model covers only what the pages show.
 - The pages are covered by browser tests that start the API, and by component tests that replace the API helpers. Only the browser tests exercise the page entry files and the typed client files, so the coverage counters show them at 0%.
 - That `httpBatchLink` batches concurrent calls is verified in the smoke test by counting `fetch` calls, not by inspecting browser traffic.
-- The shared package ships TypeScript source. Production builds of both apps succeeded with Next.js 16.4.0 and its default bundler; other bundler configurations were not tested.
+- The shared package ships TypeScript source. Production builds of both apps succeeded with Next.js 16.4.6 and its default bundler; other bundler configurations were not tested.
 - TypeScript is pinned to 6.0.3 because `typescript-eslint` 8.71.1 does not yet support 7.x (see [decision 0002](decisions/0002-formatter-and-linter.md)).
 - The pages depend on `apps/api`. If it is not running, each route shows a bilingual error page with a retry button, and the course page answers 500 (see the [data flow](diagrams/public-pages-data-flow.md)).
 - Only the editor procedures and the sign-in routes check a sign-in ([security](security.md)); the read procedures are public, so `apps/api` listens on `127.0.0.1` only by default (see [Configuring the API](#configuring-the-api)). Setting `HOST` to another address exposes it to that network. Use it only with the synthetic demo data.
