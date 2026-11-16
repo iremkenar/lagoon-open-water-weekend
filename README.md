@@ -26,7 +26,7 @@ More screenshots of the app, including the default, dark and high-contrast theme
 
 ## Tests
 
-1608 Vitest tests in 124 files pass, and 180 Playwright tests cover the browser. Commands, coverage and the files with no covered lines are in [testing](docs/testing.md#measured-results).
+1620 Vitest tests in 125 files pass, and 180 Playwright tests cover the browser. Commands, coverage and the files with no covered lines are in [testing](docs/testing.md#measured-results). CI also runs `npm audit --audit-level=high --omit=dev` as a blocking step, which exited 0 on 2026-11-16 ([continuous integration](docs/ci.md)).
 
 A single Lighthouse run of the English home page on a production build scored 96 for Performance and 100 for Accessibility, Best Practices and SEO ([details and setup](docs/testing.md#lighthouse-run)).
 
@@ -95,6 +95,7 @@ The schedule page opened offline. More images are in [UI foundation](docs/ui-fou
 - An access token stays valid for up to 10 minutes after sign-out ([security](docs/security.md#limitations)). The rate limiter is in memory and covers one API instance only.
 - Team results for the relay are not built. The demo race is a replay, not live timing.
 - The development API returns error stack traces ([security](docs/security.md#limitations)).
+- The public site has no content security policy, only three static headers. The API refuses request bodies over 100 KiB, but a chunked body on an `/auth` route is not size-checked ([security](docs/security.md#limitations)).
 - The browser tests cover Chromium only, and no real screen reader was used ([accessibility](docs/accessibility.md#not-tested)).
 
 The gaps of each area are listed in its own document.

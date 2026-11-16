@@ -98,10 +98,10 @@ What the tests cover:
 
 Further tests added with the public pages: the router tests cover `event.get`, `courses.list` and `courses.byId` (including `NOT_FOUND` and the three course states for a fixed clock), the API tests start the server with a fixed clock and a delay and check that a clock sent by the caller is ignored, and the settings tests check every `NOW`, delay and `TEST_CONTROLS` message.
 
-Measured results (2026-10-19, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
+Measured results (2026-11-16, `npm run test:coverage`, Vitest 5.0.3, `v8` provider):
 
-- 124 test files, 1608 tests, all passing, no type errors.
-- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 173 files): statements 93.95% (2004/2133), branches 89.88% (1155/1285), functions 92.87% (587/632), lines 94.48% (1783/1887).
+- 125 test files, 1620 tests, all passing, no type errors.
+- Coverage over every file matched by `coverage.include` (all `src` files of apps and packages, 174 files): statements 94.01% (2011/2139), branches 89.89% (1157/1287), functions 93.04% (589/633), lines 94.50% (1789/1893).
 - Files with executable lines and none covered: sixteen, listed in [testing](testing.md#measured-results). Only the browser tests, or a child process for `apps/api/src/main.ts`, exercise them. `main.ts` is started in a child process by [`main.test.ts`](../apps/api/src/main.test.ts), which checks the one-line messages and the exit code.
 - The remaining gaps in the domain code are `assertNever` calls that cannot run while the union is complete, and the `finished` case of the priority switch in `non-finishers.ts`, which is never reached because finished results are filtered out first.
 

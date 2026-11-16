@@ -263,6 +263,16 @@ describe('api server request body limit', () => {
     expect(response.status).toBe(413);
   });
 
+  it('closes the connection after answering 413', async () => {
+    const response = await fetch(`${url}/editor.updateEntrant`, {
+      method: 'POST',
+      headers,
+      body: ' '.repeat(limit + 1),
+    });
+    expect(response.status).toBe(413);
+    expect(response.headers.get('connection')).toBe('close');
+  });
+
   it('answers 413 to an auth route whose declared body is over 100 KiB', async () => {
     const response = await fetch(`${url}/auth/logout`, {
       method: 'POST',

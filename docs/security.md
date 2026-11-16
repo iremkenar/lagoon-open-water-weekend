@@ -59,9 +59,18 @@ Cookies are sent automatically, so a request that changes data and carries a ses
 
 An in-memory fixed window ([`rate-limit.ts`](../apps/api/src/rate-limit.ts)) allows 30 requests a minute on the `/auth` routes and 60 a minute on requests that change data, answering 429 with `Retry-After`. The client is the socket address. With `TRUST_PROXY=1` it is the `x-client-address` header that the CMS proxy sets from `x-forwarded-for` and from nothing the browser sent. A check in a production build showed that Next.js sets `x-forwarded-for` itself on a request to a route handler: the stub API behind the proxy received the real client address. Without `TRUST_PROXY=1`, every CMS user shares the proxy's address and one bucket. Better Auth has its own rate limiter; it is not configured here and runs with its defaults, so the limiter above is the one the tests rely on.
 
+## Request body limit
+
+A request body may not exceed 100 KiB (102,400 bytes), for the procedures and the `/auth` routes alike. Two mechanisms work together in [`server.ts`](../apps/api/src/server.ts):
+
+- A declared `Content-Length` over the limit is answered with 413 near the top of the request handler, before the rate limiter, the origin rule and the handlers. The response carries `Connection: close`, so the socket is closed after the answer. The handler never reads the body. The health check and the mounted demonstration provider run before it and are not affected.
+- `maxBodySize` of the tRPC standalone adapter (available in the installed @trpc/server 11.19.0) stops a chunked body, which declares no length, once it grows past the same size, with 413.
+
+[`server.test.ts`](../apps/api/src/server.test.ts) checks an oversized declared body on a procedure and on `/auth/logout`, the `Connection: close` header on the 413, a body of exactly 100 KiB on both (not refused), and a chunked body of 200 KiB on a procedure. The reasons for the two mechanisms are in [decision 0039](decisions/0039-body-limit-with-two-mechanisms-and-a-blocking-audit-step.md). Behaviour at the edges is listed under [Limitations](#limitations).
+
 ## Content security policy
 
-[`proxy.ts`](../apps/cms/src/proxy.ts) in the CMS creates a nonce for each request, as described in the Next.js guide shipped with the installed version (16.4.6): the proxy sets the policy on the request and the response, and Next.js applies the nonce to its own scripts and styles. This needs dynamic rendering; every CMS page is dynamic because the root layout reads a cookie. The policy ([`csp.ts`](../apps/cms/src/lib/csp.ts)) allows scripts and styles from the site with the nonce only (`strict-dynamic` for scripts, `unsafe-eval` in development only) and sets `connect-src`, `img-src`, `font-src` and `form-action` to the site, `object-src` to none and `frame-ancestors` to none. `next.config.ts` adds `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`. The public site has no nonce policy and no added headers yet.
+[`proxy.ts`](../apps/cms/src/proxy.ts) in the CMS creates a nonce for each request, as described in the Next.js guide shipped with the installed version (16.4.6): the proxy sets the policy on the request and the response, and Next.js applies the nonce to its own scripts and styles. This needs dynamic rendering; every CMS page is dynamic because the root layout reads a cookie. The policy ([`csp.ts`](../apps/cms/src/lib/csp.ts)) allows scripts and styles from the site with the nonce only (`strict-dynamic` for scripts, `unsafe-eval` in development only) and sets `connect-src`, `img-src`, `font-src` and `form-action` to the site, `object-src` to none and `frame-ancestors` to none. `next.config.ts` adds `X-Content-Type-Options`, `Referrer-Policy` and `Permissions-Policy`. The public site sends the same three static headers, from its own [`security-headers.ts`](../apps/web/src/lib/security-headers.ts) through `headers()` in its `next.config.ts`. On a production build all three were present on a page in each language, the manifest, the service worker, `robots.txt` and a redirect. The public site has no content security policy; that is a stated limitation below.
 
 ## Limitations
 
@@ -71,12 +80,17 @@ An in-memory fixed window ([`rate-limit.ts`](../apps/api/src/rate-limit.ts)) all
 - The refresh credential is an opaque session, not a JWT, which differs from the first plan of access and refresh JWTs ([decision 0037](decisions/0037-better-auth-sessions-with-a-short-lived-access-jwt.md)).
 - The authentication tables were written by hand and compared with the table definitions and the Drizzle schema generator of the installed Better Auth 1.7.7, read from the package; the command line tool was not run. They match its core tables except for the index names (`session_user_id_idx` and `account_user_id_idx`, where the generator names them `session_userId_idx` and `account_userId_idx`) and the generator's default timestamps on the `created_at` and `updated_at` columns and its `$onUpdate` on the `updated_at` columns. Those only matter for inserts that bypass the adapter. The schema was left as it is on purpose.
 - Better Auth's own rate limiter is not configured and runs with its defaults. The limiter in front of `/auth/*` is the one in [`rate-limit.ts`](../apps/api/src/rate-limit.ts).
-- The API has no limit on the size of a request body.
+- A chunked request body on an `/auth` route is not size-checked. The `Content-Length` check needs a declared length, and `maxBodySize` belongs to the tRPC handler only. A stream counter would close the gap and was not built.
+- A chunked body on a procedure is only counted when tRPC reads it, and tRPC checks the session first. An unauthenticated chunked body is therefore never counted: the request is answered 401 and Node discards the unread data. Memory use for this case was not measured, and the chunked test signs in for that reason.
+- A request refused for its declared size is answered before the rate limiter, so it does not count against the client's quota. The refusal is cheap, because the handler reads no body and the connection is closed. A client that is still sending may see the connection reset before it reads the 413; this was not tested.
+- A `Content-Length` that is not a number is not treated as oversized by the API. Node's HTTP parser rejects a malformed header before the handler runs; this was not tested here.
+- The 100 KiB limit is fixed in the code and has no setting.
 - With `TRUST_PROXY=1` the rate-limit address is the `x-client-address` header, which the CMS proxy sets from the first `x-forwarded-for` entry. A caller that reaches the API directly can set that header itself and avoid the per-client limits, so the setting is only safe when the API is reachable through the proxy alone. A hosted demonstration needs `TRUST_PROXY=1` for the `Secure` flag of the access cookie, yet its API is public: the per-client limits can be avoided, and only the total limit on socket connections holds. Browser requests that go straight to the API (the WebSocket and the provider pages) carry no such header and are counted under the address of the connection, which on a hosting platform is the platform's proxy, so all visitors share one count. A hosted demonstration therefore raises `LIVE_MAX_PER_CLIENT`. The limits are demonstration grade.
 - The `Secure` flag of the access cookie follows the request (and `TRUST_PROXY`), while Better Auth decides its own cookie from the scheme of `AUTH_BASE_URL`. Behind HTTPS, set both consistently. `AUTH_BASE_URL` is not checked against `ALLOWED_ORIGINS`.
 - Only the organizer role can sign in, from an allowlist of logins. On the hosted demo the allowlist holds `demo-organizer`, and the fake provider lets anyone choose that login, so anyone can edit entrants and results. This is accepted for the demo and the data is reseeded on every start ([hosting](hosting.md#limitations)).
 - On the hosted demo the session and access cookies belong to the CMS domain (`lagoon-cms.vercel.app`), because the sign-in routes are reached through the CMS proxy. Checked in the browser on 2026-10-19: `lagoon_access` and `__Secure-lagoon.session_token` are both `HttpOnly`, `Secure` and `SameSite=Lax`. The website, on another Vercel domain, never receives them.
-- The public site has no sign-in, nonce policy or added headers.
+- The public site has no sign-in and no content security policy. It only sends the three static headers. A policy for it was not built in this piece, so nothing in the browser limits where its scripts and styles may come from.
+- The dependency audit covers production dependencies at the `high` level. Four moderate advisories under `drizzle-kit` and its esbuild loader remain and do not fail the step. The result depends on the advisory database at the time of the run, so a new advisory can fail a pull request that changed nothing.
 - The development API returns error stack traces. The API uses the tRPC standalone adapter with no error formatter, and tRPC adds `stack` to the error response unless `NODE_ENV` is `production`; `npm run demo` does not set it. A public deployment must set `NODE_ENV=production` or format errors without stacks. The hosted API sets it in `render.yaml`; on 2026-10-19 a request to `/trpc/doesnotexist` on the live service returned a JSON error with `message`, `code`, `httpStatus` and `path`, and no `stack` field.
 
 ## Screenshot
@@ -91,10 +105,10 @@ A visitor login is refused.
 | --- | --- |
 | A01 Broken access control | Roles in procedure middleware, tested for every editor procedure. |
 | A02 Cryptographic failures | HS256 with a secret of at least 32 characters from the environment; cookies are `Secure` over HTTPS. |
-| A03 Injection | Zod validates every procedure input; the store sends values to SQLite as bound parameters; React escapes text; tests render hostile names as text. |
+| A03 Injection | Zod validates every procedure input; the store sends values to SQLite as bound parameters; React escapes text; tests render hostile names as text. Request bodies over 100 KiB are refused with 413 before any parsing. |
 | A04 Insecure design | A short-lived access token, a revocable server-side session, an allowlist for organizers. |
-| A05 Security misconfiguration | The API refuses to start without its secrets; CSP and static headers on the CMS; the public site is not covered yet. |
-| A06 Vulnerable and outdated components | Versions are pinned; an audit step in CI is not part of this piece. |
+| A05 Security misconfiguration | The API refuses to start without its secrets; CSP and static headers on the CMS; the same static headers on the public site, which has no CSP. |
+| A06 Vulnerable and outdated components | Versions are pinned; `npm audit --audit-level=high --omit=dev` runs as a blocking CI step and exited 0 on 2026-11-16 after `next` 16.4.6 and `zod` 4.6.7; `engines` requires Node 22.23.5 or newer on 22, or 24.22.3 or newer on 24. |
 | A07 Identification and authentication failures | Authorization code flow with `state` and PKCE through Better Auth; rate-limited sign-in; no passwords stored. |
 | A08 Software and data integrity failures | Lockfile in the repository; signed tokens with a pinned algorithm. |
 | A09 Security logging and monitoring failures | Not covered: the API logs no security events. |
@@ -102,7 +116,7 @@ A visitor login is refused.
 
 ## Tests
 
-Unit tests cover the access token, cookies, the origin rule, the rate limiter, session lookup, the sign-in flow and the access endpoint against the fake provider and an in-memory database, the settings, the policy and the headers. Component tests render hostile text and the sign-in button. Three browser tests cover a login that is not allowed, a cross-origin mutation with a valid cookie (403) and a hostile name with per-request nonces; a fourth covers the full sign-in, save and sign-out. See [testing](testing.md).
+Unit tests cover the access token, cookies, the origin rule, the rate limiter, session lookup, the sign-in flow and the access endpoint against the fake provider and an in-memory database, the settings, the policy, the headers of both apps and the body limit over HTTP. The workflow test checks that the audit step exists. Component tests render hostile text and the sign-in button. Three browser tests cover a login that is not allowed, a cross-origin mutation with a valid cookie (403) and a hostile name with per-request nonces; a fourth covers the full sign-in, save and sign-out. See [testing](testing.md).
 
 ## Library choice
 

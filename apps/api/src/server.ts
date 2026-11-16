@@ -103,7 +103,7 @@ export function createApiServer(store: Store, options: ApiServerOptions = {}): S
       return;
     }
     if (declaresOversizedBody(req)) {
-      res.writeHead(413).end('Request body too large');
+      res.writeHead(413, { connection: 'close' }).end('Request body too large');
       return;
     }
     const limiter = limiterFor(req.url, req.method);
